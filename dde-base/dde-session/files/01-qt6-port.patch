@@ -1,6 +1,6 @@
-diff -ruN dde-session-orig/CMakeLists.txt v23src/dde-session-1.1.9/CMakeLists.txt
---- dde-session-orig/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/CMakeLists.txt	2026-12-03 11:20:28.386302794 +0800
+diff -ruN ds-orig/CMakeLists.txt ds-work/CMakeLists.txt
+--- ds-orig/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/CMakeLists.txt	2026-12-03 13:20:54.615634856 +0800
 @@ -2,7 +2,7 @@
  
  project(dde-session LANGUAGES CXX C)
@@ -10,9 +10,9 @@ diff -ruN dde-session-orig/CMakeLists.txt v23src/dde-session-1.1.9/CMakeLists.tx
  set(CMAKE_CXX_STANDARD_REQUIRED ON)
  
  if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
-diff -ruN dde-session-orig/dbus/types/qvariantmap.h v23src/dde-session-1.1.9/dbus/types/qvariantmap.h
---- dde-session-orig/dbus/types/qvariantmap.h	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/dbus/types/qvariantmap.h	2026-12-03 11:22:42.930236164 +0800
+diff -ruN ds-orig/dbus/types/qvariantmap.h ds-work/dbus/types/qvariantmap.h
+--- ds-orig/dbus/types/qvariantmap.h	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/dbus/types/qvariantmap.h	2026-12-03 13:20:54.615674227 +0800
 @@ -2,8 +2,8 @@
  //
  // SPDX-License-Identifier: GPL-3.0-or-later
@@ -30,9 +30,9 @@ diff -ruN dde-session-orig/dbus/types/qvariantmap.h v23src/dde-session-1.1.9/dbu
  
 -#endif // QVARIANTMAP_H
 +#endif // DDE_SESSION_QVARIANTMAP_H
-diff -ruN dde-session-orig/dbus/types/sessionpath.cpp v23src/dde-session-1.1.9/dbus/types/sessionpath.cpp
---- dde-session-orig/dbus/types/sessionpath.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/dbus/types/sessionpath.cpp	2026-12-03 11:22:42.932817504 +0800
+diff -ruN ds-orig/dbus/types/sessionpath.cpp ds-work/dbus/types/sessionpath.cpp
+--- ds-orig/dbus/types/sessionpath.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/dbus/types/sessionpath.cpp	2026-12-03 13:20:54.615694832 +0800
 @@ -4,12 +4,12 @@
  
  #include "sessionpath.h"
@@ -48,9 +48,9 @@ diff -ruN dde-session-orig/dbus/types/sessionpath.cpp v23src/dde-session-1.1.9/d
  {
      return (out0 != other.out0) || (path != other.path);
  }
-diff -ruN dde-session-orig/dbus/types/sessionpath.h v23src/dde-session-1.1.9/dbus/types/sessionpath.h
---- dde-session-orig/dbus/types/sessionpath.h	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/dbus/types/sessionpath.h	2026-12-03 11:22:42.930561521 +0800
+diff -ruN ds-orig/dbus/types/sessionpath.h ds-work/dbus/types/sessionpath.h
+--- ds-orig/dbus/types/sessionpath.h	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/dbus/types/sessionpath.h	2026-12-03 13:20:54.615711522 +0800
 @@ -12,8 +12,8 @@
      QString out0;
      QDBusObjectPath path;
@@ -62,9 +62,9 @@ diff -ruN dde-session-orig/dbus/types/sessionpath.h v23src/dde-session-1.1.9/dbu
  };
  
  Q_DECLARE_METATYPE(SessionPath)
-diff -ruN dde-session-orig/dbus/types/stringstructlist.cpp v23src/dde-session-1.1.9/dbus/types/stringstructlist.cpp
---- dde-session-orig/dbus/types/stringstructlist.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/dbus/types/stringstructlist.cpp	2026-12-03 11:22:53.682951493 +0800
+diff -ruN ds-orig/dbus/types/stringstructlist.cpp ds-work/dbus/types/stringstructlist.cpp
+--- ds-orig/dbus/types/stringstructlist.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/dbus/types/stringstructlist.cpp	2026-12-03 13:20:54.615727909 +0800
 @@ -4,7 +4,7 @@
  
  #include "stringstructlist.h"
@@ -74,9 +74,9 @@ diff -ruN dde-session-orig/dbus/types/stringstructlist.cpp v23src/dde-session-1.
  {
      return (str1 == other.str1) && (str2 == other.str2) && (str3 == other.str3);
  }
-diff -ruN dde-session-orig/dbus/types/stringstructlist.h v23src/dde-session-1.1.9/dbus/types/stringstructlist.h
---- dde-session-orig/dbus/types/stringstructlist.h	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/dbus/types/stringstructlist.h	2026-12-03 11:22:42.933814326 +0800
+diff -ruN ds-orig/dbus/types/stringstructlist.h ds-work/dbus/types/stringstructlist.h
+--- ds-orig/dbus/types/stringstructlist.h	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/dbus/types/stringstructlist.h	2026-12-03 13:20:54.615744747 +0800
 @@ -13,7 +13,7 @@
      QString str2;
      QString str3;
@@ -86,9 +86,9 @@ diff -ruN dde-session-orig/dbus/types/stringstructlist.h v23src/dde-session-1.1.
  };
  
  typedef QList<StringStruct> StringStructList;
-diff -ruN dde-session-orig/misc/CMakeLists.txt v23src/dde-session-1.1.9/misc/CMakeLists.txt
---- dde-session-orig/misc/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/misc/CMakeLists.txt	2026-12-03 12:55:42.458302753 +0800
+diff -ruN ds-orig/misc/CMakeLists.txt ds-work/misc/CMakeLists.txt
+--- ds-orig/misc/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/misc/CMakeLists.txt	2026-12-03 13:20:54.615767109 +0800
 @@ -1,10 +1,8 @@
  configure_file(xsessions/dde-x11.desktop.in xsessions/dde-x11.desktop)
 -configure_file(wayland-sessions/dde-wayland.desktop.in wayland-sessions/dde-wayland.desktop)
@@ -100,9 +100,9 @@ diff -ruN dde-session-orig/misc/CMakeLists.txt v23src/dde-session-1.1.9/misc/CMa
      DESTINATION
          ${CMAKE_INSTALL_DATADIR}
  )
-diff -ruN dde-session-orig/src/CMakeLists.txt v23src/dde-session-1.1.9/src/CMakeLists.txt
---- dde-session-orig/src/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/CMakeLists.txt	2026-12-03 11:20:32.079505169 +0800
+diff -ruN ds-orig/src/CMakeLists.txt ds-work/src/CMakeLists.txt
+--- ds-orig/src/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/CMakeLists.txt	2026-12-03 13:20:54.615785081 +0800
 @@ -1,8 +1,8 @@
 -find_package(DtkTools REQUIRED)
 +find_package(Dtk6Tools REQUIRED)
@@ -114,9 +114,9 @@ diff -ruN dde-session-orig/src/CMakeLists.txt v23src/dde-session-1.1.9/src/CMake
  set(CMAKE_CXX_FLAGS "-W -Wall -fPIC -fstack-protector-all -z relro -z noexecstack -z now -pie")
  
  # qdbusxml2cpp-fix
-diff -ruN dde-session-orig/src/dde-session/CMakeLists.txt v23src/dde-session-1.1.9/src/dde-session/CMakeLists.txt
---- dde-session-orig/src/dde-session/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/CMakeLists.txt	2026-12-03 11:21:57.993326079 +0800
+diff -ruN ds-orig/src/dde-session/CMakeLists.txt ds-work/src/dde-session/CMakeLists.txt
+--- ds-orig/src/dde-session/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session/CMakeLists.txt	2026-12-03 13:20:54.615813103 +0800
 @@ -1,12 +1,10 @@
 -#find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
 -find_package(Qt5 COMPONENTS Core Concurrent DBus REQUIRED)
@@ -173,9 +173,9 @@ diff -ruN dde-session-orig/src/dde-session/CMakeLists.txt v23src/dde-session-1.1
      PkgConfig::XCURSOR
      PkgConfig::XFIXES
      PkgConfig::X11
-diff -ruN dde-session-orig/src/dde-session/environmentsmanager.cpp v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp
---- dde-session-orig/src/dde-session/environmentsmanager.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp	2026-12-03 12:53:31.034958087 +0800
+diff -ruN ds-orig/src/dde-session/environmentsmanager.cpp ds-work/src/dde-session/environmentsmanager.cpp
+--- ds-orig/src/dde-session/environmentsmanager.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session/environmentsmanager.cpp	2026-12-03 13:20:54.615838757 +0800
 @@ -76,6 +76,11 @@
  {
      double scaleFactor = Utils::SettingValue("com.deepin.xsettings", QByteArray(), "scale-factor", 1.0).toDouble();
@@ -188,9 +188,9 @@ diff -ruN dde-session-orig/src/dde-session/environmentsmanager.cpp v23src/dde-se
          {"GNOME_DESKTOP_SESSION_ID", "this-is-deprecated"},
          {"XDG_CURRENT_DESKTOP", "DDE"},
          {"QT_DBL_CLICK_DIST", QString::number(15 * scaleFactor)},
-diff -ruN dde-session-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp v23src/dde-session-1.1.9/src/dde-session/impl/iowait/iowaitwatcher.cpp
---- dde-session-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/impl/iowait/iowaitwatcher.cpp	2026-12-03 11:22:17.236977404 +0800
+diff -ruN ds-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp ds-work/src/dde-session/impl/iowait/iowaitwatcher.cpp
+--- ds-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session/impl/iowait/iowaitwatcher.cpp	2026-12-03 13:20:54.615862515 +0800
 @@ -74,7 +74,7 @@
      }
  
@@ -200,9 +200,9 @@ diff -ruN dde-session-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp v23src/
      if (list.size() < 6) {
          qWarning() << "invalid format: " << line;
          return;
-diff -ruN dde-session-orig/src/dde-session/impl/sessionmanager.cpp v23src/dde-session-1.1.9/src/dde-session/impl/sessionmanager.cpp
---- dde-session-orig/src/dde-session/impl/sessionmanager.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/impl/sessionmanager.cpp	2026-12-03 11:22:17.237109689 +0800
+diff -ruN ds-orig/src/dde-session/impl/sessionmanager.cpp ds-work/src/dde-session/impl/sessionmanager.cpp
+--- ds-orig/src/dde-session/impl/sessionmanager.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session/impl/sessionmanager.cpp	2026-12-03 13:20:54.628212906 +0800
 @@ -13,7 +13,6 @@
  #include <QCoreApplication>
  #include <QDBusReply>
@@ -211,7 +211,18 @@ diff -ruN dde-session-orig/src/dde-session/impl/sessionmanager.cpp v23src/dde-se
  #include <QStandardPaths>
  #include <QJsonDocument>
  
-@@ -469,7 +468,7 @@
+@@ -112,6 +111,10 @@
+             // 变不活跃
+             bool isPreparingForSleep = m_login1ManagerInter->preparingForSleep();
+             if (!isPreparingForSleep) {
++                if (!QDBusConnection::sessionBus().interface()->isServiceRegistered("org.deepin.dde.LockFront1")) {
++                    qWarning() << "DDE lock frontend is not available, skip logind Lock";
++                    return;
++                }
+                 qDebug() << "call objLoginSessionSelf.Lock";
+                 m_login1SessionInter->Lock();
+             }
+@@ -469,7 +472,7 @@
  void SessionManager::SetLocked(bool lock)
  {
      // 仅允许dde-lock进程调用
@@ -220,9 +231,9 @@ diff -ruN dde-session-orig/src/dde-session/impl/sessionmanager.cpp v23src/dde-se
      QFile file(cmdLine);
  
      // NOTE: 如果以deepin-turbo进行加速启动，这里是不准确的，可能需要判断desktop文件的全路径，不过deepin-turbo后续应该会放弃支持
-diff -ruN dde-session-orig/src/dde-session/main.cpp v23src/dde-session-1.1.9/src/dde-session/main.cpp
---- dde-session-orig/src/dde-session/main.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/main.cpp	2026-12-03 12:25:07.496440320 +0800
+diff -ruN ds-orig/src/dde-session/main.cpp ds-work/src/dde-session/main.cpp
+--- ds-orig/src/dde-session/main.cpp	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session/main.cpp	2026-12-03 13:20:54.615944852 +0800
 @@ -82,6 +82,10 @@
      parser.process(app);
  
@@ -234,9 +245,9 @@ diff -ruN dde-session-orig/src/dde-session/main.cpp v23src/dde-session-1.1.9/src
          DLogManager::registerConsoleAppender();
          DLogManager::registerFileAppender();
  
-diff -ruN dde-session-orig/src/dde-session-ctl/CMakeLists.txt v23src/dde-session-1.1.9/src/dde-session-ctl/CMakeLists.txt
---- dde-session-orig/src/dde-session-ctl/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session-ctl/CMakeLists.txt	2026-12-03 11:20:28.386377698 +0800
+diff -ruN ds-orig/src/dde-session-ctl/CMakeLists.txt ds-work/src/dde-session-ctl/CMakeLists.txt
+--- ds-orig/src/dde-session-ctl/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/dde-session-ctl/CMakeLists.txt	2026-12-03 13:20:54.615963770 +0800
 @@ -1,9 +1,8 @@
 -#find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
 -find_package(Qt5 COMPONENTS Core DBus REQUIRED)
@@ -249,9 +260,9 @@ diff -ruN dde-session-orig/src/dde-session-ctl/CMakeLists.txt v23src/dde-session
      ../../dbus/adaptor/org.deepin.dde.Session1.xml
      Session
  )
-diff -ruN dde-session-orig/src/utils/qgsettings.cpp v23src/dde-session-1.1.9/src/utils/qgsettings.cpp
---- dde-session-orig/src/utils/qgsettings.cpp	1970-01-01 08:00:00.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/utils/qgsettings.cpp	2026-12-03 11:22:17.237139344 +0800
+diff -ruN ds-orig/src/utils/qgsettings.cpp ds-work/src/utils/qgsettings.cpp
+--- ds-orig/src/utils/qgsettings.cpp	1970-01-01 08:00:00.000000000 +0800
++++ ds-work/src/utils/qgsettings.cpp	2026-12-03 13:20:54.615991107 +0800
 @@ -0,0 +1,135 @@
 +// SPDX-FileCopyrightText: 2026 Gentoo Authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -388,9 +399,9 @@ diff -ruN dde-session-orig/src/utils/qgsettings.cpp v23src/dde-session-1.1.9/src
 +    }
 +    g_settings_set_value(m_settings, key.toUtf8().constData(), variant);
 +}
-diff -ruN dde-session-orig/src/utils/qgsettings.h v23src/dde-session-1.1.9/src/utils/qgsettings.h
---- dde-session-orig/src/utils/qgsettings.h	1970-01-01 08:00:00.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/utils/qgsettings.h	2026-12-03 11:21:57.977658102 +0800
+diff -ruN ds-orig/src/utils/qgsettings.h ds-work/src/utils/qgsettings.h
+--- ds-orig/src/utils/qgsettings.h	1970-01-01 08:00:00.000000000 +0800
++++ ds-work/src/utils/qgsettings.h	2026-12-03 13:20:54.616008527 +0800
 @@ -0,0 +1,34 @@
 +// SPDX-FileCopyrightText: 2026 Gentoo Authors
 +// SPDX-License-Identifier: GPL-3.0-or-later
@@ -426,9 +437,9 @@ diff -ruN dde-session-orig/src/utils/qgsettings.h v23src/dde-session-1.1.9/src/u
 +};
 +
 +#endif // QGSETTINGS_H
-diff -ruN dde-session-orig/src/utils/utils.h v23src/dde-session-1.1.9/src/utils/utils.h
---- dde-session-orig/src/utils/utils.h	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/utils/utils.h	2026-12-03 11:22:02.521104863 +0800
+diff -ruN ds-orig/src/utils/utils.h ds-work/src/utils/utils.h
+--- ds-orig/src/utils/utils.h	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/src/utils/utils.h	2026-12-03 13:20:54.616025580 +0800
 @@ -5,7 +5,7 @@
  #ifndef UTILS_H
  #define UTILS_H
@@ -438,9 +449,9 @@ diff -ruN dde-session-orig/src/utils/utils.h v23src/dde-session-1.1.9/src/utils/
  #include <QDebug>
  
  // system services
-diff -ruN dde-session-orig/systemd/CMakeLists.txt v23src/dde-session-1.1.9/systemd/CMakeLists.txt
---- dde-session-orig/systemd/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/systemd/CMakeLists.txt	2026-12-03 12:52:15.697211759 +0800
+diff -ruN ds-orig/systemd/CMakeLists.txt ds-work/systemd/CMakeLists.txt
+--- ds-orig/systemd/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/systemd/CMakeLists.txt	2026-12-03 13:20:54.616045674 +0800
 @@ -30,22 +30,12 @@
  # dde-session-initialized.target.wants - TODO: 暂时先放这里，后续应该转移到对应服务
  install(DIRECTORY DESTINATION lib/systemd/user/dde-session-initialized.target.wants/)
@@ -464,26 +475,26 @@ diff -ruN dde-session-orig/systemd/CMakeLists.txt v23src/dde-session-1.1.9/syste
  
  install(FILES ${DDE_SESSION_DAEMON_WANTS} DESTINATION lib/systemd/user/)
  install(DIRECTORY dde-session-shutdown.target.d DESTINATION lib/systemd/user/)
-diff -ruN dde-session-orig/systemd/dde-session.target v23src/dde-session-1.1.9/systemd/dde-session.target
---- dde-session-orig/systemd/dde-session.target	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/systemd/dde-session.target	2026-12-03 12:24:44.123328282 +0800
+diff -ruN ds-orig/systemd/dde-session.target ds-work/systemd/dde-session.target
+--- ds-orig/systemd/dde-session.target	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/systemd/dde-session.target	2026-12-03 13:20:54.616059884 +0800
 @@ -11,5 +11,4 @@
  Requires=dde-session-manager.service
  After=dde-session-manager.service
  
 -Wants=dde-session@wayland.service
  Wants=dde-session@x11.service
-diff -ruN dde-session-orig/tools/CMakeLists.txt v23src/dde-session-1.1.9/tools/CMakeLists.txt
---- dde-session-orig/tools/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/tools/CMakeLists.txt	2026-12-03 11:21:36.187756616 +0800
+diff -ruN ds-orig/tools/CMakeLists.txt ds-work/tools/CMakeLists.txt
+--- ds-orig/tools/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/tools/CMakeLists.txt	2026-12-03 13:20:54.616073297 +0800
 @@ -1,4 +1,2 @@
 -add_subdirectory("dde-login-reminder")
  add_subdirectory("dde-keyring-checker")
  add_subdirectory("dde-version-checker")
 -add_subdirectory("dde-xsettings-checker")
-diff -ruN dde-session-orig/tools/dde-version-checker/CMakeLists.txt v23src/dde-session-1.1.9/tools/dde-version-checker/CMakeLists.txt
---- dde-session-orig/tools/dde-version-checker/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/tools/dde-version-checker/CMakeLists.txt	2026-12-03 11:21:36.187794107 +0800
+diff -ruN ds-orig/tools/dde-version-checker/CMakeLists.txt ds-work/tools/dde-version-checker/CMakeLists.txt
+--- ds-orig/tools/dde-version-checker/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ ds-work/tools/dde-version-checker/CMakeLists.txt	2026-12-03 13:20:54.616088897 +0800
 @@ -1,7 +1,6 @@
  set(BIN_NAME dde-version-checker)
  
