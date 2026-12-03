@@ -1,30 +1,5 @@
 #!/bin/sh
-# KWin 6.7 X11 can hang in its GL path on hybrid Xe/NVIDIA laptops.
-# Try effects backends in order, then fall back to a usable no-compositing WM.
-
-try_kwin() {
-    /usr/bin/kwin_x11 "$@" &
-    pid=$!
-    sleep 4
-    if timeout 2 qdbus6 org.kde.KWin /KWin >/dev/null 2>&1; then
-        wait "$pid"
-        exit $?
-    fi
-    kill -9 "$pid" 2>/dev/null
-    wait "$pid" 2>/dev/null
-}
-
-# 1. XRender compositor (no GL dependency)
-export KWIN_COMPOSE=X
-try_kwin "$@"
-
-# 2. Mesa software GL, avoid the NVIDIA GLX/PRIME path
-export KWIN_COMPOSE=O
-export __GLX_VENDOR_LIBRARY_NAME=mesa
-export LIBGL_ALWAYS_SOFTWARE=1
-export DRI_PRIME=0
-try_kwin "$@"
-
-# 3. No compositing: always usable
+# KWin 6.7's GL/YRender compositor can hang on hybrid Xe/NVIDIA systems.
+# Use the stable no-compositing path for the DDE X11 session.
 export KWIN_COMPOSE=N
 exec /usr/bin/kwin_x11 "$@"
