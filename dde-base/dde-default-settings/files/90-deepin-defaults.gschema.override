@@ -1,0 +1,8 @@
+[com.deepin.xsettings]
+icon-theme-name='bloom'
+theme-name='deepin'
+dtk-window-radius=8
+
+[com.deepin.dde.appearance]
+icon-theme='bloom'
+gtk-theme='deepin'

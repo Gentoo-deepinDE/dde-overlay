@@ -31,6 +31,7 @@ RDEPEND="
 	uos-dde/dde-dock
 	uos-dde/dde-tray-loader
 	uos-dde/dde-appearance
+	uos-dde/dde-default-settings
 	uos-dde/dde-session-ui
 	uos-dde/deepin-desktop-schemas
 	uos-dde/deepin-wallpapers
