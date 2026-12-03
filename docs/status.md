@@ -13,6 +13,7 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/dtkgui` | 6.7.55 | |
 | `uos-dde/dtkwidget` | 6.7.55 | Qt 6.12 `qcups` private header removed |
 | `uos-dde/dtkdeclarative` | 6.7.55 | Qt 6.12 RHI/image API fixes |
+| `uos-dde/dtksystemsettings` | 6.6.22 | DTK6 system settings |
 | `uos-dde/dde-qt-dbus-factory` | 6.0.0 | local Qt6 `qdbusxml2cpp-fix` |
 | `uos-dde/dde-api` | 6.0.7 | Go, `gdk-pixbuf-xlib` removed |
 | `uos-dde/dde-daemon` | 6.0.22 | Go, ddcutil 2.x and `gdk-pixbuf-xlib` fixes |
@@ -21,7 +22,8 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/deepin-desktop-schemas` | 6.0.5 | GSettings schemas |
 | `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF`, internal libs static |
 | `uos-dde/dde-session-ui` | 6.0.53 | Qt6-ready upstream; reset-password disabled |
-| `uos-dde/deepin-kwin` | 6.7.6 | wrapper around upstream KWin 6 X11 |
+| `uos-dde/deepin-kwin` | 6.7.6 | wrapper around upstream KWin 6.7 X11 |
+| `uos-dde/deepin-desktop` | 6.0.0 | X11 session-core meta package |
 
 ## Patches that are intentionally maintained
 
