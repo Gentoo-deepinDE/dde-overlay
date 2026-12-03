@@ -1,0 +1,56 @@
+--- a/frame/window/mainwindowbase.h
++++ b/frame/window/mainwindowbase.h
+@@ -60,6 +60,7 @@
+     void enterEvent(QEvent *e) override;
+     void mousePressEvent(QMouseEvent *event) override;
+     void showEvent(QShowEvent *event) override;
++    void paintEvent(QPaintEvent *event) override;
+ 
+     Dock::DisplayMode displayMode() const;
+     Dock::Position position() const;
+--- a/frame/window/mainwindowbase.cpp
++++ b/frame/window/mainwindowbase.cpp
+@@ -19,6 +19,8 @@
+ 
+ #include <QScreen>
+ #include <QX11Info>
++#include <QPainter>
++#include <QPainterPath>
+ #include <qpa/qplatformscreen.h>
+ #include <qpa/qplatformnativeinterface.h>
+ 
+@@ -29,7 +31,7 @@
+ // 任务栏圆角最小值和最大值的差值
+ #define MAX_MIN_RADIUS_DIFFVALUE 6
+ // 最小圆角值
+-#define MIN_RADIUS 12
++#define MIN_RADIUS 14
+ 
+ #define DOCK_SCREEN DockScreen::instance()
+ #define DIS_INS DisplayManager::instance()
+@@ -331,6 +333,25 @@
+                                                   , Qt::NoModifier, Qt::MouseEventSynthesizedByApplication));
+ }
+ 
++void MainWindowBase::paintEvent(QPaintEvent *event)
++{
++    DBlurEffectWidget::paintEvent(event);
++
++    const int radius = getBorderRadius();
++    if (radius <= 0 || !DWindowManagerHelper::instance()->hasComposite())
++        return;
++
++    QPainterPath outer;
++    outer.addRect(rect());
++    QPainterPath rounded;
++    rounded.addRoundedRect(QRectF(rect()), radius, radius);
++
++    QPainter painter(this);
++    painter.setRenderHint(QPainter::Antialiasing);
++    painter.setCompositionMode(QPainter::CompositionMode_Clear);
++    painter.fillPath(outer.subtracted(rounded), Qt::transparent);
++}
++
+ void MainWindowBase::adjustShadowMask()
+ {
+     if (!m_isShow || m_shadowMaskOptimizeTimer->isActive())
