@@ -277,6 +277,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
+	acct-user/deepin-sound-player
 	dev-libs/glib:2
 	media-libs/fontconfig
 	media-libs/freetype
