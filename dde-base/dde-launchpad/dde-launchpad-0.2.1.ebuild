@@ -41,6 +41,7 @@ src_configure() {
 	local mycmakeargs=(
 		-DPREFER_QT_5=OFF
 		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
+		-DBUILD_SHARED_LIBS=OFF
 	)
 	cmake_src_configure
 }

@@ -17,9 +17,9 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/dde-api` | 6.0.7 | Go, `gdk-pixbuf-xlib` removed |
 | `uos-dde/dde-daemon` | 6.0.22 | Go, ddcutil 2.x and `gdk-pixbuf-xlib` fixes |
 | `uos-dde/startdde` | 6.0.10 | Go, X11 session starter |
-| `uos-dde/dde-session` | 1.1.9 | Qt6 port + small QGSettings shim |
+| `uos-dde/dde-session` | 1.1.9 | Qt6 port + QGSettings shim; unavailable dock/desktop/lock/osd/polkit wants removed |
 | `uos-dde/deepin-desktop-schemas` | 6.0.5 | GSettings schemas |
-| `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF` |
+| `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF`, internal libs static |
 | `uos-dde/dde-session-ui` | 6.0.53 | Qt6-ready upstream; reset-password disabled |
 | `uos-dde/deepin-kwin` | 6.8.3 | wrapper around upstream KWin 6 X11 |
 

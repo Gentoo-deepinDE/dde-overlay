@@ -395,6 +395,32 @@ diff -ruN dde-session-orig/src/utils/utils.h v23src/dde-session-1.1.9/src/utils/
  #include <QDebug>
  
  // system services
+diff -ruN dde-session-orig/systemd/CMakeLists.txt v23src/dde-session-1.1.9/systemd/CMakeLists.txt
+--- dde-session-orig/systemd/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ v23src/dde-session-1.1.9/systemd/CMakeLists.txt	2026-12-03 11:40:11.643651995 +0800
+@@ -30,22 +30,11 @@
+ # dde-session-initialized.target.wants - TODO: 暂时先放这里，后续应该转移到对应服务
+ install(DIRECTORY DESTINATION lib/systemd/user/dde-session-initialized.target.wants/)
+ set(DDE_SESSION_INITIALIZED_WANTS
+-    dde-session-initialized.target.wants/dde-desktop.service
+-    dde-session-initialized.target.wants/dde-dock.service
+-    dde-session-initialized.target.wants/dde-lock.service
+-    dde-session-initialized.target.wants/dde-osd.service
+-    dde-session-initialized.target.wants/dde-osd.target
+-    dde-session-initialized.target.wants/dde-polkit-agent.service
+ )
+ 
+ install(FILES ${DDE_SESSION_PRE_WANTS} DESTINATION lib/systemd/user/)
+ install(FILES ${DDE_SESSION_INITIALIZED_WANTS} DESTINATION lib/systemd/user/)
+ install_symlink(dde-display.service dde-session-pre.target.wants)
+-install_symlink(dde-desktop.service dde-session-initialized.target.wants)
+-install_symlink(dde-dock.service dde-session-initialized.target.wants)
+-install_symlink(dde-lock.service dde-session-initialized.target.wants)
+-install_symlink(dde-polkit-agent.service dde-session-initialized.target.wants)
+-install_symlink(dde-osd.service dde-session-initialized.target.wants)
+ 
+ install(FILES ${DDE_SESSION_DAEMON_WANTS} DESTINATION lib/systemd/user/)
+ install(DIRECTORY dde-session-shutdown.target.d DESTINATION lib/systemd/user/)
 diff -ruN dde-session-orig/tools/CMakeLists.txt v23src/dde-session-1.1.9/tools/CMakeLists.txt
 --- dde-session-orig/tools/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
 +++ v23src/dde-session-1.1.9/tools/CMakeLists.txt	2026-12-03 11:21:36.187756616 +0800
