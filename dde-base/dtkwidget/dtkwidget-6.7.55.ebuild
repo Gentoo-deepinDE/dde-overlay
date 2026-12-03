@@ -32,9 +32,15 @@ BDEPEND="
 	dev-build/ninja
 "
 
+PATCHES=(
+	"${FILESDIR}/01-qt612-no-qcups-private.patch"
+)
+
 src_configure() {
 	local mycmakeargs=(
 		-DDTK5=OFF
+		-DBUILD_DOCS=OFF
+		-DBUILD_TESTING=OFF
 	)
 	cmake_src_configure
 }

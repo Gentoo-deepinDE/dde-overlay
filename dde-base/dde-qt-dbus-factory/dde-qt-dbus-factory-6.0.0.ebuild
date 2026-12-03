@@ -5,11 +5,11 @@ EAPI=8
 
 inherit qmake-utils
 
-DESCRIPTION="Qt DBus interface library for Deepin software (Qt6 port WIP)"
+DESCRIPTION="Qt DBus interface library generated for Deepin software"
 HOMEPAGE="https://github.com/linuxdeepin/dde-qt-dbus-factory"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/6.0.0/${PN}-6.0.0.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
-S="${WORKDIR}/${PN}-6.0.0"
+S="${WORKDIR}/${PN}-${PV}"
 
 LICENSE="GPL-3+"
 SLOT="0"
@@ -22,11 +22,21 @@ BDEPEND="
 	dev-qt/qttools:6
 "
 
-src_configure() {
-	eqmake6 dde-qt-dbus-factory.pro
-}
+PATCHES=(
+	"${FILESDIR}/0001-build-for-qt6.patch"
+	"${FILESDIR}/0002-qdbusxml2cpp-qt6.patch"
+	"${FILESDIR}/0003-libdframeworkdbus-qt6.patch"
+)
 
 src_compile() {
+	# The library generates its proxy code at qmake time and needs the
+	# patched qdbusxml2cpp-fix helper to understand Deepin's XML.
+	pushd tools/qdbusxml2cpp >/dev/null || die
+	eqmake6 qdbusxml2cpp.pro
+	emake
+	popd >/dev/null || die
+
+	eqmake6 dde-qt-dbus-factory.pro LIB_INSTALL_DIR="/usr/$(get_libdir)"
 	emake
 }
 

@@ -17,7 +17,7 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	dev-qt/qtbase:6[dbus,gui]
-	dev-qt/qtdeclarative:6[opengl,qml,quick]
+	dev-qt/qtdeclarative:6[opengl]
 	dev-qt/qtshadertools:6
 	dev-qt/qttools:6[linguist]
 	media-libs/mesa
@@ -34,11 +34,14 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/01-qt612-palette.patch"
+	"${FILESDIR}/02-qt612-api.patch"
 )
 
 src_configure() {
 	local mycmakeargs=(
 		-DDTK5=OFF
+		-DBUILD_DOCS=OFF
+		-DBUILD_TESTING=OFF
 	)
 	cmake_src_configure
 }

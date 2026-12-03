@@ -1,0 +1,14 @@
+--- dde-daemon-orig/bin/backlight_helper/ddcci/ddcci.go	2023-09-14 15:36:20.000000000 +0800
++++ v23src/dde-daemon-6.0.22/bin/backlight_helper/ddcci/ddcci.go	2026-12-03 11:15:15.476151051 +0800
+@@ -103,11 +103,6 @@
+ 		displayHandleMap: make(map[string]*displayHandle),
+ 	}
+ 
+-	status := C.ddca_set_max_tries(C.DDCA_MULTI_PART_TRIES, 5)
+-	if status < C.int(0) {
+-		return nil, fmt.Errorf("brightness: Error setting retries: %d", status)
+-	}
+-
+ 	err := ddc.RefreshDisplays()
+ 	if err != nil {
+ 		return nil, err

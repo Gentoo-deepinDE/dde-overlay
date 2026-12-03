@@ -1,33 +1,35 @@
-# dde-qt-dbus-factory 6.0.0 -> Qt 6.12 WIP
+# dde-qt-dbus-factory 6.0.0 Qt 6.12 port
 
 Baseline: Deepin v23 Beta2, commit 8af4c63e1654ea5b208c47ae0d1bba32235738d0.
 
-## Applied
+The patches in the ebuild's `files/` directory are the complete port.  No
+upstream source is vendored here.
 
-- top-level `.pro`: only build `libdframeworkdbus`
-- `libdframeworkdbus.pro`: C++17, drop `dtk_qmake`
-- `generate_code.py`: use local Qt6 `qdbusxml2cpp-fix`
-- `Qt::endl` fixes
-- `QVariant(int, void*)` -> `QVariant(QMetaType(...), ...)`
-- `QDBusMetaType::typeToSignature` / `demarshall` QMetaType fixes
-- `tools/qdbusxml2cpp.cpp` ported to Qt6:
-  - `QDBusMetaType::signatureToMetaType`
-  - `QDBusIntrospection::Annotations` `.value(...).value`
-  - `QChar` assignment fix
-  - `Qt::endl`
+## Patch series
 
-The custom generator now compiles as Qt6 and runs; it emits the
-`#include "types/..."` lines that were missing with the stock Qt6 tool.
+1. `0001-build-for-qt6.patch`
+   - build only `libdframeworkdbus`
+   - C++17, drop `dtk_qmake`
+   - both are required because the Qt5-only helper pulled in DTK5 paths.
 
-## Current blocker
+2. `0002-qdbusxml2cpp-qt6.patch`
+   - port the private `qdbusxml2cpp-fix` tool from Qt 5 to Qt 6
+   - `QDBusMetaType::signatureToMetaType`, `QMetaType`, `Qt::endl`,
+     `QDBusIntrospection::Annotations::value(...).value`
+   - keep this local tool: Qt 6's stock `qdbusxml2cpp` rejects several
+     Deepin XML signatures and does not emit the custom `types/*.h` includes.
 
-Generated proxy `.cpp` files call `registerQVariantMapMetaType()` but the
-declaration from `types/qvariantmap.h` is not visible in some generated
-translation units.  Add the type include to the generated `.cpp` (or move the
-registration through a helper) and continue the build.
+3. `0003-libdframeworkdbus-qt6.patch`
+   - `endl` -> `Qt::endl`
+   - `QVariant(int, void*)` -> `QVariant(QMetaType, void*)`
+   - `QDBusMetaType` calls use `QMetaType`
+   - rename the `QVariantMap` include guard: Qt 6's `QtCore/qvariantmap.h`
+     already uses `QVARIANTMAP_H`, so the local type header was silently
+     skipped.
+   - make custom `operator==` / `operator!=` const and add missing ones;
+     Qt 6's `QList` comparison requires const element comparison.
 
-## Next
+## Drop condition
 
-- fix generated-cpp include for `QVariantMap`
-- finish `libdframeworkdbus` link
-- turn this tree into a proper ebuild with the patch queue
+Drop all three patches once upstream builds against Qt 6 without DTK5
+qmake helpers and with the stock Qt 6 D-Bus code generator.
