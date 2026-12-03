@@ -44,11 +44,18 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+IUSE="dual-panel"
+
 PATCHES=(
 	"${FILESDIR}/01-qt6-core.patch"
-	"${FILESDIR}/02-dock-radius.patch"
 	"${FILESDIR}/03-icon-theme.patch"
 )
+
+src_prepare() {
+	# Optional legacy two-panel/rounded dock implementation.
+	use dual-panel && eapply "${FILESDIR}/02-dock-radius.patch"
+	cmake_src_prepare
+}
 
 src_configure() {
 	local mycmakeargs=(
