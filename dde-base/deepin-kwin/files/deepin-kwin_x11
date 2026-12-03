@@ -1,5 +1,9 @@
 #!/bin/sh
-# KWin 6.7's GL/YRender compositor can hang on hybrid Xe/NVIDIA systems.
-# Use the stable no-compositing path for the DDE X11 session.
-export KWIN_COMPOSE=N
+# Force KWin's OpenGL compositor through Mesa's software rasterizer.
+# The hardware GL path hangs on this hybrid Xe/NVIDIA laptop.
+export KWIN_COMPOSE=O
+export QT_OPENGL=software
+export LIBGL_ALWAYS_SOFTWARE=1
+export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+export DRI_PRIME=0
 exec /usr/bin/kwin_x11 "$@"
