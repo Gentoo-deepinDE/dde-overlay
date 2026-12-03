@@ -21,7 +21,7 @@ def xml_to_class_name(xml_file):
     return xml_name.replace(".xml", "").split(".")[-1]
 
 def generate_one(xml_file, dest_dir):
-    binary_path = "/usr/lib64/qt6/bin/qdbusxml2cpp"
+    binary_path = os.path.join(project_root, "bin", "qdbusxml2cpp-fix")
     generated_name = xml_to_generated_name(xml_file)
     class_name = xml_to_class_name(xml_file)
     file_name = os.path.join(dest_dir, generated_name)

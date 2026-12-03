@@ -2,38 +2,32 @@
 
 Baseline: Deepin v23 Beta2, commit 8af4c63e1654ea5b208c47ae0d1bba32235738d0.
 
-This tree is the locally modified 6.0.0 source.  It is not an ebuild yet.
+## Applied
 
-## Applied so far
-
-- top-level `.pro`: build only `libdframeworkdbus`
+- top-level `.pro`: only build `libdframeworkdbus`
 - `libdframeworkdbus.pro`: C++17, drop `dtk_qmake`
-- `generate_code.py`: use Qt 6 `qdbusxml2cpp`
+- `generate_code.py`: use local Qt6 `qdbusxml2cpp-fix`
 - `Qt::endl` fixes
 - `QVariant(int, void*)` -> `QVariant(QMetaType(...), ...)`
 - `QDBusMetaType::typeToSignature` / `demarshall` QMetaType fixes
+- `tools/qdbusxml2cpp.cpp` ported to Qt6:
+  - `QDBusMetaType::signatureToMetaType`
+  - `QDBusIntrospection::Annotations` `.value(...).value`
+  - `QChar` assignment fix
+  - `Qt::endl`
 
-## Current blockers
+The custom generator now compiles as Qt6 and runs; it emits the
+`#include "types/..."` lines that were missing with the stock Qt6 tool.
 
-1. Qt 6 `qdbusxml2cpp` rejects several legacy XML signatures:
-   - `a{i}`
-   - `(ssssxx)`
-   - `(a(isbssssssllddddsss))`
-   - `(sssssbxxss(ssssssssssss))))`
-2. Generated headers do not include the custom type headers:
-   - `AreaList`
-   - `AudioPort`
-   - `AudioPortList`
-3. `com.deepin.daemon.Authenticate` generates a method named the same as its class:
-   - `inline QDBusPendingReply<QString> Authenticate(...)`
-   - C++ rejects this as a constructor with a return type.
-4. The original patched `qdbusxml2cpp-fix` tool is still Qt5-based.
-   Porting that tool to Qt6 private APIs is the cleanest fix for 1-3.
+## Current blocker
+
+Generated proxy `.cpp` files call `registerQVariantMapMetaType()` but the
+declaration from `types/qvariantmap.h` is not visible in some generated
+translation units.  Add the type include to the generated `.cpp` (or move the
+registration through a helper) and continue the build.
 
 ## Next
 
-- Port `tools/qdbusxml2cpp` to Qt6, or patch `generate_code.py` to:
-  - skip/repair invalid XML
-  - emit `#include "types/<name>.h"` from `QtTypeName` annotations
-  - rename colliding methods
-- Then build with `qmake6` and turn the tree into an ebuild.
+- fix generated-cpp include for `QVariantMap`
+- finish `libdframeworkdbus` link
+- turn this tree into a proper ebuild with the patch queue
