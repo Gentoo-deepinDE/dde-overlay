@@ -1,0 +1,4 @@
+#!/bin/sh
+# Deepin's session unit expects deepin-kwin_x11.  The Deepin fork is based on
+# KWin, so use upstream KWin 6 on X11 until the fork is ported to Qt 6.
+exec /usr/bin/kwin_x11 "$@"

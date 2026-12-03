@@ -21,6 +21,7 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/deepin-desktop-schemas` | 6.0.5 | GSettings schemas |
 | `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF` |
 | `uos-dde/dde-session-ui` | 6.0.53 | Qt6-ready upstream; reset-password disabled |
+| `uos-dde/deepin-kwin` | 6.8.3 | wrapper around upstream KWin 6 X11 |
 
 ## Patches that are intentionally maintained
 
@@ -53,8 +54,8 @@ DTK 6.7.55, Go 1.27.
 
 ## Practical X11 session path
 
-1. Use upstream `kde-plasma/kwin` (`kwin_x11`) as the compositor through a
-   small `deepin-kwin_x11` wrapper, or build the Deepin fork later.
+1. `uos-dde/deepin-kwin` installs the `deepin-kwin_x11` launcher and depends
+   on upstream KWin 6 X11, so the dde-session systemd unit can start it.
 2. Use `dde-session` + `startdde` + `dde-daemon` as the session core.
 3. Add a panel: either finish the `dde-dock` Qt6 port or temporarily use an
    existing X11 panel.
