@@ -23,6 +23,7 @@ RDEPEND="
 
 	uos-dde/dde-qt-dbus-factory
 	uos-dde/dde-api
+	uos-dde/dde-app-services
 	uos-dde/dde-daemon
 	uos-dde/startdde
 	uos-dde/dde-session

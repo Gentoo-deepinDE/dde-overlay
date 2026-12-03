@@ -31,6 +31,7 @@ RDEPEND="
 	x11-libs/xcb-util-image
 	x11-libs/xcb-util-wm
 	x11-libs/xcb-util-keysyms
+	uos-dde/dde-app-services
 	uos-dde/dtkcore
 	uos-dde/dtkgui
 	uos-dde/dtkwidget
