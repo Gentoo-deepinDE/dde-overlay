@@ -3,7 +3,7 @@
     "version": "1.0",
     "contents": {
         "user_type": {
-            "value": 4,
+            "value": 1,
             "serial": 0,
             "flags": [],
             "name": "Compositor effect type",
@@ -14,7 +14,13 @@
             "visibility": "public"
         },
         "user_type_range": {
-            "value": [0, 1, 2, 3, 4, 5],
+            "value": [
+                1,
+                2,
+                3,
+                4,
+                5
+            ],
             "serial": 0,
             "flags": [],
             "name": "Supported compositor types",

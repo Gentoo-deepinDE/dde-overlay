@@ -1,5 +1,5 @@
 [Compositing]
-Backend=XRender
+Backend=OpenGL
 
 [org.kde.kdecoration2]
 library=com.deepin.chameleon
