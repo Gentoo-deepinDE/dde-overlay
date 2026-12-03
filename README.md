@@ -21,7 +21,8 @@ without switching the session to Wayland.
 
 ## Status
 
-The first batch is the DTK 6 foundation:
+The DTK 6 foundation and the first half of the session stack are packaged and
+have been built on Qt 6.12 / DTK 6.7.55:
 
 ```text
 uos-dde/dtkcommon
@@ -30,13 +31,19 @@ uos-dde/dtkcore
 uos-dde/dtkgui
 uos-dde/dtkwidget
 uos-dde/dtkdeclarative
-uos-dde/dtksystemsettings
-uos-dde/treeland-protocols
-uos-dde/deepin-wayland-protocols
+uos-dde/dtk-qt-dbus-factory
+uos-dde/dde-api
+uos-dde/dde-daemon
+uos-dde/startdde
+uos-dde/dde-session
+uos-dde/deepin-desktop-schemas
+uos-dde/dde-launchpad
+uos-dde/dde-session-ui
 ```
 
-`dtkdeclarative` carries the Qt 6.12 `QQuickPalette` patch in
-`files/01-qt612-palette.patch`.
+See `docs/status.md` for the exact patch list, remaining blockers and the
+planned X11 session path.  The main remaining panel work is `dde-dock`, which
+still needs its Qt6 port.
 
 ## Policy
 
