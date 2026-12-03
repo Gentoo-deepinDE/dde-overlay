@@ -1,16 +1,30 @@
 #!/bin/sh
-# Prefer the XRender compositor on X11.  If KWin does not answer on D-Bus
-# shortly after start, fall back to no compositing so the session stays usable.
-export KWIN_COMPOSE=X
-/usr/bin/kwin_x11 "$@" &
-pid=$!
-sleep 4
+# KWin 6.7 X11 can hang in its GL path on hybrid Xe/NVIDIA laptops.
+# Try effects backends in order, then fall back to a usable no-compositing WM.
 
-if ! timeout 2 qdbus6 org.kde.KWin /KWin >/dev/null 2>&1; then
+try_kwin() {
+    /usr/bin/kwin_x11 "$@" &
+    pid=$!
+    sleep 4
+    if timeout 2 qdbus6 org.kde.KWin /KWin >/dev/null 2>&1; then
+        wait "$pid"
+        exit $?
+    fi
     kill -9 "$pid" 2>/dev/null
     wait "$pid" 2>/dev/null
-    export KWIN_COMPOSE=N
-    exec /usr/bin/kwin_x11 "$@"
-fi
+}
 
-wait "$pid"
+# 1. XRender compositor (no GL dependency)
+export KWIN_COMPOSE=X
+try_kwin "$@"
+
+# 2. Mesa software GL, avoid the NVIDIA GLX/PRIME path
+export KWIN_COMPOSE=O
+export __GLX_VENDOR_LIBRARY_NAME=mesa
+export LIBGL_ALWAYS_SOFTWARE=1
+export DRI_PRIME=0
+try_kwin "$@"
+
+# 3. No compositing: always usable
+export KWIN_COMPOSE=N
+exec /usr/bin/kwin_x11 "$@"
