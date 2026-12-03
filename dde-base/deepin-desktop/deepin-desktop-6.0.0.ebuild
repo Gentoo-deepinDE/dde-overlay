@@ -31,6 +31,7 @@ RDEPEND="
 	uos-dde/dde-session-ui
 	uos-dde/deepin-desktop-schemas
 	uos-dde/deepin-kwin
+	uos-dde/dde-wallpaper
 
 	sys-apps/dbus
 	sys-auth/polkit
