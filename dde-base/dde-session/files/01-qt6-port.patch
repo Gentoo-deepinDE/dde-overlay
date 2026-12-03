@@ -181,7 +181,7 @@ diff -ruN ds-orig/src/dde-session/environmentsmanager.cpp ds-work/src/dde-sessio
      double scaleFactor = Utils::SettingValue("com.deepin.xsettings", QByteArray(), "scale-factor", 1.0).toDouble();
      m_envMap = {
 +        {"XDG_SESSION_TYPE", qgetenv("XDG_SESSION_TYPE")},
-+        {"QT_QPA_PLATFORM", qgetenv("XDG_SESSION_TYPE") == "x11" ? "xcb" : ""},
++        {"QT_QPA_PLATFORM", qgetenv("XDG_SESSION_TYPE") == "x11" ? "dxcb" : ""},
 +        {"WAYLAND_DISPLAY", qgetenv("XDG_SESSION_TYPE") == "x11" ? "" : qgetenv("WAYLAND_DISPLAY")},
 +        {"DISPLAY", qgetenv("DISPLAY")},
 +        {"XAUTHORITY", qgetenv("XAUTHORITY")},
