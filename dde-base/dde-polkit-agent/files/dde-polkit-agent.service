@@ -1,0 +1,16 @@
+[Unit]
+Description=Deepin polkit authentication agent
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/polkit-1-dde/dde-polkit-agent
+Restart=on-failure
+RestartSec=3
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target
