@@ -32,6 +32,7 @@ RDEPEND="
 	uos-dde/dde-tray-loader
 	uos-dde/dde-appearance
 	uos-dde/dde-calendar
+	uos-dde/dde-control-center
 	uos-dde/dde-default-settings
 	uos-dde/dde-session-ui
 	uos-dde/deepin-desktop-schemas
