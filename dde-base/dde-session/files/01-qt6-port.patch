@@ -86,6 +86,20 @@ diff -ruN dde-session-orig/dbus/types/stringstructlist.h v23src/dde-session-1.1.
  };
  
  typedef QList<StringStruct> StringStructList;
+diff -ruN dde-session-orig/misc/CMakeLists.txt v23src/dde-session-1.1.9/misc/CMakeLists.txt
+--- dde-session-orig/misc/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
++++ v23src/dde-session-1.1.9/misc/CMakeLists.txt	2026-12-03 12:55:42.458302753 +0800
+@@ -1,10 +1,8 @@
+ configure_file(xsessions/dde-x11.desktop.in xsessions/dde-x11.desktop)
+-configure_file(wayland-sessions/dde-wayland.desktop.in wayland-sessions/dde-wayland.desktop)
+ 
+ install(
+     DIRECTORY
+         ${CMAKE_CURRENT_BINARY_DIR}/xsessions
+-        ${CMAKE_CURRENT_BINARY_DIR}/wayland-sessions
+     DESTINATION
+         ${CMAKE_INSTALL_DATADIR}
+ )
 diff -ruN dde-session-orig/src/CMakeLists.txt v23src/dde-session-1.1.9/src/CMakeLists.txt
 --- dde-session-orig/src/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
 +++ v23src/dde-session-1.1.9/src/CMakeLists.txt	2026-12-03 11:20:32.079505169 +0800
