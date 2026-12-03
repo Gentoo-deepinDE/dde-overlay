@@ -27,6 +27,7 @@ RDEPEND="
 	uos-dde/startdde
 	uos-dde/dde-session
 	uos-dde/dde-launchpad
+	uos-dde/dde-dock
 	uos-dde/dde-session-ui
 	uos-dde/deepin-desktop-schemas
 	uos-dde/deepin-kwin

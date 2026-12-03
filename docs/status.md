@@ -21,6 +21,7 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/dde-session` | 1.1.9 | Qt6 port + QGSettings shim; unavailable dock/desktop/lock/osd/polkit wants removed |
 | `uos-dde/deepin-desktop-schemas` | 6.0.5 | GSettings schemas |
 | `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF`, internal libs static |
+| `uos-dde/dde-dock` | 6.0.22 | Qt6 core + plugins; X11 only |
 | `uos-dde/dde-session-ui` | 6.0.53 | Qt6-ready upstream; reset-password disabled |
 | `uos-dde/deepin-kwin` | 6.7.6 | wrapper around upstream KWin 6.7 X11 |
 | `uos-dde/deepin-desktop` | 6.0.0 | X11 session-core meta package |
@@ -44,9 +45,7 @@ DTK 6.7.55, Go 1.27.
 
 ## Not built yet
 
-- `dde-dock` 6.0.x is still a Qt5/DTK5 project and needs `dbusmenu-qt5`,
-  `gsettings-qt`, Qt5 X11Extras and Wayland.  This is the largest remaining
-  panel port.
+- `dde-desktop` (desktop icons) is still missing.
 - `dde-control-center` 6.2.2 is already Qt6, but it requires the newer
   `dde-shell` (DDEShell) and several DDE 25 libraries.  It can be built after
   those libraries are packaged, or with a reduced plugin set.

@@ -1,0 +1,75 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake gnome2-utils
+
+DESCRIPTION="Deepin Dock (Qt6 core port, X11)"
+HOMEPAGE="https://github.com/linuxdeepin/dde-dock"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/glib:2
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,X]
+	dev-qt/qtsvg:6
+	dev-qt/qttools:6
+	sys-apps/dbus
+	x11-libs/libX11
+	x11-libs/libXext
+	x11-libs/libXres
+	x11-libs/libXtst
+	x11-libs/libXcursor
+	x11-libs/libxkbcommon
+	x11-libs/xcb-util
+	x11-libs/xcb-util-image
+	x11-libs/xcb-util-wm
+	x11-libs/xcb-util-keysyms
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+	uos-dde/dtkwidget
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-qt/qttools:6[linguist]
+	virtual/pkgconfig
+"
+
+PATCHES=(
+	"${FILESDIR}/01-qt6-core.patch"
+)
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+	)
+	cmake_src_configure
+}
+
+src_install() {
+	cmake_src_install
+
+	if [[ -d ${ED}/usr/etc ]]; then
+		dodir /etc
+		cp -a "${ED}/usr/etc/." "${ED}/etc/" || die
+		rm -rf "${ED}/usr/etc" || die
+	fi
+
+	dosym ../dde-dock.service /usr/lib/systemd/user/dde-session-initialized.target.wants/dde-dock.service
+}
+
+pkg_postinst() {
+	gnome2_schemas_update
+}
+
+pkg_postrm() {
+	gnome2_schemas_update
+}
