@@ -161,12 +161,14 @@ diff -ruN dde-session-orig/src/dde-session/CMakeLists.txt v23src/dde-session-1.1
      PkgConfig::X11
 diff -ruN dde-session-orig/src/dde-session/environmentsmanager.cpp v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp
 --- dde-session-orig/src/dde-session/environmentsmanager.cpp	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp	2026-12-03 12:24:44.123408197 +0800
-@@ -76,6 +76,9 @@
++++ v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp	2026-12-03 12:53:31.034958087 +0800
+@@ -76,6 +76,11 @@
  {
      double scaleFactor = Utils::SettingValue("com.deepin.xsettings", QByteArray(), "scale-factor", 1.0).toDouble();
      m_envMap = {
 +        {"XDG_SESSION_TYPE", qgetenv("XDG_SESSION_TYPE")},
++        {"QT_QPA_PLATFORM", qgetenv("XDG_SESSION_TYPE") == "x11" ? "xcb" : ""},
++        {"WAYLAND_DISPLAY", qgetenv("XDG_SESSION_TYPE") == "x11" ? "" : qgetenv("WAYLAND_DISPLAY")},
 +        {"DISPLAY", qgetenv("DISPLAY")},
 +        {"XAUTHORITY", qgetenv("XAUTHORITY")},
          {"GNOME_DESKTOP_SESSION_ID", "this-is-deprecated"},
@@ -424,13 +426,13 @@ diff -ruN dde-session-orig/src/utils/utils.h v23src/dde-session-1.1.9/src/utils/
  // system services
 diff -ruN dde-session-orig/systemd/CMakeLists.txt v23src/dde-session-1.1.9/systemd/CMakeLists.txt
 --- dde-session-orig/systemd/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
-+++ v23src/dde-session-1.1.9/systemd/CMakeLists.txt	2026-12-03 11:40:11.643651995 +0800
-@@ -30,22 +30,11 @@
++++ v23src/dde-session-1.1.9/systemd/CMakeLists.txt	2026-12-03 12:52:15.697211759 +0800
+@@ -30,22 +30,12 @@
  # dde-session-initialized.target.wants - TODO: 暂时先放这里，后续应该转移到对应服务
  install(DIRECTORY DESTINATION lib/systemd/user/dde-session-initialized.target.wants/)
  set(DDE_SESSION_INITIALIZED_WANTS
 -    dde-session-initialized.target.wants/dde-desktop.service
--    dde-session-initialized.target.wants/dde-dock.service
+     dde-session-initialized.target.wants/dde-dock.service
 -    dde-session-initialized.target.wants/dde-lock.service
 -    dde-session-initialized.target.wants/dde-osd.service
 -    dde-session-initialized.target.wants/dde-osd.target
