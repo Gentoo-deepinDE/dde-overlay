@@ -13,10 +13,10 @@
  #define MIN_RADIUS_WINDOWSIZE 46
  // 任务栏圆角最小值和最大值的差值
 -#define MAX_MIN_RADIUS_DIFFVALUE 6
-+#define MAX_MIN_RADIUS_DIFFVALUE 8
++#define MAX_MIN_RADIUS_DIFFVALUE 6
  // 最小圆角值
 -#define MIN_RADIUS 12
-+#define MIN_RADIUS 18
++#define MIN_RADIUS 14
  
  #define DOCK_SCREEN DockScreen::instance()
  #define DIS_INS DisplayManager::instance()
