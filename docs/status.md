@@ -21,7 +21,7 @@ DTK 6.7.55, Go 1.27.
 | `uos-dde/deepin-desktop-schemas` | 6.0.5 | GSettings schemas |
 | `uos-dde/dde-launchpad` | 0.2.1 | built with `PREFER_QT_5=OFF`, internal libs static |
 | `uos-dde/dde-session-ui` | 6.0.53 | Qt6-ready upstream; reset-password disabled |
-| `uos-dde/deepin-kwin` | 6.8.3 | wrapper around upstream KWin 6 X11 |
+| `uos-dde/deepin-kwin` | 6.7.6 | wrapper around upstream KWin 6 X11 |
 
 ## Patches that are intentionally maintained
 

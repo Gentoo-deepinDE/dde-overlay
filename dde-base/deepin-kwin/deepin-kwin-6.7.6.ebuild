@@ -15,7 +15,7 @@ KEYWORDS="~amd64"
 IUSE=""
 
 RDEPEND="
-	>=kde-plasma/kwin-6.8[X]
+	kde-plasma/kwin-x11
 "
 
 src_install() {
