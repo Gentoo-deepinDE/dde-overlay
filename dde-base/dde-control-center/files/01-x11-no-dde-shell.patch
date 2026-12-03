@@ -940,6 +940,16 @@
      checkable: false
      topPadding: topInset
      bottomPadding: bottomInset
+--- a/src/dde-control-center/main.cpp
++++ b/src/dde-control-center/main.cpp
+@@ -201,6 +201,7 @@
+     }
+     // To Fix Qt6 find icons will ignore ${GenericDataLocation}/icons/xxx
+     QIcon::setFallbackSearchPaths(fallbacks);
++    QIcon::setThemeName(QStringLiteral("bloom"));
+ 
+     app->setWindowIcon(DIconTheme::findQIcon("preferences-system"));
+     dccV25::DccManager::installTranslator("dde-control-center");
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -66,11 +66,14 @@

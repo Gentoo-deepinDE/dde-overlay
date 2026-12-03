@@ -47,6 +47,7 @@ BDEPEND="
 PATCHES=(
 	"${FILESDIR}/01-qt6-core.patch"
 	"${FILESDIR}/02-dock-radius.patch"
+	"${FILESDIR}/03-icon-theme.patch"
 )
 
 src_configure() {
