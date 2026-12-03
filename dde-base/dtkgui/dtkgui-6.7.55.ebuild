@@ -1,0 +1,44 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin Toolkit GUI library"
+HOMEPAGE="https://github.com/linuxdeepin/dtkgui"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="LGPL-3.0-or-later"
+SLOT="6"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/wayland
+	dev-qt/qtbase:6[dbus,gui,network,wayland,widgets]
+	dev-qt/qtsvg:6
+	dev-qt/qtwayland:6
+	media-libs/libraw
+	gnome-base/librsvg
+	x11-libs/libX11
+	x11-libs/libxkbcommon
+	uos-dde/dtkcommon
+	uos-dde/dtkcore
+	uos-dde/treeland-protocols
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-util/wayland-scanner
+	kde-frameworks/extra-cmake-modules
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DDTK5=OFF
+	)
+	cmake_src_configure
+}

@@ -1,0 +1,40 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin Toolkit widget library"
+HOMEPAGE="https://github.com/linuxdeepin/dtkwidget"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="LGPL-3.0-or-later"
+SLOT="6"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-qt/qtbase:6[concurrent,gui,network,widgets]
+	dev-qt/qtsvg:6
+	x11-libs/libX11
+	x11-libs/libXext
+	x11-libs/libXi
+	x11-libs/startup-notification
+	x11-libs/xcb-util
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DDTK5=OFF
+	)
+	cmake_src_configure
+}

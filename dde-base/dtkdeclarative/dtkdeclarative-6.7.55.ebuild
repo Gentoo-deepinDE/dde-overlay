@@ -1,0 +1,44 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin Toolkit declarative/QML library"
+HOMEPAGE="https://github.com/linuxdeepin/dtkdeclarative"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="LGPL-3.0-or-later"
+SLOT="6"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-qt/qtbase:6[dbus,gui]
+	dev-qt/qtdeclarative:6[opengl,qml,quick]
+	dev-qt/qtshadertools:6
+	dev-qt/qttools:6[linguist]
+	media-libs/mesa
+	x11-libs/libxkbcommon
+	uos-dde/dtkcommon
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+"
+
+PATCHES=(
+	"${FILESDIR}/01-qt612-palette.patch"
+)
+
+src_configure() {
+	local mycmakeargs=(
+		-DDTK5=OFF
+	)
+	cmake_src_configure
+}

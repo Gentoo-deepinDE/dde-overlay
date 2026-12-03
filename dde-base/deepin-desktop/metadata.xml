@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>halcyon_rain</name>
+	</maintainer>
+	<longdescription>
+		Meta package for the Deepin Desktop Environment (DDE) on Wayland.
+		It follows the dde-desktop comps group from the Fedora DDE Remix
+		specs and the component groups from linuxdeepin/dde.  Actual
+		components are packaged as separate uos-dde/* ebuilds.
+	</longdescription>
+	<use>
+		<flag name="apps">Install the standard Deepin applications (terminal, editor, image viewer, music, system monitor, etc.)</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">linuxdeepin/dde</remote-id>
+		<remote-id type="github">Fedora-DDE-Remix/Deepin-Desktop-Environment</remote-id>
+	</upstream>
+</pkgmetadata>
