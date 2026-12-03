@@ -1,5 +1,16 @@
 #!/bin/sh
-# The GL/QPainter compositor paths can hang on hybrid Xe/NVIDIA systems.
-# Use KWin without compositing for the DDE X11 session.
-export KWIN_COMPOSE=N
-exec /usr/bin/kwin_x11 "$@"
+# Prefer the XRender compositor on X11.  If KWin does not answer on D-Bus
+# shortly after start, fall back to no compositing so the session stays usable.
+export KWIN_COMPOSE=X
+/usr/bin/kwin_x11 "$@" &
+pid=$!
+sleep 4
+
+if ! timeout 2 qdbus6 org.kde.KWin /KWin >/dev/null 2>&1; then
+    kill -9 "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    export KWIN_COMPOSE=N
+    exec /usr/bin/kwin_x11 "$@"
+fi
+
+wait "$pid"
