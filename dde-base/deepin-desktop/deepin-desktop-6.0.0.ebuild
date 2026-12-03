@@ -31,6 +31,10 @@ RDEPEND="
 	uos-dde/dde-dock
 	uos-dde/dde-session-ui
 	uos-dde/deepin-desktop-schemas
+	uos-dde/deepin-wallpapers
+	uos-dde/deepin-sound-theme
+	uos-dde/deepin-gtk-theme
+	uos-dde/deepin-icon-theme
 	uos-dde/deepin-kwin
 	uos-dde/dde-wallpaper
 
