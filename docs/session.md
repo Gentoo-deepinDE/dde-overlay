@@ -32,8 +32,8 @@ dde-session
 ```
 
 `uos-dde/deepin-kwin` installs `deepin-kwin_x11`, which execs upstream
-`kwin_x11` from `kde-plasma/kwin`.  This keeps the DDE unit name while using
-the Qt6 KWin.
+`kwin_x11` from `kde-plasma/kwin-x11` 6.7.6.  KWin 6.8 no longer ships the
+X11 binary, so the wrapper intentionally depends on the 6.7 X11 package.
 
 `org.dde.session.Daemon1.service` starts
 `/usr/lib/deepin-daemon/dde-session-daemon` when the session D-Bus asks for
