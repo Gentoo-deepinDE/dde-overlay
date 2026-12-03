@@ -1,0 +1,10 @@
+--- dkwin-orig/src/CMakeLists.txt	2026-11-24 20:14:54.000000000 +0800
++++ dkwin/src/CMakeLists.txt	2026-12-03 14:17:49.545816719 +0800
+@@ -420,6 +420,7 @@
+ target_link_libraries(kwin_x11
+     KWinX11Platform
+     kwin
++    PkgConfig::QGSETTINGS
+ )
+ if (KF_MAJOR_VERSION EQUAL "6")
+     kcoreaddons_target_static_plugins(kwin_x11 NAMESPACE "kwin/effects/plugins")

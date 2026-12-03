@@ -1,0 +1,50 @@
+--- dkwin-pre4/src/CMakeLists.txt	2026-12-03 14:26:37.080764660 +0800
++++ dkwin-post4/src/CMakeLists.txt	2026-12-03 14:26:37.138183958 +0800
+@@ -432,37 +432,9 @@
+ install(TARGETS kwin ${KDE_INSTALL_TARGETS_DEFAULT_ARGS} LIBRARY NAMELINK_SKIP)
+ install(TARGETS kwin_x11 ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+ 
+-add_executable(kwin_wayland main_wayland.cpp)
+-
+-target_link_libraries(kwin_wayland
+-    kwin
+-    KWinXwaylandServerModule
+-)
+-if (KF_MAJOR_VERSION EQUAL "6")
+-    kcoreaddons_target_static_plugins(kwin_wayland NAMESPACE "kwin/effects/plugins")
+-else()
+-    kcoreaddons_target_static_plugins(kwin_wayland "kwin/effects/plugins")
+-endif()
+-
+-install(TARGETS kwin_wayland ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+-if (HAVE_LIBCAP)
+-    install(
+-    CODE "execute_process(
+-            COMMAND
+-                ${SETCAP_EXECUTABLE}
+-                CAP_SYS_NICE=+ep
+-                \$ENV{DESTDIR}${CMAKE_INSTALL_FULL_BINDIR}/kwin_wayland)"
+-    )
+-endif()
+-
+ add_subdirectory(platformsupport)
+ add_subdirectory(plugins)
+ 
+-target_link_libraries(kwin_wayland
+-    KWinQpaPlugin
+-    KF${KF_MAJOR_VERSION}WindowSystemKWinPlugin
+-    KF${KF_MAJOR_VERSION}IdleTimeKWinPlugin
+-)
+ 
+ add_custom_target(
+     KWinDBusInterfaces
+@@ -471,9 +443,6 @@
+             ${CMAKE_CURRENT_BINARY_DIR}/org.kde.KWin.TabletModeManager.xml
+ )
+ 
+-if (PipeWire_FOUND)
+-    target_link_libraries(kwin_wayland KWinScreencastPlugin)
+-endif()
+ 
+ install(FILES kwin.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
+ if (KWIN_BUILD_NOTIFICATIONS)

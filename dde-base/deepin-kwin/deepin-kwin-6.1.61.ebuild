@@ -1,0 +1,103 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin KWin X11 window manager (KWin 5.27 / Qt6 port)"
+HOMEPAGE="https://github.com/linuxdeepin/deepin-kwin"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-2+ LGPL-2+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/glib:2
+	dev-qt/qt5compat:6[qml]
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,opengl,widgets,xml,X]
+	dev-qt/qtdeclarative:6[opengl]
+	dev-qt/qtsensors:6
+	dev-qt/qtshadertools:6
+	dev-qt/qtsvg:6
+	dev-qt/qttools:6[widgets]
+	dev-qt/qtwayland:6
+	kde-frameworks/kauth:6
+	kde-frameworks/kcmutils:6
+	kde-frameworks/kcolorscheme:6
+	kde-frameworks/kconfig:6[qml]
+	kde-frameworks/kconfigwidgets:6
+	kde-frameworks/kcoreaddons:6
+	kde-frameworks/kcrash:6
+	kde-frameworks/kdbusaddons:6
+	kde-frameworks/kdeclarative:6
+	kde-frameworks/kglobalaccel:6
+	kde-frameworks/kguiaddons:6
+	kde-frameworks/ki18n:6
+	kde-frameworks/kidletime:6
+	kde-frameworks/knewstuff:6
+	kde-frameworks/knotifications:6
+	kde-frameworks/kpackage:6
+	kde-frameworks/kservice:6
+	kde-frameworks/ksvg:6
+	kde-frameworks/kwidgetsaddons:6
+	kde-frameworks/kwindowsystem:6[X]
+	kde-frameworks/kxmlgui:6
+	kde-plasma/kwayland:6
+	kde-plasma/breeze:6
+	kde-plasma/kdecoration:6
+	kde-plasma/plasma-activities:6
+	media-libs/fontconfig
+	media-libs/freetype
+	media-libs/lcms:2
+	media-libs/libcanberra
+	media-libs/libdisplay-info
+	media-libs/libepoxy
+	media-libs/libglvnd
+	media-libs/mesa[opengl,X]
+	sys-apps/systemd
+	virtual/libudev
+	x11-libs/libX11
+	x11-libs/libXi
+	x11-libs/libdrm
+	x11-libs/libxcb
+	x11-libs/libxkbcommon
+	x11-libs/xcb-util-cursor
+	x11-libs/xcb-util-keysyms
+	x11-libs/xcb-util-wm
+	uos-dde/deepin-wayland-protocols
+	uos-dde/gsettings-qt6
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-util/wayland-scanner
+	kde-frameworks/extra-cmake-modules
+	virtual/pkgconfig
+"
+
+PATCHES=(
+	"${FILESDIR}/01-disable-kglobalaccel.patch"
+	"${FILESDIR}/02-link-gsettings.patch"
+	"${FILESDIR}/03-remove-kglobalaccel-link.patch"
+	"${FILESDIR}/04-remove-kwin-wayland.patch"
+)
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DKWIN_BUILD_XRENDER_COMPOSITING=ON
+		-DKWIN_BUILD_KCMS=OFF
+		-DBUILD_TESTING=OFF
+	)
+	cmake_src_configure
+}
+
+src_install() {
+	cmake_src_install
+	newbin "${FILESDIR}/deepin-kwin_x11" deepin-kwin_x11
+}

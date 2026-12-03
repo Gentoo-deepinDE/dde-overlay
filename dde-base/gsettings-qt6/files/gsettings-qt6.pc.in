@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: gsettings-qt6
+Description: Qt6 GSettings bindings
+Version: @PROJECT_VERSION@
+Requires: glib-2.0 gio-2.0
+Libs: -L${libdir} -lgsettings-qt6
+Cflags: -I${includedir}/gsettings-qt6

@@ -1,8 +1,4 @@
 #!/bin/sh
-# Force KWin's GL compositor through Mesa llvmpipe (no Qt software GL).
-export KWIN_COMPOSE=O
-export LIBGL_ALWAYS_SOFTWARE=1
-export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
-export GALLIUM_DRIVER=llvmpipe
-export DRI_PRIME=0
+# Deepin's KWin fork keeps the XRender compositor, which works on this hybrid GPU.
+export KWIN_COMPOSE=X
 exec /usr/bin/kwin_x11 "$@"

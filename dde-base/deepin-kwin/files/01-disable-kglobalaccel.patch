@@ -1,0 +1,8 @@
+--- dkwin-orig/src/plugins/CMakeLists.txt	2026-11-24 20:14:54.000000000 +0800
++++ dkwin/src/plugins/CMakeLists.txt	2026-12-03 14:15:10.619941908 +0800
+@@ -1,4 +1,4 @@
+-add_subdirectory(kglobalaccel)
++#add_subdirectory(kglobalaccel)
+ add_subdirectory(qpa)
+ add_subdirectory(idletime)
+ add_subdirectory(windowsystem)

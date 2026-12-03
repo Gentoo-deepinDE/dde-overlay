@@ -1,0 +1,13 @@
+[Unit]
+Description=Lightweight X11 compositor for the DDE session
+After=graphical-session.target dde-session@x11.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/picom --config /etc/picom.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
