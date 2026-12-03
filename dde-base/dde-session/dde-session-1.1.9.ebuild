@@ -41,3 +41,13 @@ src_configure() {
 	)
 	cmake_src_configure
 }
+
+src_install() {
+	cmake_src_install
+
+	# dde-service-manager (and other 6.x components) Requisite this target.
+	# It was split out of dde-session in newer releases; provide a compat unit.
+	insinto /usr/lib/systemd/user
+	doins "${FILESDIR}"/dde-session-core.target
+	dosym ../dde-session-core.target /usr/lib/systemd/user/dde-session-pre.target.wants/dde-session-core.target
+}

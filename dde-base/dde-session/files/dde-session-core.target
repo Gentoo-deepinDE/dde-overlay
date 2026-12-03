@@ -1,0 +1,6 @@
+[Unit]
+Description=Deepin session core target (compatibility unit)
+Documentation=man:systemd.special(7)
+DefaultDependencies=no
+RefuseManualStart=no
+RefuseManualStop=no

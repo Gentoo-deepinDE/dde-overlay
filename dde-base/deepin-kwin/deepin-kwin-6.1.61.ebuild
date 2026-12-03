@@ -100,4 +100,16 @@ src_configure() {
 src_install() {
 	cmake_src_install
 	newbin "${FILESDIR}/deepin-kwin_x11" deepin-kwin_x11
+
+	# Deepin KWin reads several of its settings through DConfig. Upstream
+	# does not ship these schemas in the 6.1.61 tarball.
+	insinto /usr/share/dsg/configs/org.kde.kwin
+	doins "${FILESDIR}"/org.kde.kwin.compositing.json
+	doins "${FILESDIR}"/org.kde.kwin.cursor.json
+	doins "${FILESDIR}"/org.kde.kwin.logging.json
+	insinto /usr/share/dsg/configs/org.kde.kwin.decoration
+	doins "${FILESDIR}"/org.kde.kwin.decoration.titlebar.json
+
+	insinto /etc/xdg
+	doins "${FILESDIR}"/kwinrc
 }

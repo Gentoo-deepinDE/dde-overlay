@@ -14,3 +14,5 @@ install(TARGETS gsettings-qt6 LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(FILES QGSettings.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/gsettings-qt6 RENAME QGSettings)
 configure_file(gsettings-qt6.pc.in gsettings-qt6.pc @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/gsettings-qt6.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+
+install(FILES QGSettings.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/QGSettings RENAME QGSettings)

@@ -1,4 +1,13 @@
 #!/bin/sh
 # Deepin's KWin fork keeps the XRender compositor, which works on this hybrid GPU.
 export KWIN_COMPOSE=X
+
+# KWin 5.27 reads the user's "Enabled" key once and deletes it, then falls back
+# to AutoSelect which may pick OpenGL and freeze on this machine. Force XRender
+# on every start and clear a stale OpenGL failure timestamp left by a crash.
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kwinrc --group Compositing --key LastFailureTimestamp 0
+    kwriteconfig6 --file kwinrc --group Compositing --key Enabled false
+fi
+
 exec /usr/bin/kwin_x11 "$@"

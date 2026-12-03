@@ -27,6 +27,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_install() {
+	cmake_src_install
+
+	insinto /usr/lib/systemd/user/deepin-service-manager.service.d
+	doins "${FILESDIR}"/10-dde-session-core.conf
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
