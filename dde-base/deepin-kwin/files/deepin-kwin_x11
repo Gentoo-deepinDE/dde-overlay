@@ -1,9 +1,8 @@
 #!/bin/sh
-# Force KWin's OpenGL compositor through Mesa's software rasterizer.
-# The hardware GL path hangs on this hybrid Xe/NVIDIA laptop.
+# Force KWin's GL compositor through Mesa llvmpipe (no Qt software GL).
 export KWIN_COMPOSE=O
-export QT_OPENGL=software
 export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+export GALLIUM_DRIVER=llvmpipe
 export DRI_PRIME=0
 exec /usr/bin/kwin_x11 "$@"
