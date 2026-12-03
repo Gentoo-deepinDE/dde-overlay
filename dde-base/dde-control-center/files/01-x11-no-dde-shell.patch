@@ -675,6 +675,17 @@
          width: control.width
          text: control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : modelData
          highlighted: control.isInteractingWithContent ? control.highlightedIndex === index : false
+--- a/src/plugin-display/wayland/client/OutputManager.cpp
++++ b/src/plugin-display/wayland/client/OutputManager.cpp
+@@ -144,7 +144,7 @@
+ {
+     static const zwlr_output_head_v1_listener listener = {
+         &WQt::OutputHead::handleName,      &WQt::OutputHead::handleDescription, &WQt::OutputHead::handlePhysicalSize, &WQt::OutputHead::handleMode, &WQt::OutputHead::handleEnabled, &WQt::OutputHead::handleCurrentMode,  &WQt::OutputHead::handlePosition,
+-        &WQt::OutputHead::handleTransform, &WQt::OutputHead::handleScale,       &WQt::OutputHead::handleFinished,     &WQt::OutputHead::handleMake, &WQt::OutputHead::handleModel,   &WQt::OutputHead::handleSerialNumber, &WQt::OutputHead::handleAdaptiveSync,
++        &WQt::OutputHead::handleTransform, &WQt::OutputHead::handleScale,       &WQt::OutputHead::handleFinished,     &WQt::OutputHead::handleMake, &WQt::OutputHead::handleModel,   &WQt::OutputHead::handleSerialNumber,
+     };
+     zwlr_output_head_v1_add_listener(mObj, &listener, this);
+ }
 --- a/src/plugin-display/qml/DisplayMain.qml
 +++ b/src/plugin-display/qml/DisplayMain.qml
 @@ -626,7 +626,6 @@
@@ -989,7 +1000,7 @@
  if (NOT DISABLE_AUTHENTICATION)
      add_subdirectory(src/plugin-authentication)
  endif()
-@@ -265,22 +267,18 @@
+@@ -265,22 +267,19 @@
  add_subdirectory(src/plugin-power)
  add_subdirectory(src/plugin-mouse)
  add_subdirectory(src/plugin-personalization)
@@ -1000,6 +1011,7 @@
  add_subdirectory(src/plugin-datetime)
  add_subdirectory(src/plugin-wacom)
  add_subdirectory(src/plugin-bluetooth)
++add_subdirectory(src/plugin-display)
  add_subdirectory(src/plugin-notification)
  add_subdirectory(src/plugin-deepinid)
 -add_subdirectory(src/plugin-display)
