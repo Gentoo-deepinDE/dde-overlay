@@ -1,0 +1,53 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -40,7 +40,6 @@
+ find_package(PkgConfig REQUIRED)
+ find_package(Qt${QT_VERSION_MAJOR} ${REQUIRED_QT_VERSION} REQUIRED Core Widgets DBus Concurrent LinguistTools)
+ find_package(Dtk${DTK_VERSION_MAJOR} REQUIRED Widget Core Tools)
+-find_package(DDEShell REQUIRED)
+ 
+ pkg_check_modules(Polkit-qt6 REQUIRED polkit-qt6-1)
+ 
+@@ -78,7 +77,6 @@
+     Qt${QT_VERSION_MAJOR}::Widgets
+     Qt${QT_VERSION_MAJOR}::DBus
+     Qt${QT_VERSION_MAJOR}::Concurrent
+-    Dde::Shell
+     ${Polkit-qt6_LIBRARIES}
+ )
+ 
+--- a/AuthDialog.cpp
++++ b/AuthDialog.cpp
+@@ -18,7 +18,6 @@
+ #include <DGuiApplicationHelper>
+ 
+ #include <libintl.h>
+-#include <dde-shell/dlayershellwindow.h>
+ 
+ DWIDGET_USE_NAMESPACE
+ 
+@@ -364,22 +363,8 @@
+ 
+ void AuthDialog::initUI()
+ {
+-    if (Dtk::Gui::DGuiApplicationHelper::testAttribute(Dtk::Gui::DGuiApplicationHelper::IsWaylandPlatform)) {
+-        // create window
+-        winId();
+-        auto wnd = windowHandle();
+-        if (wnd) {
+-            auto layerShellWnd = ds::DLayerShellWindow::get(wnd);
+-            layerShellWnd->setLayer(ds::DLayerShellWindow::LayerOverlay);
+-            layerShellWnd->setKeyboardInteractivity(ds::DLayerShellWindow::KeyboardInteractivityOnDemand);
+-            layerShellWnd->setScreenConfiguration(ds::DLayerShellWindow::ScreenFromCompositor);
+-        } else {
+-            qWarning() << "WindowHandle is null!";
+-        }
+-    } else {
+-        setWindowFlags(windowFlags() | Qt::WindowStaysOnTopHint | Qt::Tool);
+-        setWindowFlag(Qt::BypassWindowManagerHint, true);
+-    }
++    setWindowFlags(windowFlags() | Qt::WindowStaysOnTopHint | Qt::Tool);
++    setWindowFlag(Qt::BypassWindowManagerHint, true);
+ 
+     setMinimumWidth(380);
+     setOnButtonClickedClose(false);
