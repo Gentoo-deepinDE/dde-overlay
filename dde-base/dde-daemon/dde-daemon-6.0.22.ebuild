@@ -362,6 +362,7 @@ src_prepare() {
 	popd >/dev/null || die
 
 	patch -p1 --forward < "${FILESDIR}/02-ddcutil-2.x.patch" || die
+	patch -p1 --forward < "${FILESDIR}/03-config-manager-optional.patch" || die
 
 	default
 }

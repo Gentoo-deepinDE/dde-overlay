@@ -1,4 +1,5 @@
 #!/bin/sh
-# Deepin's session unit expects deepin-kwin_x11.  The Deepin fork is based on
-# KWin, so use upstream KWin 6 on X11 until the fork is ported to Qt 6.
+# The GL/QPainter compositor paths can hang on hybrid Xe/NVIDIA systems.
+# Use KWin without compositing for the DDE X11 session.
+export KWIN_COMPOSE=N
 exec /usr/bin/kwin_x11 "$@"

@@ -1,0 +1,33 @@
+--- dd-orig/bin/dde-session-daemon/daemon.go	2023-09-14 15:36:20.000000000 +0800
++++ dd/bin/dde-session-daemon/daemon.go	2026-12-03 13:28:02.739004217 +0800
+@@ -99,8 +99,8 @@
+ 	systemConnObj := systemBus.Object(configManagerId, "/")
+ 	err = systemConnObj.Call(configManagerId+".acquireManager", 0, "org.deepin.dde.daemon", "org.deepin.dde.daemon.loader", "").Store(&s.configManagerPath)
+ 	if err != nil {
+-		logger.Warning(err)
+-		return err
++		logger.Warning("org.desktopspec.ConfigManager is unavailable, continue without dconfig:", err)
++		return nil
+ 	}
+ 	err = dbusutil.NewMatchRuleBuilder().Type("signal").
+ 		PathNamespace(string(s.configManagerPath)).
+@@ -146,6 +146,9 @@
+ }
+ 
+ func (s *SessionDaemon) getConfigValue(key string) bool {
++	if s.configManagerPath == "" {
++		return false
++	}
+ 	systemConn, err := dbus.SystemBus()
+ 	if err != nil {
+ 		logger.Warning(err)
+@@ -225,6 +228,9 @@
+ }
+ 
+ func (s *SessionDaemon) isModuleDefaultEnabled(moduleName string) bool {
++	if s.configManagerPath == "" {
++		return true
++	}
+ 	mod := loader.GetModule(moduleName)
+ 	if mod == nil {
+ 		panic(fmt.Errorf("not found module %q", moduleName))
