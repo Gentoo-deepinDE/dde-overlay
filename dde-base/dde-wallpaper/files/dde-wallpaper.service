@@ -1,12 +1,13 @@
 [Unit]
-Description=Set the DDE X11 root wallpaper
+Description=Set the DDE X11 wallpaper and desktop background
 After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/usr/bin/dde-wallpaper
-RemainAfterExit=yes
+Restart=on-failure
+RestartSec=2
 
 [Install]
 WantedBy=graphical-session.target
