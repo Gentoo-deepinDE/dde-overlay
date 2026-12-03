@@ -34,7 +34,8 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/01-qt612-palette.patch"
-	"${FILESDIR}/02-qt612-api.patch"
+	"${FILESDIR}/02-drop-unused-qrhivulkan-include.patch"
+	"${FILESDIR}/03-guard-null-sgcontext.patch"
 )
 
 src_configure() {

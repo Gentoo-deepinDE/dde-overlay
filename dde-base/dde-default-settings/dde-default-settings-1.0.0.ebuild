@@ -17,7 +17,6 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	uos-dde/dde-appearance
-	uos-dde/dde-dock
 	uos-dde/deepin-desktop-schemas
 "
 

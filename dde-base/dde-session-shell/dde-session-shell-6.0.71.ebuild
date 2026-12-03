@@ -56,6 +56,18 @@ src_prepare() {
 	cmake_src_prepare
 	# LightDM session PAM stack, matching Arch's packaging.
 	sed -i 's/common-auth/system-login/' files/pam.d/dde-lock || die
+	# Gentoo installs Qt tools under lib64.
+	sed -i "s#/usr/lib/qt\${QT_VERSION_MAJOR}/bin#/usr/$(get_libdir)/qt6/bin#" CMakeLists.txt || die
+	# Tests are built unconditionally upstream; skip them for the package.
+	sed -i 's/^add_subdirectory(tests)/# add_subdirectory(tests)/' CMakeLists.txt || die
+}
+
+src_install() {
+	cmake_src_install
+	# The upstream wrapper expects /usr/libexec/deepin, but CMake installs
+	# the binary under /usr/lib/deepin.
+	dodir /usr/libexec/deepin
+	dosym ../../lib/deepin/dde-lock /usr/libexec/deepin/dde-lock
 }
 
 src_configure() {

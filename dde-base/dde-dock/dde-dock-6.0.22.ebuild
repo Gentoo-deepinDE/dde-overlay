@@ -66,6 +66,8 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
+	# Headers are provided by dde-tray-loader (newer API).
+	rm -rf "${ED}"/usr/include/dde-dock || die
 
 	if [[ -d ${ED}/usr/etc ]]; then
 		dodir /etc

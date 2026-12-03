@@ -5,43 +5,38 @@ EAPI=8
 
 inherit cmake
 
-DESCRIPTION="Deepin application launcher"
-HOMEPAGE="https://github.com/linuxdeepin/dde-launchpad"
+DESCRIPTION="Deepin DConfig and D-Bus service manager"
+HOMEPAGE="https://github.com/linuxdeepin/deepin-service-manager"
 SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/${PN}-${PV}"
 
-LICENSE="GPL-3+"
+LICENSE="LGPL-3.0-or-later"
 SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	dev-libs/glib:2
-	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
-	dev-qt/qtdeclarative:6[opengl]
-	dev-qt/qtsvg:6
+	dev-qt/qtbase:6[dbus,gui,widgets]
 	sys-apps/systemd
-	uos-dde/dtkcommon
 	uos-dde/dtkcore
-	uos-dde/dtkgui
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
 	dev-build/cmake
 	dev-build/ninja
-	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig
 "
 
-PATCHES=(
-	"${FILESDIR}/01-qt6-gioutils.patch"
-)
+src_install() {
+	cmake_src_install
+
+	insinto /usr/lib/systemd/user/deepin-service-manager.service.d
+	doins "${FILESDIR}"/10-dde-session-core.conf
+}
 
 src_configure() {
 	local mycmakeargs=(
-		-DPREFER_QT_5=OFF
-		-DCMAKE_POSITION_INDEPENDENT_CODE=ON
-		-DBUILD_SHARED_LIBS=OFF
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 	)
 	cmake_src_configure
 }

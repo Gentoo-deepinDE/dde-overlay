@@ -16,6 +16,10 @@ PATCHES=(
 	"${FILESDIR}/02-strip-usr-include.patch"
 	"${FILESDIR}/03-tray-popup-lifecycle.patch"
 	"${FILESDIR}/04-fix-hidden-dock-black-band.patch"
+	"${FILESDIR}/08-dock-keep-showing-leave.patch"
+	"${FILESDIR}/09-dock-keep-showing-no-fullscreen-hide.patch"
+	"${FILESDIR}/10-dock-solid-background-622.patch"
+	"${FILESDIR}/11-dock-force-bottom-keep.patch"
 )
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
@@ -28,7 +32,7 @@ RDEPEND="
 	dev-libs/icu
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,sql,widgets,xml]
 	dev-qt/qtdeclarative:6
-	dev-qt/qtwayland:6
+	dev-qt/qtwayland:6[qml]
 	kde-frameworks/extra-cmake-modules
 	sys-apps/dbus
 	sys-apps/systemd
@@ -60,9 +64,15 @@ src_prepare() {
 	# define the export macro.
 	sed -i '/^[[:space:]]*DS_LIB$/d' panels/dock/frame/CMakeLists.txt || die
 	sed -i 's/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private REQUIRED/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private QuickPrivate REQUIRED/' CMakeLists.txt || die
+	# The solid-background replacement keeps the blur-color branch from
+	# StyledBehindWindowBlur, whose "valid" property no longer exists.
+	sed -i 's/if (valid) {/if (dock.D.DWindow.enableBlurWindow) {/' panels/dock/package/main.qml || die
 }
 
 src_configure() {
+	# Qt 6.11 deprecates QSortFilterProxyModel::invalidateFilter();
+	# keep the upstream source building without turning warnings into errors.
+	append-cxxflags -Wno-error=deprecated-declarations
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_WITH_X11=ON

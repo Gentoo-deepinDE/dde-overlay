@@ -1,0 +1,61 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Fcitx5 configuration plugin for the Deepin control center"
+HOMEPAGE="https://github.com/linuxdeepin/deepin-fcitx5configtool-plugin"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	app-i18n/fcitx-qt[qt6]
+	app-text/iso-codes
+	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
+	kde-frameworks/kitemviews:6
+	kde-frameworks/kwidgetsaddons:6
+	x11-libs/libX11
+	x11-libs/libxkbfile
+	x11-misc/xkeyboard-config
+	uos-dde/dde-control-center
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+	uos-dde/dtkwidget
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	kde-frameworks/extra-cmake-modules
+	sys-devel/gettext
+	virtual/pkgconfig
+"
+
+src_prepare() {
+	# Current fcitx5 headers use std::span/std::ranges/std::string_view
+	# methods, so the whole plugin must be built as C++20.
+	sed -i 's/set(CMAKE_CXX_STANDARD 17)/set(CMAKE_CXX_STANDARD 20)/' \
+		src/CMakeLists.txt \
+		src/fcitx5helper/CMakeLists.txt \
+		src/dcc-fcitx5configtool/CMakeLists.txt \
+		src/dcc-fcitx5configtool-exec/CMakeLists.txt || die
+	cmake_src_prepare
+}
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DCMAKE_INSTALL_LIBDIR=lib64
+		-DCMAKE_CXX_STANDARD=20
+		-DENABLE_CONFIG_QT=ON
+		-DENABLE_TEST=OFF
+	)
+	cmake_src_configure
+}

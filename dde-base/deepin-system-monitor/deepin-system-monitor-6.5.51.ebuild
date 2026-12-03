@@ -1,0 +1,46 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="System monitor for the Deepin desktop"
+HOMEPAGE="https://github.com/linuxdeepin/deepin-system-monitor"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/icu:=
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
+	dev-qt/qtdeclarative:6
+	dev-qt/qtsvg:6
+	sys-auth/polkit-qt[qt6]
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+	uos-dde/dtkwidget
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	virtual/pkgconfig
+"
+
+PATCHES=(
+	"${FILESDIR}/01-skip-ts-convert.patch"
+)
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DCMAKE_INSTALL_LIBDIR=lib64
+		-DDOTEST=OFF
+	)
+	cmake_src_configure
+}

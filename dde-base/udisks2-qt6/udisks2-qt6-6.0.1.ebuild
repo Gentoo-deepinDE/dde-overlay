@@ -1,0 +1,25 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Qt6 wrapper for the UDisks2 D-Bus API"
+HOMEPAGE="https://github.com/linuxdeepin/udisks2-qt6"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="dev-qt/qtbase:6[dbus,gui]"
+DEPEND="${RDEPEND}"
+BDEPEND="dev-build/cmake dev-build/ninja"
+
+src_configure() {
+	local mycmakeargs=(-DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_LIBDIR=lib64)
+	cmake_src_configure
+}

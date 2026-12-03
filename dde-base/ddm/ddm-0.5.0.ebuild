@@ -1,0 +1,42 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin Display Manager"
+HOMEPAGE="https://github.com/linuxdeepin/ddm"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-qt/qtbase:6[dbus,gui,network,widgets]
+	sys-apps/systemd
+	sys-libs/pam
+	x11-libs/libXau
+	uos-dde/dtkcore
+	uos-dde/treeland-protocols
+	uos-dde/dde-seatd
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-libs/wayland-protocols
+	virtual/pkgconfig
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DBUILD_MAN_PAGES=OFF
+		-DWERROR=OFF
+	)
+	cmake_src_configure
+}

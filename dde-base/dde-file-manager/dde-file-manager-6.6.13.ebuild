@@ -1,0 +1,76 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin file manager, desktop icons and Treeland desktop plugin"
+HOMEPAGE="https://github.com/linuxdeepin/dde-file-manager"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+PATCHES=(
+	"${FILESDIR}/01-fedora-disable-appimage-qt611.patch"
+	"${FILESDIR}/02-pc-remove-libappimage.patch"
+	"${FILESDIR}/0001-dpf-centralize-event-converter.patch"
+	"${FILESDIR}/03-qt612-mutable-mutex.patch"
+)
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	app-crypt/libsecret
+	app-text/poppler[cxx]
+	dev-libs/boost
+	dev-libs/glib:2
+	dev-libs/icu
+	media-libs/libheif
+	dev-libs/openssl:=
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,sql,widgets,xml]
+	dev-qt/qtmultimedia:6
+	dev-qt/qtsvg:6
+	dev-qt/qtwayland:6
+	kde-frameworks/syntax-highlighting:6
+	media-libs/taglib
+	sys-apps/systemd
+	sys-auth/polkit-qt
+	sys-fs/cryptsetup
+	sys-fs/lvm2
+	x11-libs/libX11
+	x11-libs/xcb-util-wm
+	uos-dde/dde-shell
+	uos-dde/dde-tray-loader
+	uos-dde/deepin-pdfium
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+	uos-dde/dtkwidget
+	uos-dde/udisks2-qt6
+	uos-dde/util-dfm
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-qt/qttools:6[linguist]
+	virtual/pkgconfig
+"
+
+src_prepare() {
+	cmake_src_prepare
+}
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DOPT_ENABLE_BUILD_UT=OFF
+		-DOPT_ENABLE_BUILD_TESTS=OFF
+		-DBUILD_TESTING=OFF
+		-DCMAKE_INSTALL_LIBDIR=lib64
+		-DCMAKE_CXX_FLAGS=-Wno-c++11-narrowing
+	)
+	cmake_src_configure
+}

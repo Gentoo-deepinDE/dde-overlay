@@ -280,6 +280,9 @@ BDEPEND="
 
 src_compile() {
 	rm -rf "${GOCACHE}" || die
+	# GCC 16 defaults to C23; go-gir's generated prototypes use old-style
+	# empty parameter lists, so keep C17 for the cgo sources.
+	export CGO_CFLAGS="${CFLAGS} -std=gnu17"
 	ego build -trimpath -buildmode=pie -o startdde . || die
 	ego build -trimpath -buildmode=pie -o fix-xauthority-perm ./cmd/fix-xauthority-perm || die
 

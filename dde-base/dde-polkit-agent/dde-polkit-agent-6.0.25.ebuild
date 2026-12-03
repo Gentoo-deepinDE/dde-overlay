@@ -37,8 +37,6 @@ BDEPEND="
 
 src_install() {
 	cmake_src_install
-	systemd_douserunit "${FILESDIR}/dde-polkit-agent.service"
-	dosym ../dde-polkit-agent.service /usr/lib/systemd/user/dde-session-initialized.target.wants/dde-polkit-agent.service
 }
 
 src_configure() {

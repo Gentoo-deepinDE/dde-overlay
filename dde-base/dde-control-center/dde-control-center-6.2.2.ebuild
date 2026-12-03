@@ -11,13 +11,13 @@ SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -
 
 S="${WORKDIR}/${PN}-${PV}"
 
+PATCHES=(
+	"${FILESDIR}/02-skip-ts-convert.patch"
+)
+
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
-
-PATCHES=(
-	"${FILESDIR}/01-x11-no-dde-shell.patch"
-)
 
 RDEPEND="
 	app-crypt/libsecret
@@ -25,40 +25,48 @@ RDEPEND="
 	dev-libs/icu
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]
 	dev-qt/qtdeclarative:6
+	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	dev-qt/qtwayland:6
-	kde-frameworks/extra-cmake-modules
 	media-video/ffmpegthumbnailer
+	sys-apps/systemd
 	sys-auth/polkit-qt
-	sys-apps/dbus
 	uos-dde/dde-api
-	uos-dde/dde-tray-loader
+	uos-dde/dde-shell
 	uos-dde/dtkcore
+	uos-dde/dtkdeclarative
 	uos-dde/dtkgui
 	uos-dde/dtkwidget
 	uos-dde/treeland-protocols
-	uos-dde/wlr-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
 	dev-build/cmake
 	dev-build/ninja
-	dev-cpp/gtest
 	dev-qt/qttools:6[linguist]
-	dev-util/wayland-scanner
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	cmake_src_prepare
+	# Keep the account panel out (user requirement).
+	sed -i '/add_subdirectory(src\/plugin-accounts)/d' CMakeLists.txt || die
+	# Bloom icon theme for the Qt6 icon lookup.
+	sed -i '/QIcon::setFallbackSearchPaths(fallbacks);/a\    QIcon::setThemeName(QStringLiteral("bloom"));' \
+		src/dde-control-center/main.cpp || die
+	# Older wlr protocols lack the adaptive-sync member.
+	sed -i 's/, &WQt::OutputHead::handleAdaptiveSync//' \
+		src/plugin-display/wayland/client/OutputManager.cpp || die
+}
 
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_TESTING=OFF
-		-DUNITTEST=OFF
 		-DENABLE_WARNINGS_AS_ERRORS=OFF
-		-DEnable_TreelandSupport=OFF
 		-DDISABLE_AUTHENTICATION=ON
 		-DDISABLE_PRIVACY_PLUGIN=ON
-		-DWITH_AIASSISTANT_PLUGIN=OFF
+		-DCMAKE_INSTALL_LIBDIR=lib64
 	)
 	cmake_src_configure
 }

@@ -1,0 +1,55 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="DDE service plugins (Qt and sd-bus)"
+HOMEPAGE="https://github.com/linuxdeepin/dde-services"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="LGPL-3+ GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]
+	dev-qt/qtdeclarative:6
+	dev-qt/qtwayland:6
+	dev-libs/glib:2
+	net-libs/libpcap
+	sys-apps/systemd
+	x11-libs/libxcb
+	x11-libs/xcb-util-keysyms
+	uos-dde/dde-qt-dbus-factory
+	uos-dde/dtkcore
+	uos-dde/dtkgui
+	uos-dde/treeland-protocols
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-libs/wayland-protocols
+	dev-util/wayland-scanner
+	virtual/pkgconfig
+"
+
+src_install() {
+	cmake_src_install
+	# dde-appearance already owns this schema on Gentoo.
+	rm -f "${ED}"/usr/share/dsg/configs/org.deepin.dde.daemon/org.deepin.XSettings.json || die
+}
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DBUILD_TESTING=OFF
+		-DENABLE_COVERAGE=OFF
+		-DCMAKE_INSTALL_LIBDIR=lib64
+	)
+	cmake_src_configure
+}

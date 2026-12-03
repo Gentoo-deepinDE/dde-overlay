@@ -1,0 +1,13 @@
+--- a/panels/dock/dockpanel.cpp	2026-10-28 14:17:02.000000000 +0800
++++ b/panels/dock/dockpanel.cpp	2026-12-03 19:59:45.031278325 +0800
+@@ -88,6 +88,10 @@
+     Q_UNUSED(adaptor)
+     QDBusConnection::sessionBus().registerService("org.deepin.ds.Dock");
+     QDBusConnection::sessionBus().registerObject("/org/deepin/ds/Dock", "org.deepin.ds.Dock", this);
++    // Gentoo/X11: the QML dock compositor is not created until the tray
++    // services start, but those are ordered after this Type=dbus unit becomes
++    // active.  Acquire the readiness name here to break the deadlock.
++    QDBusConnection::sessionBus().registerService("org.deepin.dde.Dock1");
+ 
+     // for old api compatible
+     DockDBusProxy* proxy = new DockDBusProxy(this);

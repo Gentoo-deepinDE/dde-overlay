@@ -1,0 +1,9 @@
+--- a/src/modules/capture/capture.cpp
++++ b/src/modules/capture/capture.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include "capture.h"
++#include <sys/time.h>
+ 
+ #include "modules/capture/impl/capturev1impl.h"
+ #include "modules/item-selector/itemselector.h"

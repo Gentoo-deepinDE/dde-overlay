@@ -25,10 +25,8 @@ RDEPEND="
 	uos-dde/dde-api
 	uos-dde/dde-app-services
 	uos-dde/dde-daemon
-	uos-dde/startdde
 	uos-dde/dde-session
 	uos-dde/dde-launchpad
-	uos-dde/dde-dock
 	uos-dde/dde-tray-loader
 	uos-dde/dde-appearance
 	uos-dde/dde-calendar
@@ -43,7 +41,6 @@ RDEPEND="
 	uos-dde/deepin-gtk-theme
 	uos-dde/deepin-icon-theme
 	uos-dde/deepin-kwin
-	uos-dde/dde-wallpaper
 
 	sys-apps/dbus
 	sys-auth/polkit

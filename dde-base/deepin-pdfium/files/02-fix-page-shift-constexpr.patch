@@ -1,0 +1,10 @@
+--- a/src/3rdparty/pdfium/pdfium/base/allocator/partition_allocator/partition_alloc_constants.h
++++ b/src/3rdparty/pdfium/pdfium/base/allocator/partition_allocator/partition_alloc_constants.h
+@@ -51,7 +51,7 @@
+ //static const size_t kPartitionPageShift = 18;  // 256 KiB
+ #if defined(SYSTEMPAGESIZE)
+-static const size_t kPartitionPageShift = log2(SYSTEMPAGESIZE) + 2;
++static const size_t kPartitionPageShift = __builtin_ctz(SYSTEMPAGESIZE) + 2;
+ #else
+ static const size_t kPartitionPageShift = 14;  // 16 KiB
+ #endif

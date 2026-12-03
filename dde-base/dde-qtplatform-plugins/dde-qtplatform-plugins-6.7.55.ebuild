@@ -5,13 +5,13 @@ EAPI=8
 
 inherit cmake
 
-QT_PV="6.12.1"
+QT_PV="6.11.3"
 
 DESCRIPTION="Deepin DTK Qt6 platform plugin (dxcb)"
 HOMEPAGE="https://github.com/linuxdeepin/qt5platform-plugins"
 SRC_URI="
 	https://github.com/linuxdeepin/qt5platform-plugins/archive/${PV}/qt5platform-plugins-${PV}.tar.gz -> ${P}.tar.gz
-	https://download.qt.io/official_releases/qt/6.12/${QT_PV}/submodules/qtbase-everywhere-src-${QT_PV}.tar.xz -> qtbase-everywhere-src-${QT_PV}.tar.xz
+	https://download.qt.io/official_releases/qt/6.11/${QT_PV}/submodules/qtbase-everywhere-src-${QT_PV}.tar.xz -> qtbase-everywhere-src-${QT_PV}.tar.xz
 "
 
 S="${WORKDIR}/dde-qtplatform-plugins-${PV}"

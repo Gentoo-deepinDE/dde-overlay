@@ -1,0 +1,28 @@
+--- a/CMakeLists.txt	2026-10-21 16:49:04.000000000 +0800
++++ b/CMakeLists.txt	2026-12-03 18:49:20.200017394 +0800
+@@ -227,7 +227,6 @@
+ #-----------------------shared-utils------------------------
+ add_subdirectory(src/shared-utils)
+ #--------------------------plugins--------------------------
+-add_subdirectory(src/plugin-accounts)
+ if (NOT DISABLE_AUTHENTICATION)
+     add_subdirectory(src/plugin-authentication)
+ endif()
+@@ -238,7 +237,6 @@
+ add_subdirectory(src/plugin-personalization)
+ add_subdirectory(src/plugin-keyboard)
+ add_subdirectory(src/plugin-systeminfo)
+-add_subdirectory(src/plugin-commoninfo)
+ add_subdirectory(src/plugin-touchscreen)
+ add_subdirectory(src/plugin-datetime)
+ add_subdirectory(src/plugin-wacom)
+--- a/src/dde-control-center/main.cpp	2026-10-21 16:49:04.000000000 +0800
++++ b/src/dde-control-center/main.cpp	2026-12-03 18:49:20.200087733 +0800
+@@ -199,6 +199,7 @@
+     }
+     // To Fix Qt6 find icons will ignore ${GenericDataLocation}/icons/xxx
+     QIcon::setFallbackSearchPaths(fallbacks);
++    QIcon::setThemeName(QStringLiteral("bloom"));
+ 
+     app->setWindowIcon(DIconTheme::findQIcon("preferences-system"));
+     dccV25::DccManager::installTranslator("dde-control-center");

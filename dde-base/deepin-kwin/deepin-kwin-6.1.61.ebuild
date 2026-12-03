@@ -46,6 +46,7 @@ RDEPEND="
 	kde-frameworks/kwidgetsaddons:6
 	kde-frameworks/kwindowsystem:6[X]
 	kde-frameworks/kxmlgui:6
+	kde-plasma/kglobalacceld
 	kde-plasma/kwayland:6
 	kde-plasma/breeze:6
 	kde-plasma/kdecoration:6
@@ -88,6 +89,8 @@ PATCHES=(
 )
 
 src_configure() {
+	# GCC 16 no longer pulls <cstdint> in transitively.
+	append-cxxflags -include cstdint
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DKWIN_BUILD_XRENDER_COMPOSITING=ON

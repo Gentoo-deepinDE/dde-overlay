@@ -1,0 +1,38 @@
+--- a/src/wayland/abstractpipewirestream.cpp
++++ b/src/wayland/abstractpipewirestream.cpp
+@@ -574,8 +574,8 @@
+ 
+                 *d_region = SPA_REGION(rect.x(),
+                                        rect.y(),
+-                                       rect.width(),
+-                                       rect.height());
++                                       static_cast<uint32_t>(rect.width()),
++                                       static_cast<uint32_t>(rect.height()));
+                 qCDebug(SCREENCAST, "pipewire: damage %u %u,%u (%ux%u)", damage_counter,
+                          d_region->position.x, d_region->position.y, d_region->size.width, d_region->size.height);
+                 damage_counter++;
+@@ -592,8 +592,8 @@
+                 }
+                 *d_region = SPA_REGION(new_fdamage.boundingRect().x(),
+                                        new_fdamage.boundingRect().y(),
+-                                       new_fdamage.boundingRect().width(),
+-                                       new_fdamage.boundingRect().height());
++                                       static_cast<uint32_t>(new_fdamage.boundingRect().width()),
++                                       static_cast<uint32_t>(new_fdamage.boundingRect().height()));
+                 qCDebug(SCREENCAST, "pipewire: collected damage %u %u,%u (%ux%u)", damage_counter,
+                          d_region->position.x, d_region->position.y, d_region->size.width, d_region->size.height);
+             }
+@@ -881,9 +881,10 @@
+ void AbstractPipeWireStream::handleCaptureSessionDmabufFormatChanged(uint32_t format, wl_array *modifiers)
+ {
+     char *fmt_name = drmGetFormatName(format);
+-    void *p;
+-    wl_array_for_each(p, modifiers) {
+-        uint64_t *modifier = (uint64_t *)(p);
++    auto *p = static_cast<uint8_t *>(modifiers->data);
++    auto *end = p + modifiers->size;
++    for (; p < end; p += sizeof(uint64_t)) {
++        auto *modifier = reinterpret_cast<uint64_t *>(p);
+         bool newPair = true;
+         foreach (struct DRMFormatModifierPair *tmp, std::as_const(m_pendingConstraints.dmabuf_format_modifier_pairs)) {
+             if (tmp->fourcc == format && tmp->modifier == *modifier) {

@@ -1,0 +1,100 @@
+%global commit 7346ac00e3bdaff29d2b1dd4d65a02e1de864fd4
+%global shortcommit 7346ac0
+%global debug_package %{nil}
+
+Name:           dde-wlroots
+Version:        0.20.2
+Release:        3.20261203git%{shortcommit}%{?dist}
+Summary:        Static wlroots build for Treeland and Waylib
+License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
+URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
+Source0:        %{url}/archive/%{commit}/dde-wlroots-enhanced-%{commit}.tar.gz
+Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/01-relax-pixman.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
+
+BuildRequires:  cmake
+BuildRequires:  gcc
+BuildRequires:  ninja-build
+BuildRequires:  pkgconfig
+BuildRequires:  pkgconfig(wayland-server) >= 1.26.0
+BuildRequires:  pkgconfig(wayland-client) >= 1.26.0
+BuildRequires:  pkgconfig(wayland-scanner)
+BuildRequires:  pkgconfig(wayland-protocols) >= 1.49
+BuildRequires:  pkgconfig(libdrm) >= 2.4.134
+BuildRequires:  pkgconfig(xkbcommon)
+BuildRequires:  pkgconfig(pixman-1) >= 0.46.2
+BuildRequires:  pkgconfig(libudev)
+BuildRequires:  pkgconfig(libseat) >= 0.2.0
+BuildRequires:  pkgconfig(libdisplay-info)
+BuildRequires:  pkgconfig(hwdata)
+BuildRequires:  pkgconfig(libinput) >= 1.19.0
+BuildRequires:  pkgconfig(libliftoff) >= 0.4.0
+BuildRequires:  pkgconfig(lcms2)
+BuildRequires:  pkgconfig(egl)
+BuildRequires:  pkgconfig(gbm) >= 17.1.0
+BuildRequires:  pkgconfig(glesv2)
+BuildRequires:  pkgconfig(vulkan)
+BuildRequires:  pkgconfig(xwayland)
+BuildRequires:  pkgconfig(xcb)
+BuildRequires:  pkgconfig(xcb-dri3)
+BuildRequires:  pkgconfig(xcb-present)
+BuildRequires:  pkgconfig(xcb-render)
+BuildRequires:  pkgconfig(xcb-renderutil)
+BuildRequires:  pkgconfig(xcb-shm)
+BuildRequires:  pkgconfig(xcb-xfixes)
+BuildRequires:  pkgconfig(xcb-xinput)
+BuildRequires:  pkgconfig(xcb-composite)
+BuildRequires:  pkgconfig(xcb-ewmh)
+BuildRequires:  pkgconfig(xcb-icccm)
+BuildRequires:  pkgconfig(xcb-res)
+BuildRequires:  pkgconfig(xcb-shape)
+BuildRequires:  pkgconfig(xcb-errors)
+BuildRequires:  glslang
+
+%description
+dde-wlroots is a statically linked build of wlroots 0.20.2 maintained for
+Treeland and Waylib.  It ships only a static archive, headers and pkg-config
+metadata; Treeland links the archive into its own shared objects, so this
+package is a build-time dependency and has no runtime payload.
+
+%package devel
+Summary:        Development files for the static dde-wlroots build
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description devel
+Headers, the static libdde-wlroots.a archive and pkg-config metadata used to
+build Treeland and Waylib.  There is no dde-wlroots shared library.
+
+%prep
+%autosetup -n dde-wlroots-enhanced-%{commit} -p1
+
+%build
+%cmake -GNinja
+%cmake_build
+
+%install
+%cmake_install
+
+%files
+%license LICENSE
+%doc README.md
+
+%files devel
+%{_includedir}/wlr/
+%{_includedir}/wlr-layer-shell-unstable-v1-protocol.h
+%{_includedir}/wlr-output-power-management-unstable-v1-protocol.h
+%{_libdir}/libdde-wlroots.a
+%{_libdir}/pkgconfig/dde-wlroots.pc
+
+%changelog
+* Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-3.20261203git7346ac0
+- Track the latest dde-wlroots-enhanced master for the Vulkan/Qt Quick
+  texture bridge and sampleable Vulkan render buffers required by the
+  updated Treeland.
+
+* Mon Nov 30 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-2.20261126git554d1a8
+- Track the Fedora-DDE-Remix dde-wlroots-enhanced master branch.
+
+* Mon Nov 30 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-1.20261126gitb750eff
+- Package the dde-wlroots static wlroots build split out of Treeland.
+- Relax the pixman version check for Fedora 45's pixman 0.46.2.

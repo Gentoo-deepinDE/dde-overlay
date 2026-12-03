@@ -1,0 +1,10 @@
+--- a/shell/main.cpp	2026-10-28 14:17:02.000000000 +0800
++++ b/shell/main.cpp	2026-12-03 20:04:45.869536820 +0800
+@@ -187,6 +187,7 @@
+     }
+     // To Fix (developer-center#8413) Qt6 find icons will ignore ${GenericDataLocation}/icons/xxx.png
+     QIcon::setFallbackSearchPaths(fallbacks);
++    QIcon::setThemeName(QStringLiteral("bloom"));
+ 
+     Dtk::Core::DLogManager::registerConsoleAppender();
+     Dtk::Core::DLogManager::registerFileAppender();

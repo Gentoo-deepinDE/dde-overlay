@@ -1,0 +1,88 @@
+%global commit 37173fab508b309c50afcc09216e4c1c8a8cf6b7
+%global shortcommit 37173fa
+%global debug_package %{nil}
+
+Name:           xdg-desktop-portal-dde
+Version:        1.1.12
+Release:        1.20261126git%{shortcommit}%{?dist}
+Summary:        Deepin backend implementation for xdg-desktop-portal
+License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
+URL:            https://github.com/LFRon/xdg-desktop-portal-dde
+Source0:        %{url}/archive/%{commit}/xdg-desktop-portal-dde-%{commit}.tar.gz
+
+BuildRequires:  cmake
+BuildRequires:  gcc-c++
+BuildRequires:  ninja-build
+BuildRequires:  python3
+BuildRequires:  pkgconfig
+BuildRequires:  systemd-rpm-macros
+BuildRequires:  qt6-qtwayland-devel
+BuildRequires:  cmake(Qt6Core)
+BuildRequires:  cmake(Qt6Concurrent)
+BuildRequires:  cmake(Qt6DBus)
+BuildRequires:  cmake(Qt6Gui)
+BuildRequires:  cmake(Qt6Widgets)
+BuildRequires:  cmake(Qt6Quick)
+BuildRequires:  cmake(Qt6WaylandClient)
+BuildRequires:  cmake(Qt6WaylandClientPrivate)
+BuildRequires:  cmake(Qt6WaylandScannerTools)
+BuildRequires:  cmake(Qt6GuiPrivate)
+BuildRequires:  cmake(Qt6LinguistTools)
+BuildRequires:  cmake(Qt6Test)
+BuildRequires:  cmake(Dtk6Core)
+BuildRequires:  cmake(Dtk6Gui)
+BuildRequires:  cmake(Dtk6Widget)
+BuildRequires:  cmake(Dtk6Declarative)
+BuildRequires:  cmake(TreelandProtocols)
+BuildRequires:  pkgconfig(libdrm)
+BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  pkgconfig(wayland-protocols)
+BuildRequires:  pkgconfig(wlr-protocols)
+BuildRequires:  pkgconfig(gbm)
+BuildRequires:  pkgconfig(libpipewire-0.3)
+BuildRequires:  dbus-daemon
+
+Requires:       xdg-desktop-portal >= 1.22.0
+Requires:       dde-services >= 1.0.51
+
+%description
+xdg-desktop-portal-dde provides the Deepin implementation of the
+desktop-agnostic xdg-desktop-portal backend.  It exposes DDE dialogs and
+services for screenshots, screen cast, wallpaper, notifications, file
+selection, access and global shortcuts to sandboxed applications.
+
+%prep
+%autosetup -n xdg-desktop-portal-dde-%{commit}
+
+%build
+%cmake -GNinja -DBUILD_TESTING=ON
+%cmake_build
+
+%install
+%cmake_install
+
+%post
+%systemd_user_post xdg-desktop-portal-dde.service
+
+%preun
+%systemd_user_preun xdg-desktop-portal-dde.service
+
+%postun
+%systemd_user_postun_with_restart xdg-desktop-portal-dde.service
+
+%files
+%license LICENSE LICENSES/
+%doc README.md
+%{_libexecdir}/xdg-desktop-portal-dde
+%{_libdir}/libxdg-desktop-portal-dde-wayland.so
+%{_datadir}/xdg-desktop-portal/portals/dde.portal
+%{_datadir}/xdg-desktop-portal/dde-portals.conf
+%{_datadir}/dbus-1/services/org.freedesktop.impl.portal.desktop.dde.service
+%{_userunitdir}/xdg-desktop-portal-dde.service
+%{_datadir}/xdg-desktop-portal-dde/translations/
+%{_datadir}/dsg/icons/portal-screencast.dci
+
+%changelog
+* Mon Nov 30 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-1.20261126git37173fa
+- Initial Fedora package for the DDE xdg-desktop-portal backend.
+- Use the LFRon master branch with the screen-recorder integration fixes.

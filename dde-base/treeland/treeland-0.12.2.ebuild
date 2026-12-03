@@ -1,0 +1,76 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Treeland Wayland compositor for Deepin"
+HOMEPAGE="https://github.com/Fedora-Remix-DDE/treeland-enhanced"
+SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/fb20de31094f5e6104db1af6fcce692297c690e2.tar.gz -> ${P}-fb20de3.tar.gz"
+
+S="${WORKDIR}/treeland-enhanced-fb20de31094f5e6104db1af6fcce692297c690e2"
+
+LICENSE="GPL-3+ LGPL-3+ MIT"
+SLOT="0"
+KEYWORDS="~amd64"
+
+PATCHES=(
+	"${FILESDIR}/03-fix-logo-resource-url.patch"
+	"${FILESDIR}/04-guard-vulkan-header.patch"
+	"${FILESDIR}/05-fix-gettimeofday.patch"
+)
+
+RDEPEND="
+	dev-libs/wayland
+	dev-libs/wayland-protocols
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]
+	dev-qt/qthttpserver:6
+	dev-qt/qtdeclarative:6
+	dev-qt/qtremoteobjects:6
+	dev-qt/qtshadertools:6
+	dev-qt/qtsvg:6
+	dev-qt/qtwayland:6
+	dev-qt/qtwebsockets:6
+	media-libs/lcms:2
+	media-libs/libdisplay-info
+	media-libs/mesa
+	sys-apps/hwdata
+	sys-apps/systemd
+	sys-auth/polkit
+	x11-base/xwayland
+	x11-libs/libdrm
+	dev-libs/libinput
+	x11-libs/libxkbcommon
+	x11-libs/pixman
+	uos-dde/dde-wlroots
+	uos-dde/ddm
+	uos-dde/dtkcore
+	uos-dde/dtkdeclarative
+	uos-dde/dtksystemsettings
+	uos-dde/treeland-protocols
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-util/glslang
+	dev-util/wayland-scanner
+	kde-frameworks/extra-cmake-modules
+	virtual/pkgconfig
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DBUILD_TESTING=OFF
+		-DBUILD_TREELAND_EXAMPLES=OFF
+		-DBUILD_TREELAND_DEBUG=OFF
+		-DWITH_SUBMODULE_WAYLIB=ON
+		-DDISABLE_DDM=OFF
+		-DDISABLE_XWAYLAND=OFF
+		-DEXT_SESSION_LOCK_V1=ON
+		-DCMAKE_INSTALL_LIBDIR=lib64
+	)
+	cmake_src_configure
+}

@@ -1,0 +1,43 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin application manager"
+HOMEPAGE="https://github.com/linuxdeepin/dde-application-manager"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/glib:2
+	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
+	dev-qt/qtwayland:6
+	sys-apps/systemd
+	uos-dde/dde-api
+	uos-dde/dtkcore
+	uos-dde/treeland-protocols
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-libs/wayland-protocols
+	dev-util/wayland-scanner
+	virtual/pkgconfig
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DBUILD_TESTING=OFF
+		-DCMAKE_INSTALL_LIBDIR=lib64
+	)
+	cmake_src_configure
+}
