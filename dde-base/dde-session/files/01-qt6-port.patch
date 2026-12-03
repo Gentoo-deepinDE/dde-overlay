@@ -159,6 +159,19 @@ diff -ruN dde-session-orig/src/dde-session/CMakeLists.txt v23src/dde-session-1.1
      PkgConfig::XCURSOR
      PkgConfig::XFIXES
      PkgConfig::X11
+diff -ruN dde-session-orig/src/dde-session/environmentsmanager.cpp v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp
+--- dde-session-orig/src/dde-session/environmentsmanager.cpp	2023-09-13 10:47:56.000000000 +0800
++++ v23src/dde-session-1.1.9/src/dde-session/environmentsmanager.cpp	2026-12-03 12:24:44.123408197 +0800
+@@ -76,6 +76,9 @@
+ {
+     double scaleFactor = Utils::SettingValue("com.deepin.xsettings", QByteArray(), "scale-factor", 1.0).toDouble();
+     m_envMap = {
++        {"XDG_SESSION_TYPE", qgetenv("XDG_SESSION_TYPE")},
++        {"DISPLAY", qgetenv("DISPLAY")},
++        {"XAUTHORITY", qgetenv("XAUTHORITY")},
+         {"GNOME_DESKTOP_SESSION_ID", "this-is-deprecated"},
+         {"XDG_CURRENT_DESKTOP", "DDE"},
+         {"QT_DBL_CLICK_DIST", QString::number(15 * scaleFactor)},
 diff -ruN dde-session-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp v23src/dde-session-1.1.9/src/dde-session/impl/iowait/iowaitwatcher.cpp
 --- dde-session-orig/src/dde-session/impl/iowait/iowaitwatcher.cpp	2023-09-13 10:47:56.000000000 +0800
 +++ v23src/dde-session-1.1.9/src/dde-session/impl/iowait/iowaitwatcher.cpp	2026-12-03 11:22:17.236977404 +0800
@@ -191,6 +204,20 @@ diff -ruN dde-session-orig/src/dde-session/impl/sessionmanager.cpp v23src/dde-se
      QFile file(cmdLine);
  
      // NOTE: 如果以deepin-turbo进行加速启动，这里是不准确的，可能需要判断desktop文件的全路径，不过deepin-turbo后续应该会放弃支持
+diff -ruN dde-session-orig/src/dde-session/main.cpp v23src/dde-session-1.1.9/src/dde-session/main.cpp
+--- dde-session-orig/src/dde-session/main.cpp	2023-09-13 10:47:56.000000000 +0800
++++ v23src/dde-session-1.1.9/src/dde-session/main.cpp	2026-12-03 12:25:07.496440320 +0800
+@@ -82,6 +82,10 @@
+     parser.process(app);
+ 
+     if (!parser.isSet(systemd)) {
++        if (qgetenv("XDG_SESSION_TYPE") != "x11"
++                && !qgetenv("DISPLAY").isEmpty()
++                && qgetenv("WAYLAND_DISPLAY").isEmpty())
++            qputenv("XDG_SESSION_TYPE", "x11");
+         DLogManager::registerConsoleAppender();
+         DLogManager::registerFileAppender();
+ 
 diff -ruN dde-session-orig/src/dde-session-ctl/CMakeLists.txt v23src/dde-session-1.1.9/src/dde-session-ctl/CMakeLists.txt
 --- dde-session-orig/src/dde-session-ctl/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
 +++ v23src/dde-session-1.1.9/src/dde-session-ctl/CMakeLists.txt	2026-12-03 11:20:28.386377698 +0800
@@ -421,6 +448,15 @@ diff -ruN dde-session-orig/systemd/CMakeLists.txt v23src/dde-session-1.1.9/syste
  
  install(FILES ${DDE_SESSION_DAEMON_WANTS} DESTINATION lib/systemd/user/)
  install(DIRECTORY dde-session-shutdown.target.d DESTINATION lib/systemd/user/)
+diff -ruN dde-session-orig/systemd/dde-session.target v23src/dde-session-1.1.9/systemd/dde-session.target
+--- dde-session-orig/systemd/dde-session.target	2023-09-13 10:47:56.000000000 +0800
++++ v23src/dde-session-1.1.9/systemd/dde-session.target	2026-12-03 12:24:44.123328282 +0800
+@@ -11,5 +11,4 @@
+ Requires=dde-session-manager.service
+ After=dde-session-manager.service
+ 
+-Wants=dde-session@wayland.service
+ Wants=dde-session@x11.service
 diff -ruN dde-session-orig/tools/CMakeLists.txt v23src/dde-session-1.1.9/tools/CMakeLists.txt
 --- dde-session-orig/tools/CMakeLists.txt	2023-09-13 10:47:56.000000000 +0800
 +++ v23src/dde-session-1.1.9/tools/CMakeLists.txt	2026-12-03 11:21:36.187756616 +0800
