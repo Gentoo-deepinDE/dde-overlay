@@ -20,7 +20,7 @@ RDEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
 	dev-qt/qtdeclarative:6
 	dev-qt/qtsvg:6
-	sys-auth/polkit-qt[qt6]
+	sys-auth/polkit-qt
 	uos-dde/dtkcore
 	uos-dde/dtkgui
 	uos-dde/dtkwidget

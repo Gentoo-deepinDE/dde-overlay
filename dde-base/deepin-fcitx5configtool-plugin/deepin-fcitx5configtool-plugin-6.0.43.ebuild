@@ -16,7 +16,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	app-i18n/fcitx-qt[qt6]
+	app-i18n/fcitx-qt:5
 	app-text/iso-codes
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
 	kde-frameworks/kitemviews:6

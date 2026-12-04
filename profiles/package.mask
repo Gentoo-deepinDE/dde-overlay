@@ -1,0 +1,2 @@
+# Use the released fcitx-qt instead of the live 9999 ebuild from gentoo-zh.
+>=app-i18n/fcitx-qt-9999

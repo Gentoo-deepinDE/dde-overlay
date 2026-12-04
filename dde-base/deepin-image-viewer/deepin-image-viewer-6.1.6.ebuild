@@ -16,7 +16,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	dev-libs/libexif
+	media-libs/libexif
 	dev-libs/ncnn
 	media-libs/opencv
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
