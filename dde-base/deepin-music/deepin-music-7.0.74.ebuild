@@ -22,11 +22,8 @@ RDEPEND="
 	dev-qt/qtdeclarative:6
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
-	media-libs/libsdl
-	media-libs/libsdl2
 	media-libs/taglib
 	media-video/ffmpeg
-	media-video/vlc
 	uos-dde/dtkcore
 	uos-dde/dtkdeclarative
 	uos-dde/dtkgui
@@ -40,6 +37,13 @@ BDEPEND="
 	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig
 "
+
+src_prepare() {
+	# Gentoo ships VLC 4, but upstream libdmusic still targets the VLC 3
+	# event API. Use the bundled QtMultimedia (QtPlayer) backend instead.
+	eapply "${FILESDIR}/01-qtmultimedia-backend.patch"
+	cmake_src_prepare
+}
 
 src_configure() {
 	local mycmakeargs=(
