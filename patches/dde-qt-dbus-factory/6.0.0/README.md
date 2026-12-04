@@ -1,6 +1,6 @@
 # dde-qt-dbus-factory 6.0.0 Qt 6.12 port
 
-Baseline: Deepin v23 Beta2, commit 8af4c63e1654ea5b208c47ae0d1bba32235738d0.
+Baseline commit 8af4c63e1654ea5b208c47ae0d1bba32235738d0.
 
 The patches in the ebuild's `files/` directory are the complete port.  No
 upstream source is vendored here.
