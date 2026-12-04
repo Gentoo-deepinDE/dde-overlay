@@ -1,0 +1,52 @@
+# Copyright 2026 Gentoo Authors
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+inherit cmake
+
+DESCRIPTION="Deepin desktop application"
+HOMEPAGE="https://github.com/linuxdeepin/deepin-music"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+
+S="${WORKDIR}/${PN}-${PV}"
+
+LICENSE="GPL-3+"
+SLOT="0"
+KEYWORDS="~amd64"
+
+RDEPEND="
+	dev-libs/icu
+	dev-qt/qt5compat:6
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,sql,widgets]
+	dev-qt/qtdeclarative:6
+	dev-qt/qtmultimedia:6
+	dev-qt/qtsvg:6
+	media-libs/libsdl
+	media-libs/libsdl2
+	media-libs/taglib
+	media-video/ffmpeg
+	media-video/vlc
+	uos-dde/dtkcore
+	uos-dde/dtkdeclarative
+	uos-dde/dtkgui
+	uos-dde/dtkwidget
+	uos-dde/mpris-qt6
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	dev-build/cmake
+	dev-build/ninja
+	dev-qt/qttools:6[linguist]
+	virtual/pkgconfig
+"
+
+src_configure() {
+	local mycmakeargs=(
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo
+		-DBUILD_TESTING=OFF
+		-DCMAKE_INSTALL_LIBDIR=lib64
+		-DQt6_LRELEASE_EXECUTABLE="$(qmake6 -query QT_INSTALL_BINS)/lrelease"
+	)
+	cmake_src_configure
+}
