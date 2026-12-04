@@ -34,6 +34,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/01-skip-ts-convert.patch"
+	"${FILESDIR}/02-tray-icon-size.patch"
 )
 
 src_prepare() {
