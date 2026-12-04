@@ -16,4 +16,8 @@ src_compile() { :; }
 
 src_install() {
 	emake DESTDIR="${D}" PREFIX=/usr install
+	# Upstream ships an invalid GTK3 CSS value (`border-color: none`), which
+	# makes every GTK3 application log a theme parsing error at startup.
+	sed -i 's/border-color: none;/border-color: transparent;/' \
+		"${ED}/usr/share/themes/deepin-dark/gtk-3.0/gtk.css" || die
 }
