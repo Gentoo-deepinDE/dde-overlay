@@ -11,6 +11,17 @@ SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -
 
 S="${WORKDIR}/${PN}-${PV}"
 
+src_prepare() {
+	# Import Qt6::WaylandClientPrivate (private headers ship with qtwayland).
+	sed -i '/^add_subdirectory(src)/i find_package(Qt6 REQUIRED COMPONENTS WaylandClientPrivate QUIET)' CMakeLists.txt || die
+	# The scroll/merge code uses OpenCV. Upstream links a bundled
+	# "opencv_small" library; use the system OpenCV 4 instead.
+	sed -i '/^pkg_check_modules(DSR_MAIN_DEPENDENCIES REQUIRED IMPORTED_TARGET/i pkg_check_modules(OpenCV REQUIRED IMPORTED_TARGET opencv4)' src/CMakeLists.txt || die
+	sed -i 's#^\(\s*\)find_library(DSR_OPENCV_SMALL NAMES opencv_small REQUIRED)#\1\# & (disabled: use system OpenCV)#' src/CMakeLists.txt || die
+	sed -i 's#target_link_libraries(${DSR_MAIN_TARGET} PRIVATE ${DSR_OPENCV_SMALL})#target_link_libraries(${DSR_MAIN_TARGET} PRIVATE PkgConfig::OpenCV)#' src/CMakeLists.txt || die
+	cmake_src_prepare
+}
+
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
@@ -23,6 +34,7 @@ RDEPEND="
 	dev-qt/qtwayland:6
 	media-libs/gst-plugins-base
 	media-libs/mesa
+	media-libs/opencv
 	media-video/ffmpeg
 	media-video/ffmpegthumbnailer
 	x11-libs/libX11
@@ -51,7 +63,7 @@ src_configure() {
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_TESTING=OFF
 		-DCMAKE_INSTALL_LIBDIR=lib64
-		-DDSR_ENABLE_OCR_SCROLL=OFF
+		-DDSR_ENABLE_OCR_SCROLL=ON
 		-DQt6_LRELEASE_EXECUTABLE="$(qmake6 -query QT_INSTALL_BINS)/lrelease"
 	)
 	cmake_src_configure

@@ -24,7 +24,7 @@ RDEPEND="
 	media-libs/gstreamer
 	media-libs/libdvdnav
 	media-libs/libva
-	media-sound/pulseaudio
+	media-libs/libpulse
 	media-video/ffmpeg
 	media-video/ffmpegthumbnailer
 	media-video/mpv
