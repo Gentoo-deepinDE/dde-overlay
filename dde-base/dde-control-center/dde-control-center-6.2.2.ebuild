@@ -25,13 +25,14 @@ RDEPEND="
 	dev-libs/icu
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]
 	dev-qt/qtdeclarative:6
-	dev-qt/qtmultimedia:6
+	dev-qt/qtmultimedia:6[qml]
 	dev-qt/qtsvg:6
 	dev-qt/qtwayland:6
 	media-video/ffmpegthumbnailer
 	sys-apps/systemd
 	sys-auth/polkit-qt
 	uos-dde/dde-api
+	uos-dde/deepin-pw-check
 	uos-dde/dde-shell
 	uos-dde/dtkcore
 	uos-dde/dtkdeclarative
@@ -49,8 +50,6 @@ BDEPEND="
 
 src_prepare() {
 	cmake_src_prepare
-	# Keep the account panel out (user requirement).
-	sed -i '/add_subdirectory(src\/plugin-accounts)/d' CMakeLists.txt || die
 	# Bloom icon theme for the Qt6 icon lookup.
 	sed -i '/QIcon::setFallbackSearchPaths(fallbacks);/a\    QIcon::setThemeName(QStringLiteral("bloom"));' \
 		src/dde-control-center/main.cpp || die
@@ -65,7 +64,6 @@ src_configure() {
 		-DBUILD_TESTING=OFF
 		-DENABLE_WARNINGS_AS_ERRORS=OFF
 		-DDISABLE_AUTHENTICATION=ON
-		-DDISABLE_PRIVACY_PLUGIN=ON
 		-DCMAKE_INSTALL_LIBDIR=lib64
 	)
 	cmake_src_configure
