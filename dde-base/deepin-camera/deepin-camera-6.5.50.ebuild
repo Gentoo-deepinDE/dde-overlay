@@ -16,10 +16,14 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
+	dev-libs/glib:2
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,opengl,widgets]
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
+	media-libs/libva[X]
 	media-libs/libv4l
+	x11-libs/libpciaccess
+	uos-dde/libimagevisualresult
 	uos-dde/dtkcore
 	uos-dde/dtkgui
 	uos-dde/dtkwidget

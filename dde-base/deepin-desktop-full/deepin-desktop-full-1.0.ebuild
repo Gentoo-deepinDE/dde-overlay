@@ -31,6 +31,7 @@ RDEPEND="
 	uos-dde/ddm
 	uos-dde/treeland
 	uos-dde/deepin-anything-dkms
+	uos-dde/libimagevisualresult
 
 	uos-dde/mpris-qt6
 	uos-dde/deepin-music

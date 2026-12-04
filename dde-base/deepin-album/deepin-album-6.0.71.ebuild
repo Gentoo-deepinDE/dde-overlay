@@ -17,11 +17,16 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	dev-qt/qt5compat:6
-	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
+	dev-qt/qtbase:6[concurrent,dbus,gui,network,sql,widgets]
+	dev-qt/qtdeclarative:6
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	media-libs/libexif
+	media-libs/libheif
 	media-libs/libraw
+	media-libs/tiff
+	uos-dde/dtkdeclarative
+	uos-dde/util-dfm
 	uos-dde/dtkcore
 	uos-dde/dtkgui
 	uos-dde/dtkwidget
