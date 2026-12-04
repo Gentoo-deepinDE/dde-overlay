@@ -12,6 +12,7 @@ SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -
 S="${WORKDIR}/${PN}-${PV}"
 
 PATCHES=(
+	"${FILESDIR}/12-notification-and-card.patch"
 	"${FILESDIR}/01-optional-examples.patch"
 	"${FILESDIR}/02-strip-usr-include.patch"
 	"${FILESDIR}/03-tray-popup-lifecycle.patch"
@@ -67,13 +68,6 @@ src_prepare() {
 	# The solid-background replacement keeps the blur-color branch from
 	# StyledBehindWindowBlur, whose "valid" property no longer exists.
 	sed -i 's/if (valid) {/if (true) {/' panels/dock/package/main.qml || die
-	# Notification bubbles: make the crystal background translucent.
-	sed -i 's#Qt.rgba(240 / 255.0, 240 / 255.0, 240 / 255.0, 1)#Qt.rgba(240 / 255.0, 240 / 255.0, 240 / 255.0, 0.8)#' \
-		panels/notification/plugin/NotifyItemBackground.qml || die
-	sed -i 's#Qt.rgba(24 / 255.0, 24 / 255.0, 24 / 255.0, 1)#Qt.rgba(24 / 255.0, 24 / 255.0, 24 / 255.0, 0.8)#' \
-		panels/notification/plugin/NotifyItemBackground.qml || die
-	# Notification center panel: use the blend color on X11 too.
-	sed -i 's/if (valid) {/if (true) {/' panels/notification/center/package/main.qml || die
 }
 
 src_configure() {

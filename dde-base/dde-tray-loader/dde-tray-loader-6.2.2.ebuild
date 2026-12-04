@@ -15,6 +15,10 @@ LICENSE="GPL-3+ LGPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
 
+PATCHES=(
+	"${FILESDIR}/01-no-x11-card-tooltip.patch"
+)
+
 RDEPEND="
 	dev-libs/glib:2
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets,xml]

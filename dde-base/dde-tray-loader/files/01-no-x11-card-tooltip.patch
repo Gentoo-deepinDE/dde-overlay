@@ -1,0 +1,24 @@
+--- a/src/loader/cardpluginitem.cpp
++++ b/src/loader/cardpluginitem.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include <xdgactivation.h>
+ 
++#include <QGuiApplication>
+ #include <QJsonDocument>
+ #include <QJsonParseError>
+ #include <QLabel>
+@@ -227,6 +228,13 @@
+ 
+ void CardPluginItem::showToolTip()
+ {
++    // Card tooltips are plugin popup surfaces. On X11 they are mapped at
++    // (0,0) and never receive a Leave event, leaving a stray white tooltip
++    // with the track name at the left edge of the screen.
++    const QString platform = QGuiApplication::platformName();
++    if (platform.startsWith(QLatin1String("xcb")) || platform.startsWith(QLatin1String("dxcb")))
++        return;
++
+     if (!m_window || !m_window->isVisible()) {
+         return;
+     }
