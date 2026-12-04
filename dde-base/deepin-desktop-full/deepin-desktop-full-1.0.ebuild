@@ -13,6 +13,14 @@ LICENSE="metapackage"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# 去他丫的 QtWebEngine。
+# 就为了 deepin-editor 一个 Markdown 预览，CMake 直接拖进来一整套
+# Chromium/V8/Google 工具链：nodejs 几千个目标、Chromium 几万个目标，
+# 编译几小时，内存干到 30G 附近，磁盘再啃掉几个 G。
+# 这不是装编辑器，这是给电脑上刑，还是给 Google 免费当编译农场。
+# 所以 deepin-editor 直接踢出总 meta，编辑器用本机 app-editors/mousepad：
+# 写文本够用、秒开、依赖干净，不伺候 Chromium 这尊大佛。
+
 RDEPEND="
 	uos-dde/deepin-desktop
 	uos-dde/deepin-desktop-config
@@ -54,7 +62,7 @@ RDEPEND="
 	uos-dde/deepin-boot-maker
 	uos-dde/deepin-system-monitor
 	uos-dde/deepin-diskmanager
-	uos-dde/deepin-editor
+	app-editors/mousepad
 	uos-dde/dde-grand-search
 
 	uos-dde/deepin-fcitx5configtool-plugin
