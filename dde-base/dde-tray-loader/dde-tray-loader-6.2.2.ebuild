@@ -16,7 +16,7 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 PATCHES=(
-	"${FILESDIR}/01-no-x11-card-tooltip.patch"
+	"${FILESDIR}/01-card-tooltip-autohide.patch"
 )
 
 RDEPEND="

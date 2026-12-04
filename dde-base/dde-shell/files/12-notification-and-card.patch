@@ -46,3 +46,29 @@
                  return DStyle.Style.control.selectColor(undefined,
                                                      Qt.rgba(238 / 255.0, 238 / 255.0, 238 / 255.0, blendColorAlpha(0.8)),
                                                      Qt.rgba(20 / 255, 20 / 255, 20 /255, blendColorAlpha(0.8)))
+--- a/panels/dock/cardleft/package/CardLeftDockArea.qml
++++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
+@@ -444,6 +444,15 @@
+         }
+     }
+ 
++    // The card tooltip surface is hidden by the tray loader on X11 without a
++    // Leave event; make sure the shell-side tooltip window closes as well.
++    Timer {
++        id: cardTooltipHideTimer
++        interval: 3200
++        repeat: false
++        onTriggered: cardToolTip.close()
++    }
++
+     PanelMenu {
+         Accessible.id: "CardLeftDockArea_Menu"
+         id: cardMenu
+@@ -509,6 +518,7 @@
+                                    cardToolTip.width, cardToolTip.height)
+                 })
+                 cardToolTip.open()
++                cardTooltipHideTimer.restart()
+                 return
+             }
+ 

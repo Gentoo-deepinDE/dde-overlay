@@ -1,0 +1,44 @@
+--- a/src/loader/cardpluginitem.cpp
++++ b/src/loader/cardpluginitem.cpp
+@@ -55,6 +55,13 @@
+     m_tooltipTimer->setSingleShot(true);
+     m_tooltipTimer->setInterval(kToolTipDelay);
+     connect(m_tooltipTimer, &QTimer::timeout, this, &CardPluginItem::showToolTip);
++
++    // The card tooltip has no reliable Leave event on X11 (the plugin popup
++    // is a Wayland surface), so hide its content automatically.
++    m_tooltipHideTimer = new QTimer(this);
++    m_tooltipHideTimer->setSingleShot(true);
++    m_tooltipHideTimer->setInterval(3000);
++    connect(m_tooltipHideTimer, &QTimer::timeout, this, &CardPluginItem::closeToolTip);
+ }
+ 
+ CardPluginItem::~CardPluginItem()
+@@ -257,6 +264,7 @@
+     pluginPopup->setY(position.y());
+ 
+     tips->show();
++    m_tooltipHideTimer->start();
+ }
+ 
+ void CardPluginItem::closeToolTip()
+@@ -264,6 +272,9 @@
+     if (m_tooltipTimer->isActive()) {
+         m_tooltipTimer->stop();
+     }
++    if (m_tooltipHideTimer && m_tooltipHideTimer->isActive()) {
++        m_tooltipHideTimer->stop();
++    }
+ 
+     if (m_tipsContainer) {
+         m_tipsContainer->hide();
+--- a/src/loader/cardpluginitem.h
++++ b/src/loader/cardpluginitem.h
+@@ -48,6 +48,7 @@
+     QPointer<QWindow> m_window;
+     QPointer<DockContextMenu> m_menu;
+     QTimer *m_tooltipTimer = nullptr;
++    QTimer *m_tooltipHideTimer = nullptr;
+     QPointer<QWidget> m_tipsContainer;
+     QPointer<QWidget> m_defaultTipsLabel;
+ };
