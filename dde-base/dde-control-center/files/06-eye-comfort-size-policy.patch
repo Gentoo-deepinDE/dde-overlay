@@ -1,0 +1,12 @@
+--- a/src/dock-plugins/eye-comfort-mode/eyecomfortmodeplugin.h
++++ b/src/dock-plugins/eye-comfort-mode/eyecomfortmodeplugin.h
+@@ -34,6 +34,9 @@
+     virtual void setSortKey(const QString &itemKey, const int order) Q_DECL_OVERRIDE;
+     virtual void refreshIcon(const QString &itemKey) Q_DECL_OVERRIDE;
+     virtual Dock::PluginFlags flags() const override { return Dock::Type_Quick | Dock::Quick_Panel_Multi | Dock::Attribute_Normal; }
++    // Without this the default System policy forces the quick panel widget
++    // to 16x16, clipping everything except the icon on X11.
++    PluginSizePolicy pluginSizePolicy() const override { return Custom; }
+     virtual void setMessageCallback(MessageCallbackFunc cb) override { m_messageCallback = cb; }
+     virtual QString message(const QString &message) override;
+ 

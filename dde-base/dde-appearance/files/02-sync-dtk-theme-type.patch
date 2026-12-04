@@ -1,0 +1,34 @@
+--- a/src/service/impl/appearancemanager.cpp
++++ b/src/service/impl/appearancemanager.cpp
+@@ -28,6 +28,7 @@
+ #include <QMetaObject>
+ #include <QCoreApplication>
+ #include <DDBusSender>
++#include <DConfig>
+ #include <QRandomGenerator>
+ 
+ #include <pwd.h>
+@@ -1433,6 +1434,23 @@
+         }
+         if (doSetGlobalTheme(value)) {
+             setGlobalTheme(value);
++
++            // Keep the DTK-wide theme preference in sync.  Appearance1 is
++            // what the theme UIs talk to, but DGuiApplicationHelper reads
++            // org.deepin.dtk.preference.themeType, so without this Qt/DTK
++            // applications stay in the light palette.
++            int dtkThemeType = 0; // follow system / auto
++            const QString lowerValue = value.toLower();
++            if (lowerValue.endsWith(QLatin1String("dark")))
++                dtkThemeType = 2;
++            else if (lowerValue.endsWith(QLatin1String("light")))
++                dtkThemeType = 1;
++            DConfig *dtkPreference =
++                    DConfig::createGeneric(QStringLiteral("org.deepin.dtk.preference"));
++            if (dtkPreference) {
++                dtkPreference->setValue(QStringLiteral("themeType"), dtkThemeType);
++                dtkPreference->deleteLater();
++            }
+         }
+     } else if (type == TYPEBACKGROUND) {
+         bool bSuccess = doSetBackground(value);

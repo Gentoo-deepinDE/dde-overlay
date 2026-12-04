@@ -15,6 +15,10 @@ LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
 
+PATCHES=(
+	"${FILESDIR}/02-sync-dtk-theme-type.patch"
+)
+
 RDEPEND="
 	dev-libs/glib:2
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]

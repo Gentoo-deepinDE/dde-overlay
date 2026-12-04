@@ -16,6 +16,7 @@ PATCHES=(
 	"${FILESDIR}/03-treeland-require-wayland.patch"
 	"${FILESDIR}/04-fix-systeminfo-values.patch"
 	"${FILESDIR}/05-systeminfo-logo-guard.patch"
+	"${FILESDIR}/06-eye-comfort-size-policy.patch"
 )
 
 LICENSE="GPL-3+"
@@ -59,6 +60,11 @@ src_prepare() {
 	# Older wlr protocols lack the adaptive-sync member.
 	sed -i 's/, &WQt::OutputHead::handleAdaptiveSync//' \
 		src/plugin-display/wayland/client/OutputManager.cpp || die
+	# The eye-comfort applet has no height on X11 until the dock sends a
+	# size message; give it a stable size so the quick panel content is not
+	# clipped to the icon.
+	sed -i 's/setFixedWidth(Dock::DOCK_POPUP_WIDGET_WIDTH);/setFixedSize(Dock::DOCK_POPUP_WIDGET_WIDTH, 320);/' \
+		src/dock-plugins/eye-comfort-mode/eyecomfortmodeapplet.cpp || die
 }
 
 src_configure() {
