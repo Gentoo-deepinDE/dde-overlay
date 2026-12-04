@@ -48,14 +48,7 @@
                                                      Qt.rgba(20 / 255, 20 / 255, 20 /255, blendColorAlpha(0.8)))
 --- a/panels/dock/cardleft/package/CardLeftDockArea.qml
 +++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
-@@ -26,10 +26,17 @@
-     readonly property int pageContentHeight: Math.max(24, dockSize - verticalInset * 2)
- 
-     dockOrder: 5
--    shouldVisible: fashionMode && pageCount > 0
-+    // Show the card only while the pointer is over the dock; it should
-+    // disappear as soon as the mouse leaves, not stay on screen.
-+    shouldVisible: fashionMode && pageCount > 0 && Panel.containsMouse
+@@ -30,6 +30,11 @@
      readonly property int pageCount: sortedCards.count
      property bool contentHovered: false
      readonly property bool effectiveHovered: rootHoverHandler.hovered || contentHovered
@@ -67,7 +60,7 @@
  
      // The card the user was looking at is persisted so it can be restored after
      // the dock restarts.  The surface id ("pluginId::itemKey") is stored instead
-@@ -444,6 +451,15 @@
+@@ -444,6 +449,15 @@
          }
      }
  
@@ -83,7 +76,7 @@
      PanelMenu {
          Accessible.id: "CardLeftDockArea_Menu"
          id: cardMenu
-@@ -509,6 +525,7 @@
+@@ -509,6 +523,7 @@
                                     cardToolTip.width, cardToolTip.height)
                  })
                  cardToolTip.open()
