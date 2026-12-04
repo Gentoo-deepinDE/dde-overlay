@@ -1,0 +1,16 @@
+--- a/src/grand-search/main.cpp
++++ b/src/grand-search/main.cpp
+@@ -126,6 +126,13 @@ int main(int argc, char *argv[])
+         MainWindow mainWindow;
+         mainWindow.show();
+ 
++        QObject::connect(&app, &DApplication::newInstanceStarted, &mainWindow, [&mainWindow]() {
++            qCInfo(logGrandSearch) << "New instance requested - activating main window";
++            mainWindow.show();
++            mainWindow.raise();
++            mainWindow.activateWindow();
++        });
++
+         QTimer::singleShot(0, &mainWindow, [&mainWindow]() {
+             // 界面初始化完成后，再处理与业务有关的连接
+             mainWindow.connectToController();

@@ -17,6 +17,8 @@ KEYWORDS="~amd64"
 
 PATCHES=(
 	"${FILESDIR}/dde-grand-search-6.1.5-libdir.patch"
+	"${FILESDIR}/dde-grand-search-6.1.5-wayland-activate.patch"
+	"${FILESDIR}/dde-grand-search-6.1.5-wayland-no-close-on-inactive.patch"
 )
 
 RDEPEND="

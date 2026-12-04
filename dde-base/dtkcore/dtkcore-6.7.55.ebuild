@@ -33,6 +33,7 @@ BDEPEND="
 src_configure() {
 	local mycmakeargs=(
 		-DDTK5=OFF
+		-DBUILD_WITH_SYSTEMD=ON
 	)
 	cmake_src_configure
 }

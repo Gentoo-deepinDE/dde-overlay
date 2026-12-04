@@ -1,0 +1,15 @@
+--- a/src/grand-search/gui/handlevisibility/handlevisibility.cpp
++++ b/src/grand-search/gui/handlevisibility/handlevisibility.cpp
+@@ -49,6 +49,12 @@ void HandleVisibility::onApplicationStateChanged(const Qt::ApplicationState stat
+ 
+     if (Qt::ApplicationInactive == state) {
+         // todo 二阶段：截图导致本进程窗口变为非激活，不退出。截图退出后，主动激活本进程主窗口。
++        // On Wayland/Treeland, transient focus changes can make the window inactive;
++        // closing here causes unstable show/disappear behavior.
++        if (QGuiApplication::platformName() == QStringLiteral("wayland")) {
++            qCDebug(logGrandSearch) << "Application inactive on Wayland - ignoring to avoid unstable close";
++            return;
++        }
+         qCInfo(logGrandSearch) << "Application state changed to inactive - Closing main window";
+         m_mainWindow->close();
+     } else if (Qt::ApplicationActive == state) {
