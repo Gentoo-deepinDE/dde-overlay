@@ -45,6 +45,13 @@ BDEPEND="
 "
 
 
+src_prepare() {
+	# FFmpeg 7+ removed avcodec_close/avcodec_get_context_defaults3; provide
+	# no-op/flush compat wrappers so the runtime loader does not call NULL.
+	eapply "${FILESDIR}/02-ffmpeg-removed-symbols.patch"
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
