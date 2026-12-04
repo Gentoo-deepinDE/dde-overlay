@@ -39,6 +39,8 @@ BDEPEND="
 "
 
 src_prepare() {
+	# Fedora DDE upstream: build the shared libdmusic with -fPIC.
+	eapply "${FILESDIR}/02-use-pic-for-shared-lib.patch"
 	# Gentoo ships VLC 4, but upstream libdmusic still targets the VLC 3
 	# event API. Use the bundled QtMultimedia (QtPlayer) backend instead.
 	eapply "${FILESDIR}/01-qtmultimedia-backend.patch"
