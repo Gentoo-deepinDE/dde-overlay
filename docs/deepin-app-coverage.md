@@ -30,7 +30,6 @@
 | dde-file-manager-extensions | missing |  |
 | dde-file-manager-external | missing |  |
 | dde-file-manager-integration | missing |  |
-| dde-grand-search | missing | System-wide desktop search for DDE |
 | dde-introduction | missing |  |
 | dde-kwin | missing |  |
 | dde-launcher | missing | DDE Launcher Application |

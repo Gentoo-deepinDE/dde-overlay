@@ -11,7 +11,6 @@ move uos-dde/dde-daemon dde-base/dde-daemon
 move uos-dde/dde-default-settings dde-base/dde-default-settings
 move uos-dde/dde-dock dde-base/dde-dock
 move uos-dde/dde-file-manager dde-base/dde-file-manager
-move uos-dde/dde-grand-search dde-base/dde-grand-search
 move uos-dde/dde-launchpad dde-base/dde-launchpad
 move uos-dde/dde-network-core dde-base/dde-network-core
 move uos-dde/dde-polkit-agent dde-base/dde-polkit-agent
