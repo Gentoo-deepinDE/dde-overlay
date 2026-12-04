@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -67,7 +67,7 @@ include_directories(${CMAKE_SOURCE_DIR}/3rdparty)
+ include_directories(${CMAKE_SOURCE_DIR}/src/tools)
+ 
+ # 平台库目录
+-set(LIB_PLATFORM_DIR "${CMAKE_INSTALL_PREFIX}/lib/${CMAKE_LIBRARY_ARCHITECTURE}")
++set(LIB_PLATFORM_DIR "${CMAKE_INSTALL_FULL_LIBDIR}")
+ message("LIB_PLATFORM_DIR: ${LIB_PLATFORM_DIR}")
+ 
+ #全局文件

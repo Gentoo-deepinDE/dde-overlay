@@ -15,6 +15,10 @@ LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
 
+PATCHES=(
+	"${FILESDIR}/dde-grand-search-6.1.5-libdir.patch"
+)
+
 RDEPEND="
 	app-text/poppler[cxx]
 	dev-cpp/lucene++
