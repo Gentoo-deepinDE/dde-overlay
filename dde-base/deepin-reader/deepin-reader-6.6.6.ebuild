@@ -17,6 +17,7 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	app-text/djvu
+	app-text/libgxps
 	app-text/poppler[cxx]
 	dev-qt/qt5compat:6
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
