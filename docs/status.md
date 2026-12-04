@@ -13,7 +13,6 @@ X11 and Wayland sessions.
 ## Current highlights
 
 - Qt 6.11 / DTK 6 stack is in use for the DDE 25 migration.
-- `deepin-face` and the SeetaFace stack are packaged.
 - `deepin-desktop-config` provides default theming, portal, and session fixes.
 - Most Qt6-ported Deepin applications in scope are packaged; coverage is tracked
   in `docs/deepin-app-coverage.md`.

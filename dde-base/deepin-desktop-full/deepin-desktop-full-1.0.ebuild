@@ -46,7 +46,6 @@ RDEPEND="
 	uos-dde/deepin-movie-reborn
 	uos-dde/deepin-album
 	uos-dde/deepin-camera
-	uos-dde/deepin-face
 	uos-dde/deepin-image-viewer
 
 	uos-dde/dde-shell-weather-plugin
