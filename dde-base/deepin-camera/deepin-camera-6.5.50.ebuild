@@ -42,6 +42,17 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# The bundled libcam prototypes do not match their definitions/callers.
+	sed -i 's/v4l2core_time_get_timestamp(my_vd)/v4l2core_time_get_timestamp()/' \
+		libcam/libcam/camview.c || die
+	sed -i 's/^int start_encoder_thread();/int start_encoder_thread(void *data);/' \
+		libcam/libcam/camview.h || die
+	sed -i 's/start_encoder_thread();/start_encoder_thread(NULL);/g' \
+		libcam/libcam/camview.c src/src/videowidget.cpp || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
