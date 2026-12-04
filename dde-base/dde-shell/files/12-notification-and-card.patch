@@ -48,12 +48,31 @@
                                                      Qt.rgba(20 / 255, 20 / 255, 20 /255, blendColorAlpha(0.8)))
 --- a/panels/dock/cardleft/package/CardLeftDockArea.qml
 +++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
-@@ -444,6 +444,15 @@
+@@ -26,10 +26,17 @@
+     readonly property int pageContentHeight: Math.max(24, dockSize - verticalInset * 2)
+ 
+     dockOrder: 5
+-    shouldVisible: fashionMode && pageCount > 0
++    // Show the card only while the pointer is over the dock; it should
++    // disappear as soon as the mouse leaves, not stay on screen.
++    shouldVisible: fashionMode && pageCount > 0 && Panel.containsMouse
+     readonly property int pageCount: sortedCards.count
+     property bool contentHovered: false
+     readonly property bool effectiveHovered: rootHoverHandler.hovered || contentHovered
++    onEffectiveHoveredChanged: {
++        // Hide the tooltip as soon as the pointer leaves the card area.
++        if (!effectiveHovered)
++            cardToolTip.close()
++    }
+ 
+     // The card the user was looking at is persisted so it can be restored after
+     // the dock restarts.  The surface id ("pluginId::itemKey") is stored instead
+@@ -444,6 +451,15 @@
          }
      }
  
-+    // The card tooltip surface is hidden by the tray loader on X11 without a
-+    // Leave event; make sure the shell-side tooltip window closes as well.
++    // Fallback: if the pointer stays on the card, do not leave the tooltip
++    // on screen forever.  It is closed immediately when hovering ends.
 +    Timer {
 +        id: cardTooltipHideTimer
 +        interval: 3200
@@ -64,7 +83,7 @@
      PanelMenu {
          Accessible.id: "CardLeftDockArea_Menu"
          id: cardMenu
-@@ -509,6 +518,7 @@
+@@ -509,6 +525,7 @@
                                     cardToolTip.width, cardToolTip.height)
                  })
                  cardToolTip.open()
