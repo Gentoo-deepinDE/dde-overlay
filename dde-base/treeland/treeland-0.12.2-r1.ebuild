@@ -7,9 +7,11 @@ inherit cmake
 
 DESCRIPTION="Treeland Wayland compositor for Deepin"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/treeland-enhanced"
-SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/fb20de31094f5e6104db1af6fcce692297c690e2.tar.gz -> ${P}-fb20de3.tar.gz"
+# Pin upstream master 5af847d (2026-12-04): Vulkan/GLES2/Pixman
+# fallback chain plus the latest waylib Vulkan/XWayland/IME fixes.
+SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/5af847d7e620c9aedee5b0ee0a7d2658b884ccde.tar.gz -> treeland-0.12.2-5af847d.tar.gz"
 
-S="${WORKDIR}/treeland-enhanced-fb20de31094f5e6104db1af6fcce692297c690e2"
+S="${WORKDIR}/treeland-enhanced-5af847d7e620c9aedee5b0ee0a7d2658b884ccde"
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
 SLOT="0"
@@ -35,6 +37,7 @@ RDEPEND="
 	media-libs/lcms:2
 	media-libs/libdisplay-info
 	media-libs/mesa
+	media-libs/vulkan-loader
 	sys-apps/hwdata
 	sys-apps/systemd
 	sys-auth/polkit
@@ -55,6 +58,7 @@ BDEPEND="
 	dev-build/cmake
 	dev-build/ninja
 	dev-util/glslang
+	dev-util/vulkan-headers
 	dev-util/wayland-scanner
 	kde-frameworks/extra-cmake-modules
 	virtual/pkgconfig
