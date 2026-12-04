@@ -43,3 +43,13 @@ src_configure() {
 	)
 	cmake_src_configure
 }
+
+src_install() {
+	cmake_src_install
+	# Some deepin CMake files hardcode DESTINATION "lib"; Gentoo requires lib64.
+	if [[ -d ${ED}/usr/lib && ! -L ${ED}/usr/lib ]]; then
+		mkdir -p "${ED}/usr/lib64" || die
+		cp -a "${ED}"/usr/lib/. "${ED}"/usr/lib64/ || die
+		rm -rf "${ED}/usr/lib" || die
+	fi
+}

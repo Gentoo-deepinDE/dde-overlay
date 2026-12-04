@@ -21,7 +21,7 @@ RDEPEND="
 	dev-qt/qtsvg:6
 	media-libs/fontconfig
 	media-libs/mesa
-	sys-auth/polkit-qt:6
+	sys-auth/polkit-qt
 	sys-libs/mtdev
 	x11-libs/libX11
 	x11-libs/libXrender
@@ -47,4 +47,14 @@ src_configure() {
 		-DQt6_LRELEASE_EXECUTABLE="$(qmake6 -query QT_INSTALL_BINS)/lrelease"
 	)
 	cmake_src_configure
+}
+
+src_install() {
+	cmake_src_install
+	# Some deepin CMake files hardcode DESTINATION "lib"; Gentoo requires lib64.
+	if [[ -d ${ED}/usr/lib && ! -L ${ED}/usr/lib ]]; then
+		mkdir -p "${ED}/usr/lib64" || die
+		cp -a "${ED}"/usr/lib/. "${ED}"/usr/lib64/ || die
+		rm -rf "${ED}/usr/lib" || die
+	fi
 }

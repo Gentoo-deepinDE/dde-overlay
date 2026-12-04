@@ -28,8 +28,8 @@ src_install() {
 	cat > "${T}/dkms.conf" <<-EOF || die
 	PACKAGE_NAME="${MODULE_NAME}"
 	PACKAGE_VERSION="${MODULE_VER}"
-	MAKE[0]="make -C \${kernel_source_dir} KBUILD_EXTMOD=\${dkms_tree}/\${PACKAGE_NAME}/\${PACKAGE_VERSION}/build modules"
-	CLEAN="make -C \${kernel_source_dir} KBUILD_EXTMOD=\${dkms_tree}/\${PACKAGE_NAME}/\${PACKAGE_VERSION}/build clean"
+	MAKE[0]="make -C \${kernel_source_dir} KBUILD_EXTMOD=\${dkms_tree}/\${PACKAGE_NAME}/\${PACKAGE_VERSION}/build LLVM=1 modules"
+	CLEAN="make -C \${kernel_source_dir} KBUILD_EXTMOD=\${dkms_tree}/\${PACKAGE_NAME}/\${PACKAGE_VERSION}/build LLVM=1 clean"
 	DEST_MODULE_LOCATION[0]="/updates/"
 	BUILT_MODULE_NAME[0]="vfs_monitor"
 	AUTOINSTALL="yes"

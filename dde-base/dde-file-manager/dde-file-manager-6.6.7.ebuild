@@ -32,7 +32,7 @@ RDEPEND="
 	dev-qt/qtwayland:6
 	kde-frameworks/syntax-highlighting:6
 	sys-apps/systemd
-	sys-auth/polkit-qt:6
+	sys-auth/polkit-qt
 	x11-libs/libX11
 	x11-libs/xcb-util-wm
 	uos-dde/dde-shell

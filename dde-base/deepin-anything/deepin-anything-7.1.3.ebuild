@@ -21,7 +21,7 @@ RDEPEND="
 	dev-libs/libpcre2:=
 	dev-qt/qtbase:6[concurrent,dbus]
 	sys-apps/util-linux
-	sys-auth/polkit-qt:6
+	sys-auth/polkit-qt
 	sys-kernel/dkms
 	uos-dde/udisks2-qt6
 	=uos-dde/deepin-anything-dkms-${PV}

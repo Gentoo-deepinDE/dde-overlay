@@ -51,3 +51,19 @@ src_configure() {
 	)
 	cmake_src_configure
 }
+
+src_install() {
+	cmake_src_install
+	# Upstream installs a relative RUNPATH ("lib64/deepin-compressor/plugins"),
+	# which does not resolve from /usr/bin. Register the plugin directory so the
+	# loader can find libcompressor-interface.so and the plugins.
+	echo "/usr/lib64/deepin-compressor/plugins" > "${T}/deepin-compressor.conf" || die
+	insinto /etc/ld.so.conf.d
+	doins "${T}/deepin-compressor.conf"
+}
+
+pkg_postinst() {
+	ebegin "Updating dynamic linker cache"
+	ldconfig
+	eend $?
+}
