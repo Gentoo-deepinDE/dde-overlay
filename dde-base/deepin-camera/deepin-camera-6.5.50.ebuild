@@ -6,8 +6,8 @@ EAPI=8
 inherit cmake
 
 DESCRIPTION="Deepin desktop application"
-HOMEPAGE="https://github.com/linuxdeepin/deepin-camera"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+HOMEPAGE="https://github.com/GXDE-OS/deepin-camera"
+SRC_URI="https://github.com/GXDE-OS/deepin-camera/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/${PN}-${PV}"
 
@@ -24,6 +24,8 @@ RDEPEND="
 	media-libs/libva[X]
 	media-libs/libv4l
 	media-libs/libsdl2
+	media-libs/gst-plugins-base
+	media-libs/gstreamer
 	media-libs/portaudio
 	media-video/ffmpeg
 	media-video/ffmpegthumbnailer
@@ -42,22 +44,6 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
-src_prepare() {
-	# The bundled libcam prototypes do not match their definitions/callers.
-	sed -i 's/v4l2core_time_get_timestamp(my_vd)/v4l2core_time_get_timestamp()/' \
-		libcam/libcam/camview.c || die
-	sed -i 's/^int start_encoder_thread();/int start_encoder_thread(void *data);/' \
-		libcam/libcam/camview.h || die
-	sed -i 's/start_encoder_thread();/start_encoder_thread(NULL);/g' \
-		libcam/libcam/camview.c src/src/videowidget.cpp || die
-	# FFmpeg 7 removed AVFrame/AVCodecContext::channels.
-	sed -i 's/->channels/->ch_layout.nb_channels/g' \
-		libcam/libcam_encoder/encoder.c || die
-	# vaGetDisplay() lives in the X11 libva header.
-	sed -i 's|#include <va/va.h>|#include <va/va.h>\n#include <va/va_x11.h>|' \
-		libcam/libcam_encoder/encoder.c || die
-	cmake_src_prepare
-}
 
 src_configure() {
 	local mycmakeargs=(
