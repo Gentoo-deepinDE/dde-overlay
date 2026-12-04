@@ -1,0 +1,13 @@
+Remove the hard-coded in-source install prefix so the Gentoo CMake eclass
+prefix (/usr) is used instead.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -8,7 +8,6 @@
+ list(APPEND CMAKE_MODULE_PATH ${SOLUTION_DIR}/cmake)
+ 
+ # install dir
+-set(CMAKE_INSTALL_PREFIX ${SOLUTION_DIR}/../build CACHE STRING "set install prefix" FORCE)
+ 
+ # set base flags
+ set(CMAKE_CFLAGS "${CMAKE_C_FLAGS} -fvisibility=hidden -Wall")

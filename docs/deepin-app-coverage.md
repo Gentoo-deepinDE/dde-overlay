@@ -83,7 +83,7 @@
 | deepin-dummyapps | missing |  |
 | deepin-echoflow | missing | EchoFlow 声流输入法是一款面向 deepin 用户的离线语音输入法。 |
 | deepin-editor | missing | Text editor for DDE |
-| deepin-face | missing | Face recognition service powered by Seetaface |
+| deepin-face | overlay | Face recognition service powered by Seetaface (seetaface-* stack packaged) |
 | deepin-faq | missing |  |
 | deepin-fcitx5configtool-plugin | overlay |  |
 | deepin-fcitxconfigtool-plugin | missing |  |
