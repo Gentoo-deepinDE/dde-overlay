@@ -39,12 +39,12 @@ RDEPEND="
 	x11-libs/libxcb
 	x11-libs/xcb-util
 	x11-libs/xcb-util-wm
-	uos-dde/dde-api
-	uos-dde/dde-tray-loader
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/treeland-protocols
+	dde-base/dde-api
+	dde-base/dde-tray-loader
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

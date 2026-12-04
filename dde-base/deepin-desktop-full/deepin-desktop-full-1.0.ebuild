@@ -22,51 +22,51 @@ KEYWORDS="~amd64"
 ## 写文本够用、秒开、依赖干净，不伺候 Chromium 这尊大佛。
 
 RDEPEND="
-	uos-dde/deepin-desktop
-	uos-dde/deepin-desktop-config
-	uos-dde/xdg-desktop-portal-dde
-	uos-dde/dde-shell
-	uos-dde/dde-file-manager
-	uos-dde/dde-session-shell
-	uos-dde/dde-clipboard
-	uos-dde/dde-wallpaper
-	uos-dde/dde-network-core
-	uos-dde/dde-application-manager
-	uos-dde/deepin-desktop-theme
-	uos-dde/deepin-service-manager
-	uos-dde/deepin-screensaver
-	uos-dde/deepin-pdfium
-	uos-dde/ddm
-	uos-dde/treeland
-	uos-dde/deepin-anything-dkms
-	uos-dde/libimagevisualresult
+	dde-base/deepin-desktop
+	dde-base/deepin-desktop-config
+	dde-base/xdg-desktop-portal-dde
+	dde-base/dde-shell
+	dde-base/dde-file-manager
+	dde-base/dde-session-shell
+	dde-base/dde-clipboard
+	dde-base/dde-wallpaper
+	dde-base/dde-network-core
+	dde-base/dde-application-manager
+	dde-base/deepin-desktop-theme
+	dde-base/deepin-service-manager
+	dde-base/deepin-screensaver
+	dde-base/deepin-pdfium
+	dde-base/ddm
+	dde-base/treeland
+	dde-base/deepin-anything-dkms
+	dde-base/libimagevisualresult
 
-	uos-dde/mpris-qt6
-	uos-dde/deepin-music
-	uos-dde/deepin-movie-reborn
-	uos-dde/deepin-album
-	uos-dde/deepin-camera
-	uos-dde/deepin-image-viewer
+	dde-base/mpris-qt6
+	dde-base/deepin-music
+	dde-base/deepin-movie-reborn
+	dde-base/deepin-album
+	dde-base/deepin-camera
+	dde-base/deepin-image-viewer
 
-	uos-dde/dde-shell-weather-plugin
-	uos-dde/deepin-lianliankan
-	uos-dde/deepin-gomoku
-	uos-dde/deepin-calculator
-	uos-dde/deepin-compressor
-	uos-dde/deepin-font-manager
-	uos-dde/deepin-reader
-	uos-dde/deepin-draw
-	uos-dde/deepin-screen-recorder
-	uos-dde/deepin-log-viewer
-	uos-dde/deepin-downloader
-	uos-dde/deepin-boot-maker
-	uos-dde/deepin-system-monitor
-	uos-dde/deepin-diskmanager
+	dde-base/dde-shell-weather-plugin
+	dde-base/deepin-lianliankan
+	dde-base/deepin-gomoku
+	dde-base/deepin-calculator
+	dde-base/deepin-compressor
+	dde-base/deepin-font-manager
+	dde-base/deepin-reader
+	dde-base/deepin-draw
+	dde-base/deepin-screen-recorder
+	dde-base/deepin-log-viewer
+	dde-base/deepin-downloader
+	dde-base/deepin-boot-maker
+	dde-base/deepin-system-monitor
+	dde-base/deepin-diskmanager
 	app-editors/mousepad
-	uos-dde/dde-grand-search
+	dde-base/dde-grand-search
 
-	uos-dde/deepin-fcitx5configtool-plugin
-	uos-dde/deepin-ocr-plugin-manager
+	dde-base/deepin-fcitx5configtool-plugin
+	dde-base/deepin-ocr-plugin-manager
 "
 
 pkg_postinst() {

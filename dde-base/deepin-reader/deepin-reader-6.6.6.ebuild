@@ -22,10 +22,10 @@ RDEPEND="
 	dev-qt/qt5compat:6
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
 	dev-qt/qtsvg:6
-	uos-dde/deepin-pdfium
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/deepin-pdfium
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

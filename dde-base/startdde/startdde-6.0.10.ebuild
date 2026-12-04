@@ -265,8 +265,8 @@ RDEPEND="
 	app-admin/sudo
 	dev-libs/glib:2
 	sys-apps/dbus
-	uos-dde/dde-api
-	uos-dde/dde-daemon
+	dde-base/dde-api
+	dde-base/dde-daemon
 	x11-libs/libX11
 	x11-libs/libXcursor
 	x11-libs/libXfixes

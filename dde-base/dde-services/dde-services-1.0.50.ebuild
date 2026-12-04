@@ -24,10 +24,10 @@ RDEPEND="
 	sys-apps/systemd
 	x11-libs/libxcb
 	x11-libs/xcb-util-keysyms
-	uos-dde/dde-qt-dbus-factory
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/treeland-protocols
+	dde-base/dde-qt-dbus-factory
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

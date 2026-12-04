@@ -40,7 +40,7 @@ RDEPEND="
 	x11-libs/xcb-util-wm
 	x11-libs/libxkbcommon
 	x11-libs/pixman
-	uos-dde/dde-seatd
+	dde-base/dde-seatd
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

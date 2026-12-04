@@ -21,9 +21,9 @@ RDEPEND="
 	sys-apps/util-linux
 	sys-auth/polkit-qt
 	sys-block/parted
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

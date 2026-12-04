@@ -18,8 +18,8 @@ KEYWORDS="~amd64"
 RDEPEND="
 	dev-qt/qtbase:6[dbus,gui,widgets]
 	sys-apps/dbus
-	uos-dde/dtkcore
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

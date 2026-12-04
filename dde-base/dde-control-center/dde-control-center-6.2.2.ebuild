@@ -35,14 +35,14 @@ RDEPEND="
 	media-video/ffmpegthumbnailer
 	sys-apps/systemd
 	sys-auth/polkit-qt
-	uos-dde/dde-api
-	uos-dde/deepin-pw-check
-	uos-dde/dde-shell
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/treeland-protocols
+	dde-base/dde-api
+	dde-base/deepin-pw-check
+	dde-base/dde-shell
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

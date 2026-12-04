@@ -24,9 +24,9 @@ RDEPEND="
 	kde-frameworks/networkmanager-qt:6
 	net-misc/networkmanager
 	sys-apps/dbus
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

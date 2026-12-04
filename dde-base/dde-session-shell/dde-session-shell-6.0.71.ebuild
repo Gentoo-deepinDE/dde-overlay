@@ -41,9 +41,9 @@ RDEPEND="
 	x11-libs/libxcb
 	x11-libs/xcb-util-wm
 	x11-misc/lightdm[qt6]
-	uos-dde/dtkcore
-	uos-dde/dtkwidget
-	uos-dde/deepin-wallpapers
+	dde-base/dtkcore
+	dde-base/dtkwidget
+	dde-base/deepin-wallpapers
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

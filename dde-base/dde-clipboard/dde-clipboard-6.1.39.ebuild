@@ -22,12 +22,12 @@ RDEPEND="
 	dev-qt/qtsvg:6
 	kde-frameworks/extra-cmake-modules
 	sys-apps/systemd
-	uos-dde/dde-shell
-	uos-dde/dde-tray-loader
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/gio-qt
+	dde-base/dde-shell
+	dde-base/dde-tray-loader
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/gio-qt
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

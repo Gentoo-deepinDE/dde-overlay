@@ -24,8 +24,8 @@ RDEPEND="
 	sys-auth/polkit
 	sys-auth/polkit-qt
 	sys-apps/dbus
-	uos-dde/dtkcore
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

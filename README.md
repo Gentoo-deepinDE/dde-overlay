@@ -1,4 +1,4 @@
-# uos-dde-overlay
+# dde-base-overlay
 
 Gentoo overlay for the Deepin Desktop Environment, tracking the Deepin 25
 community DDE 6.2.x stack on **X11 and Wayland**.
@@ -17,8 +17,8 @@ community DDE 6.2.x stack on **X11 and Wayland**.
 - DTK 6 libraries and DDE service dependencies
 - Deepin 25 applications and supporting libraries
 - Deepin theming/configuration packages:
-  - `uos-dde/deepin-desktop-config`
-  - `uos-dde/deepin-desktop-full` (meta package)
+  - `dde-base/deepin-desktop-config`
+  - `dde-base/deepin-desktop-full` (meta package)
 - `deepin-face` and the SeetaFace runtime/model stack
 
 ## Usage
@@ -27,7 +27,7 @@ Add the overlay via Portage `repos.conf`, then sync/install packages as needed.
 The full desktop meta package is:
 
 ```text
-uos-dde/deepin-desktop-full
+dde-base/deepin-desktop-full
 ```
 
 ## Notes

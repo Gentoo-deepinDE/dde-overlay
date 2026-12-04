@@ -26,11 +26,11 @@ RDEPEND="
 	dev-qt/qtdeclarative:6
 	dev-qt/qtsvg:6
 	sys-apps/systemd
-	uos-dde/dde-api
-	uos-dde/dde-shell
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
+	dde-base/dde-api
+	dde-base/dde-shell
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

@@ -23,8 +23,8 @@ RDEPEND="
 	x11-libs/libXi
 	x11-libs/startup-notification
 	x11-libs/xcb-util
-	uos-dde/dtkcore
-	uos-dde/dtkgui
+	dde-base/dtkcore
+	dde-base/dtkgui
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

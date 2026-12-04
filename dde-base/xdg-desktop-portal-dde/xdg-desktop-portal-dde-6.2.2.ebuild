@@ -22,9 +22,9 @@ RDEPEND="
 	dev-qt/qtwayland:6
 	sys-apps/xdg-desktop-portal
 	x11-libs/libdrm
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/treeland-protocols
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

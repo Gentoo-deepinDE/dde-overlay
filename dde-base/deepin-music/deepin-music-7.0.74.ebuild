@@ -24,11 +24,11 @@ RDEPEND="
 	dev-qt/qtsvg:6
 	media-libs/taglib
 	media-video/ffmpeg
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/mpris-qt6
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/mpris-qt6
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

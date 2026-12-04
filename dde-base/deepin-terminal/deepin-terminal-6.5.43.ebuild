@@ -33,9 +33,9 @@ RDEPEND="
 	x11-libs/libxcb
 	x11-libs/xcb-util-wm
 	sys-apps/dbus
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

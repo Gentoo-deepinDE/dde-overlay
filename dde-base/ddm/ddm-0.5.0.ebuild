@@ -20,9 +20,9 @@ RDEPEND="
 	sys-apps/systemd
 	sys-libs/pam
 	x11-libs/libXau
-	uos-dde/dtkcore
-	uos-dde/treeland-protocols
-	uos-dde/dde-seatd
+	dde-base/dtkcore
+	dde-base/treeland-protocols
+	dde-base/dde-seatd
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

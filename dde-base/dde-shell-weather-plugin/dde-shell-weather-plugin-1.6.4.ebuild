@@ -20,9 +20,9 @@ RDEPEND="
 	dev-qt/qtdeclarative:6
 	dev-qt/qtpositioning:6
 	dev-qt/qtsvg:6
-	uos-dde/dde-shell
-	uos-dde/dtkcore
-	uos-dde/dtkwidget
+	dde-base/dde-shell
+	dde-base/dtkcore
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

@@ -24,9 +24,9 @@ RDEPEND="
 	gnome-base/librsvg
 	x11-libs/libX11
 	x11-libs/libxkbcommon
-	uos-dde/dtkcommon
-	uos-dde/dtkcore
-	uos-dde/treeland-protocols
+	dde-base/dtkcommon
+	dde-base/dtkcore
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

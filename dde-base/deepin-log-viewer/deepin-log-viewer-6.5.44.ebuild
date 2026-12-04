@@ -28,11 +28,11 @@ RDEPEND="
 	sys-apps/systemd
 	sys-auth/polkit-qt
 	sys-libs/minizip-ng
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/gio-qt
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/gio-qt
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

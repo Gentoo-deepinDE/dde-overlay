@@ -45,10 +45,10 @@ RDEPEND="
 	x11-libs/libXtst
 	x11-libs/libdrm
 	x11-libs/xcb-util
-	uos-dde/dde-tray-loader
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dde-tray-loader
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

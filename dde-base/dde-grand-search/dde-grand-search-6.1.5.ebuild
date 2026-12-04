@@ -29,15 +29,15 @@ RDEPEND="
 	media-libs/taglib
 	media-video/ffmpeg
 	media-video/ffmpegthumbnailer
-	uos-dde/dde-shell
-	uos-dde/dde-tray-loader
-	uos-dde/deepin-pdfium
-	uos-dde/deepin-service-manager
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/util-dfm
+	dde-base/dde-shell
+	dde-base/dde-tray-loader
+	dde-base/deepin-pdfium
+	dde-base/deepin-service-manager
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/util-dfm
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

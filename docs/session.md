@@ -2,7 +2,7 @@
 
 ## X11
 
-`uos-dde/dde-session` installs:
+`dde-base/dde-session` installs:
 
 ```text
 /usr/share/xsessions/dde-x11.desktop

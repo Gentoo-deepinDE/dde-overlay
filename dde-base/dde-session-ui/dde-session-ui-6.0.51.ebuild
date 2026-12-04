@@ -24,9 +24,9 @@ RDEPEND="
 	x11-libs/libXext
 	x11-libs/libXrandr
 	x11-libs/xcb-util-wm
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

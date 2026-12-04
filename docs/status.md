@@ -7,8 +7,8 @@ X11 and Wayland sessions.
 
 - X11: LightDM + `dde-session` + `dde-shell` + `kwin_x11`
 - Wayland: `ddm` + `treeland` + `dde-shell`
-- Desktop meta: `uos-dde/deepin-desktop-full`
-- Config/theme package: `uos-dde/deepin-desktop-config`
+- Desktop meta: `dde-base/deepin-desktop-full`
+- Config/theme package: `dde-base/deepin-desktop-config`
 
 ## Current highlights
 
@@ -31,4 +31,4 @@ X11 and Wayland sessions.
 ## Operational notes
 
 - Use `doas` for privileged Portage operations on this system.
-- `profiles/repo_name` is `uos-dde-overlay`.
+- `profiles/repo_name` is `dde-base-overlay`.

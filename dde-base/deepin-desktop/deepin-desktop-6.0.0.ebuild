@@ -13,34 +13,34 @@ KEYWORDS="~amd64"
 # Only packages that actually exist in this overlay are listed.  dde-dock,
 # dde-control-center and dde-file-manager are added after their Qt6 ports.
 RDEPEND="
-	uos-dde/dtkcommon
-	uos-dde/dtklog
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/dtkdeclarative
-	uos-dde/dtksystemsettings
+	dde-base/dtkcommon
+	dde-base/dtklog
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/dtkdeclarative
+	dde-base/dtksystemsettings
 
-	uos-dde/dde-qt-dbus-factory
-	uos-dde/dde-api
-	uos-dde/dde-app-services
-	uos-dde/dde-daemon
-	uos-dde/dde-session
-	uos-dde/dde-launchpad
-	uos-dde/dde-tray-loader
-	uos-dde/dde-appearance
-	uos-dde/dde-calendar
-	uos-dde/dde-polkit-agent
-	uos-dde/deepin-terminal
-	uos-dde/dde-control-center
-	uos-dde/dde-default-settings
-	uos-dde/dde-session-ui
-	uos-dde/deepin-desktop-schemas
-	uos-dde/deepin-wallpapers
-	uos-dde/deepin-sound-theme
-	uos-dde/deepin-gtk-theme
-	uos-dde/deepin-icon-theme
-	uos-dde/deepin-kwin
+	dde-base/dde-qt-dbus-factory
+	dde-base/dde-api
+	dde-base/dde-app-services
+	dde-base/dde-daemon
+	dde-base/dde-session
+	dde-base/dde-launchpad
+	dde-base/dde-tray-loader
+	dde-base/dde-appearance
+	dde-base/dde-calendar
+	dde-base/dde-polkit-agent
+	dde-base/deepin-terminal
+	dde-base/dde-control-center
+	dde-base/dde-default-settings
+	dde-base/dde-session-ui
+	dde-base/deepin-desktop-schemas
+	dde-base/deepin-wallpapers
+	dde-base/deepin-sound-theme
+	dde-base/deepin-gtk-theme
+	dde-base/deepin-icon-theme
+	dde-base/deepin-kwin
 
 	sys-apps/dbus
 	sys-auth/polkit

@@ -22,9 +22,9 @@ RDEPEND="
 	dev-qt/qttools:6[linguist]
 	media-libs/mesa
 	x11-libs/libxkbcommon
-	uos-dde/dtkcommon
-	uos-dde/dtkcore
-	uos-dde/dtkgui
+	dde-base/dtkcommon
+	dde-base/dtkcore
+	dde-base/dtkgui
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

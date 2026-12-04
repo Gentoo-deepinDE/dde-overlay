@@ -14,10 +14,10 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	uos-dde/dde-session
-	uos-dde/deepin-desktop-theme
-	uos-dde/deepin-gtk-theme
-	uos-dde/xdg-desktop-portal-dde
+	dde-base/dde-session
+	dde-base/deepin-desktop-theme
+	dde-base/deepin-gtk-theme
+	dde-base/xdg-desktop-portal-dde
 	sys-apps/xdg-desktop-portal
 "
 

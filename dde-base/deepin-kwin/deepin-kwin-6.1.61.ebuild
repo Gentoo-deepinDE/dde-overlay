@@ -69,8 +69,8 @@ RDEPEND="
 	x11-libs/xcb-util-cursor
 	x11-libs/xcb-util-keysyms
 	x11-libs/xcb-util-wm
-	uos-dde/deepin-wayland-protocols
-	uos-dde/gsettings-qt6
+	dde-base/deepin-wayland-protocols
+	dde-base/gsettings-qt6
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

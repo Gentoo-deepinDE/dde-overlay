@@ -24,10 +24,10 @@ RDEPEND="
 	x11-libs/libX11
 	x11-libs/libxkbfile
 	x11-misc/xkeyboard-config
-	uos-dde/dde-control-center
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dde-control-center
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

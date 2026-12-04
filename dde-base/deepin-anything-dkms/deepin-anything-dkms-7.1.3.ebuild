@@ -25,9 +25,9 @@ RDEPEND="
 	sys-apps/systemd
 	sys-apps/util-linux
 	sys-kernel/dkms
-	uos-dde/docparser
-	uos-dde/dtkcore
-	uos-dde/util-dfm
+	dde-base/docparser
+	dde-base/dtkcore
+	dde-base/util-dfm
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

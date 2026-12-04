@@ -34,9 +34,9 @@ RDEPEND="
 	x11-libs/libxcb
 	x11-libs/xcb-util-cursor
 	x11-libs/xcb-util-renderutil
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/gsettings-qt6
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/gsettings-qt6
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

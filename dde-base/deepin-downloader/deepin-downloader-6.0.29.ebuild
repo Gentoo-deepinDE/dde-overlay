@@ -22,9 +22,9 @@ RDEPEND="
 	dev-qt/qtwebsockets:6
 	net-misc/aria2
 	net-misc/curl
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

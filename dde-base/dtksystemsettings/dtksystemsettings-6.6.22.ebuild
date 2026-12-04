@@ -17,7 +17,7 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	dev-qt/qtbase:6[dbus]
-	uos-dde/dtkcore
+	dde-base/dtkcore
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

@@ -25,7 +25,7 @@ RDEPEND="
 	x11-libs/libXcursor
 	x11-libs/libXfixes
 	x11-libs/libxcb
-	uos-dde/dtkcore
+	dde-base/dtkcore
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

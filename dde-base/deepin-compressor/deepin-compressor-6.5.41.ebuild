@@ -28,11 +28,11 @@ RDEPEND="
 	kde-frameworks/kcodecs:6
 	sys-apps/util-linux
 	sys-fs/lvm2
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/gsettings-qt6
-	uos-dde/udisks2-qt6
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/gsettings-qt6
+	dde-base/udisks2-qt6
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

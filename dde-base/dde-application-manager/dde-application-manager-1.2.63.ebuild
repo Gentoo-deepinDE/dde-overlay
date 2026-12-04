@@ -20,9 +20,9 @@ RDEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
 	dev-qt/qtwayland:6
 	sys-apps/systemd
-	uos-dde/dde-api
-	uos-dde/dtkcore
-	uos-dde/treeland-protocols
+	dde-base/dde-api
+	dde-base/dtkcore
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

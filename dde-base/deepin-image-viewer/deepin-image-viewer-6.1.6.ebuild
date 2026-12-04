@@ -26,11 +26,11 @@ RDEPEND="
 	media-libs/libraw
 	media-libs/tiff
 	sys-libs/zlib
-	uos-dde/deepin-ocr-plugin-manager
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/deepin-ocr-plugin-manager
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

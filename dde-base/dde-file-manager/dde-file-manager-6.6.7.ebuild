@@ -35,13 +35,13 @@ RDEPEND="
 	sys-auth/polkit-qt
 	x11-libs/libX11
 	x11-libs/xcb-util-wm
-	uos-dde/dde-shell
-	uos-dde/dde-tray-loader
-	uos-dde/deepin-pdfium
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
-	uos-dde/util-dfm
+	dde-base/dde-shell
+	dde-base/dde-tray-loader
+	dde-base/deepin-pdfium
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
+	dde-base/util-dfm
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

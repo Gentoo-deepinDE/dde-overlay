@@ -26,7 +26,7 @@ RDEPEND="
 	media-libs/libmediainfo
 	sys-apps/util-linux
 	sys-fs/udisks:2
-	uos-dde/dtkcore
+	dde-base/dtkcore
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

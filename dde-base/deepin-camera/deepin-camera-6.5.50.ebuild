@@ -31,10 +31,10 @@ RDEPEND="
 	media-video/ffmpegthumbnailer
 	virtual/libudev
 	x11-libs/libpciaccess
-	uos-dde/libimagevisualresult
-	uos-dde/dtkcore
-	uos-dde/dtkgui
-	uos-dde/dtkwidget
+	dde-base/libimagevisualresult
+	dde-base/dtkcore
+	dde-base/dtkgui
+	dde-base/dtkwidget
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

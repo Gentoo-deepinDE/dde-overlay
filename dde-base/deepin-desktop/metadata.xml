@@ -8,7 +8,7 @@
 		Meta package for the Deepin Desktop Environment (DDE) on Wayland.
 		It follows the dde-desktop comps group from the Fedora DDE Remix
 		specs and the component groups from linuxdeepin/dde.  Actual
-		components are packaged as separate uos-dde/* ebuilds.
+		components are packaged as separate dde-base/* ebuilds.
 	</longdescription>
 	<use>
 		<flag name="apps">Install the standard Deepin applications (terminal, editor, image viewer, music, system monitor, etc.)</flag>

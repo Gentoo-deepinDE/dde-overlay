@@ -46,12 +46,12 @@ RDEPEND="
 	dev-libs/libinput
 	x11-libs/libxkbcommon
 	x11-libs/pixman
-	uos-dde/dde-wlroots
-	uos-dde/ddm
-	uos-dde/dtkcore
-	uos-dde/dtkdeclarative
-	uos-dde/dtksystemsettings
-	uos-dde/treeland-protocols
+	dde-base/dde-wlroots
+	dde-base/ddm
+	dde-base/dtkcore
+	dde-base/dtkdeclarative
+	dde-base/dtksystemsettings
+	dde-base/treeland-protocols
 "
 DEPEND="${RDEPEND}"
 BDEPEND="

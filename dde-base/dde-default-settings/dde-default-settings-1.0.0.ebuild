@@ -16,8 +16,8 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
-	uos-dde/dde-appearance
-	uos-dde/deepin-desktop-schemas
+	dde-base/dde-appearance
+	dde-base/deepin-desktop-schemas
 "
 
 src_install() {

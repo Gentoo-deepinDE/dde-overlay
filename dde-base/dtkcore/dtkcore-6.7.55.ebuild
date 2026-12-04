@@ -21,8 +21,8 @@ RDEPEND="
 	dev-libs/spdlog:=
 	dev-qt/qtbase:6[concurrent,dbus,gui,xml]
 	sys-apps/systemd
-	uos-dde/dtkcommon
-	uos-dde/dtklog
+	dde-base/dtkcommon
+	dde-base/dtklog
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
