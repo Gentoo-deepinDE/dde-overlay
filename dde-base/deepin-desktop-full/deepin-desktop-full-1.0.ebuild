@@ -19,6 +19,9 @@ KEYWORDS="~amd64"
 # 编译几小时，内存干到 30G 附近，磁盘再啃掉几个 G。
 # 这不是装编辑器，这是给电脑上刑，还是给 Google 免费当编译农场。
 # 所以 deepin-editor 直接踢出总 meta，编辑器用本机 app-editors/mousepad：
+#
+# deepin-camera 也先不放进总 meta：libcam 还在用 FFmpeg 7 已经删掉的
+# channels/channel_layout/sample_fmts 一套老 API，需要单独移植，别拖累整体安装。
 # 写文本够用、秒开、依赖干净，不伺候 Chromium 这尊大佛。
 
 RDEPEND="
@@ -45,7 +48,6 @@ RDEPEND="
 	uos-dde/deepin-music
 	uos-dde/deepin-movie-reborn
 	uos-dde/deepin-album
-	uos-dde/deepin-camera
 	uos-dde/deepin-image-viewer
 
 	uos-dde/dde-shell-weather-plugin

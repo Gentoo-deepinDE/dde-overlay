@@ -50,6 +50,12 @@ src_prepare() {
 		libcam/libcam/camview.h || die
 	sed -i 's/start_encoder_thread();/start_encoder_thread(NULL);/g' \
 		libcam/libcam/camview.c src/src/videowidget.cpp || die
+	# FFmpeg 7 removed AVFrame/AVCodecContext::channels.
+	sed -i 's/->channels/->ch_layout.nb_channels/g' \
+		libcam/libcam_encoder/encoder.c || die
+	# vaGetDisplay() lives in the X11 libva header.
+	sed -i 's|#include <va/va.h>|#include <va/va.h>\n#include <va/va_x11.h>|' \
+		libcam/libcam_encoder/encoder.c || die
 	cmake_src_prepare
 }
 
