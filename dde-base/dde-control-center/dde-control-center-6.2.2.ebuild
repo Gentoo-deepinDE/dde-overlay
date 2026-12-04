@@ -13,6 +13,7 @@ S="${WORKDIR}/${PN}-${PV}"
 
 PATCHES=(
 	"${FILESDIR}/02-skip-ts-convert.patch"
+	"${FILESDIR}/03-treeland-require-wayland.patch"
 )
 
 LICENSE="GPL-3+"

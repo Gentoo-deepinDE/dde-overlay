@@ -1,0 +1,12 @@
+--- a/src/plugin-display/wayland/client/WayQtUtils.cpp
++++ b/src/plugin-display/wayland/client/WayQtUtils.cpp
+@@ -44,6 +44,9 @@
+ 
+ bool WQt::Utils::isTreeland()
+ {
++    if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland")))
++        return false;
++
+     static auto diff = qgetenv("DDE_CURRENT_COMPOSITOR").compare("TreeLand", Qt::CaseInsensitive);
+ 
+     return diff == 0;

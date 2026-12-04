@@ -66,7 +66,7 @@ src_prepare() {
 	sed -i 's/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private REQUIRED/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private QuickPrivate REQUIRED/' CMakeLists.txt || die
 	# The solid-background replacement keeps the blur-color branch from
 	# StyledBehindWindowBlur, whose "valid" property no longer exists.
-	sed -i 's/if (valid) {/if (dock.D.DWindow.enableBlurWindow) {/' panels/dock/package/main.qml || die
+	sed -i 's/if (valid) {/if (true) {/' panels/dock/package/main.qml || die
 }
 
 src_configure() {
