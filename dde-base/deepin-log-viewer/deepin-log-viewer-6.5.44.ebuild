@@ -42,6 +42,14 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# The bundled DocxFactory/libxlsxwriter include "minizip/zip.h" expecting
+	# the bundled copy under 3rdparty/. Without -I3rdparty the system minizip
+	# header is picked up and conflicts with the bundled one.
+	sed -i '/include_directories(${CMAKE_CURRENT_SOURCE_DIR})/a include_directories(${PROJECT_SOURCE_DIR}/3rdparty)' application/CMakeLists.txt || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo

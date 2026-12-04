@@ -3,9 +3,7 @@
 
 EAPI=8
 
-inherit cmake
-
-DESCRIPTION="Deepin desktop application"
+DESCRIPTION="Bootable USB creator for the Deepin desktop"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-boot-maker"
 SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
@@ -33,28 +31,30 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
-	dev-build/cmake
-	dev-build/ninja
 	dev-qt/qttools:6[linguist]
-	virtual/pkgconfig
 "
 
-src_configure() {
-	local mycmakeargs=(
-		-DCMAKE_BUILD_TYPE=RelWithDebInfo
-		-DBUILD_TESTING=OFF
-		-DCMAKE_INSTALL_LIBDIR=lib64
-		-DQt6_LRELEASE_EXECUTABLE="$(qmake6 -query QT_INSTALL_BINS)/lrelease"
-	)
-	cmake_src_configure
+src_prepare() {
+	# Upstream hardcodes the Debian Qt path for lrelease.
+	sed -i 's#/usr/lib/qt6/bin/lrelease#$$[QT_INSTALL_BINS]/lrelease#' src/src.pro || die
+	default
+}
+
+src_compile() {
+	qmake6 PREFIX=/usr deepin-boot-maker.pro || die
+	emake
 }
 
 src_install() {
-	cmake_src_install
-	# Some deepin CMake files hardcode DESTINATION "lib"; Gentoo requires lib64.
-	if [[ -d ${ED}/usr/lib && ! -L ${ED}/usr/lib ]]; then
+	emake INSTALL_ROOT="${ED}" install
+
+	# The service binary is installed under /usr/lib, which is not valid for
+	# 64-bit ELF on Gentoo. Move it to /usr/lib64 and update the unit.
+	if [[ -d ${ED}/usr/lib/deepin-daemon ]]; then
 		mkdir -p "${ED}/usr/lib64" || die
-		cp -a "${ED}"/usr/lib/. "${ED}"/usr/lib64/ || die
-		rm -rf "${ED}/usr/lib" || die
+		mv "${ED}/usr/lib/deepin-daemon" "${ED}/usr/lib64/" || die
+		rmdir "${ED}/usr/lib" 2>/dev/null || true
+		sed -i 's#/usr/lib/deepin-daemon/#/usr/lib64/deepin-daemon/#' \
+			"${ED}/usr/lib/systemd/system/deepin-boot-maker.service" || die
 	fi
 }

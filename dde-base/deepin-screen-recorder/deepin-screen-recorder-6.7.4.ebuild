@@ -16,13 +16,22 @@ SLOT="0"
 KEYWORDS="~amd64"
 
 RDEPEND="
+	dev-libs/libusb:1
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,opengl,sql,widgets,xml]
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	dev-qt/qtwayland:6
+	media-libs/gst-plugins-base
+	media-libs/mesa
 	media-video/ffmpeg
 	media-video/ffmpegthumbnailer
+	x11-libs/libX11
+	x11-libs/libXcursor
+	x11-libs/libXext
+	x11-libs/libXfixes
+	x11-libs/libXinerama
 	x11-libs/libXtst
+	x11-libs/libdrm
 	x11-libs/xcb-util
 	uos-dde/dde-tray-loader
 	uos-dde/dtkcore
@@ -42,6 +51,7 @@ src_configure() {
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_TESTING=OFF
 		-DCMAKE_INSTALL_LIBDIR=lib64
+		-DDSR_ENABLE_OCR_SCROLL=OFF
 		-DQt6_LRELEASE_EXECUTABLE="$(qmake6 -query QT_INSTALL_BINS)/lrelease"
 	)
 	cmake_src_configure
