@@ -19,8 +19,9 @@ PATCHES=(
 	"${FILESDIR}/02-lightdm-qt6-visibility.patch"
 )
 
+# No sudo dependency: privileged desktop operations use polkit/pkexec.
+# System elevation on this overlay is doas, not sudo.
 RDEPEND="
-	app-admin/sudo
 	app-crypt/libsecret
 	dev-libs/glib:2
 	dev-libs/openssl:=
