@@ -33,6 +33,15 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# deepin-desktop-ts-convert is not packaged here; use the source desktop
+	# file directly instead of generating a translated one.
+	sed -i 's/^find_program(DESKTOP_TS_CONV deepin-desktop-ts-convert REQUIRED)/# disabled: use the source desktop file/' application/CMakeLists.txt || die
+	sed -i '/^add_custom_target(APP_DESKTOP/,/^)/d' application/CMakeLists.txt || die
+	sed -i '/^# Install files/i configure_file(${CMAKE_CURRENT_SOURCE_DIR}/assets/${APP_DESKTOP} ${CMAKE_CURRENT_BINARY_DIR}/${APP_DESKTOP} COPYONLY)' application/CMakeLists.txt || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo

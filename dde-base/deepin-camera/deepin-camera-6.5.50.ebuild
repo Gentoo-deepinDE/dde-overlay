@@ -17,11 +17,17 @@ KEYWORDS="~amd64"
 
 RDEPEND="
 	dev-libs/glib:2
+	dev-libs/libusb:1
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,opengl,widgets]
 	dev-qt/qtmultimedia:6
 	dev-qt/qtsvg:6
 	media-libs/libva[X]
 	media-libs/libv4l
+	media-libs/libsdl2
+	media-libs/portaudio
+	media-video/ffmpeg
+	media-video/ffmpegthumbnailer
+	virtual/libudev
 	x11-libs/libpciaccess
 	uos-dde/libimagevisualresult
 	uos-dde/dtkcore
