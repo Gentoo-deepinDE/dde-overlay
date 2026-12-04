@@ -1,6 +1,6 @@
-diff -ruN dde-launchpad-orig/src/gioutils/CMakeLists.txt v23src/dde-launchpad-0.2.1/src/gioutils/CMakeLists.txt
+diff -ruN dde-launchpad-orig/src/gioutils/CMakeLists.txt src/dde-launchpad-0.2.1/src/gioutils/CMakeLists.txt
 --- dde-launchpad-orig/src/gioutils/CMakeLists.txt	2023-11-14 13:07:29.000000000 +0800
-+++ v23src/dde-launchpad-0.2.1/src/gioutils/CMakeLists.txt	2026-12-03 11:25:47.928637344 +0800
++++ src/dde-launchpad-0.2.1/src/gioutils/CMakeLists.txt	2026-12-03 11:25:47.928637344 +0800
 @@ -2,7 +2,7 @@
  #
  # SPDX-License-Identifier: CC0-1.0

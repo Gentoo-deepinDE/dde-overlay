@@ -31,4 +31,4 @@ X11 and Wayland sessions.
 ## Operational notes
 
 - Use `doas` for privileged Portage operations on this system.
-- `profiles/repo_name` is `dde-base-overlay`.
+- `profiles/repo_name` is `dde-overlay`.

@@ -66,7 +66,7 @@
 | deepin-calculator | missing | Calculator for DDE |
 | deepin-camera | missing |  |
 | deepin-codeporting | missing |  |
-| deepin-compatibility-mode | missing | A compatibility layer to run deepin v20-based application on deepin v23 |
+| deepin-compatibility-mode | missing | Compatibility layer for running legacy Deepin applications |
 | deepin-compressor | missing |  |
 | deepin-deb-installer | missing | Debian package installer for DDE |
 | deepin-deepinid-client | missing |  |

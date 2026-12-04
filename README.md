@@ -1,4 +1,4 @@
-# dde-base-overlay
+# dde-overlay
 
 Gentoo overlay for the Deepin Desktop Environment, tracking the Deepin 25
 community DDE 6.2.x stack on **X11 and Wayland**.
