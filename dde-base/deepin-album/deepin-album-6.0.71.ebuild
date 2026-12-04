@@ -39,6 +39,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# FFmpeg 7+ removed AVCodecParameters::channels; use ch_layout.
+	sed -i 's/audio_dec_ctx->channels/audio_dec_ctx->ch_layout.nb_channels/' \
+		src/src/imageengine/movieservice.cpp || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo

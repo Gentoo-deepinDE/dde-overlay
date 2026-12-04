@@ -36,6 +36,14 @@ PATCHES=(
 	"${FILESDIR}/01-skip-ts-convert.patch"
 )
 
+src_prepare() {
+	# ICU 78 no longer provides the versioned u_errorName_78 symbol that
+	# this file's local UERRORNAME macro expands to.
+	sed -i 's/^#define UERRORNAME .*/#define UERRORNAME u_errorName/' \
+		deepin-system-monitor-main/common/han_latin.cpp || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
