@@ -63,7 +63,6 @@ RDEPEND="
 	dde-base/deepin-system-monitor
 	dde-base/deepin-diskmanager
 	app-editors/mousepad
-	dde-base/dde-grand-search
 
 	dde-base/deepin-fcitx5configtool-plugin
 	dde-base/deepin-ocr-plugin-manager
