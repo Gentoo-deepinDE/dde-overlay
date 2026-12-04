@@ -1,0 +1,24 @@
+--- a/src/plugin-systeminfo/qml/NativeInfoPage.qml
++++ b/src/plugin-systeminfo/qml/NativeInfoPage.qml
+@@ -22,7 +22,9 @@
+         visible: !dccData.systemInfoMode().showDetail
+         page: RowLayout {
+             Image {
+-                source: "file://" + DTK.deepinDistributionOrgLogo
++                visible: DTK.deepinDistributionOrgLogo !== ""
++                source: DTK.deepinDistributionOrgLogo !== ""
++                        ? "file://" + DTK.deepinDistributionOrgLogo : ""
+             }
+ 
+             ColumnLayout {
+@@ -57,7 +59,9 @@
+             Image {
+                 Layout.topMargin: 25
+                 Layout.alignment: Qt.AlignHCenter
+-                source: "file://" + dccData.systemInfoMode().logoPath
++                visible: dccData.systemInfoMode().logoPath !== ""
++                source: dccData.systemInfoMode().logoPath !== ""
++                        ? "file://" + dccData.systemInfoMode().logoPath : ""
+             }
+             Image {
+                 Layout.alignment: Qt.AlignHCenter

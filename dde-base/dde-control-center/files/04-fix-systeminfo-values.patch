@@ -1,0 +1,74 @@
+--- a/src/plugin-systeminfo/operation/systeminfomodel.cpp
++++ b/src/plugin-systeminfo/operation/systeminfomodel.cpp
+@@ -21,11 +21,7 @@
+     for (int p = 0; p < type.count(); ++p) {
+         if (cap < pow(size, p + 1) || p == type.count() - 1) {
+             if (!precision) {
+-#ifdef __sw_64__
+-                return QString::number(ceil(lc / pow(size, p))) + type[p];
+-#else
+-                return QString::number(round(lc / pow(size, p))) + type[p];
+-#endif
++                return QString::number(static_cast<qulonglong>(round(lc / pow(size, p)))) + type[p];
+             }
+ 
+             return QString::number(dc / pow(ds, p), 'f', precision) + type[p];
+@@ -350,8 +346,13 @@
+ 
+ void SystemInfoModel::setMemory(qulonglong totalMemory, qulonglong installedMemory)
+ {
+-    QString mem_device_size = formatCap(installedMemory, 1024, 0);
+     QString mem = formatCap(totalMemory);
++    // DSysInfo::memoryInstalledSize() returns -1 when it cannot read the
++    // installed DIMM size.  Casting that to qulonglong overflows to
++    // 2^64-1 and formatCap() renders it as "1.67772e+07 TB".
++    QString mem_device_size = (installedMemory == 0 || installedMemory > (1ULL << 60))
++            ? mem
++            : formatCap(installedMemory, 1024, 0);
+     if (m_memory == mem)
+         return;
+ 
+--- a/src/plugin-systeminfo/operation/systeminfowork.cpp
++++ b/src/plugin-systeminfo/operation/systeminfowork.cpp
+@@ -96,7 +96,10 @@
+ void SystemInfoWork::activate()
+ {
+     //获取主机名
+-    m_model->setHostName(m_systemInfoDBusProxy->staticHostname());
++    QString hostName = m_systemInfoDBusProxy->staticHostname();
++    if (hostName.isEmpty())
++        hostName = QSysInfo::machineHostName();
++    m_model->setHostName(hostName);
+ 
+     m_model->setLogoPath(DSysInfo::distributionOrgLogo(DSysInfo::Distribution, DSysInfo::Normal));
+     if (DSysInfo::isDeepin()) {
+@@ -105,6 +108,18 @@
+         m_model->setProductName(productName);
+         QString versionNumber = QString("%1").arg(DSysInfo::majorVersion());
+         m_model->setVersionNumber(versionNumber);
++    } else if (!DSysInfo::productTypeString().isEmpty()) {
++        // Generic distributions (Gentoo/Fedora/...) are not Deepin, so the
++        // Deepin-only fields above stay empty and the About page looks
++        // broken.  Fill them from the distro information we do have.
++        QString productName = QSysInfo::prettyProductName();
++        if (productName.size() >= 2
++                && ((productName.startsWith('\'') && productName.endsWith('\''))
++                    || (productName.startsWith('"') && productName.endsWith('"')))) {
++            productName = productName.mid(1, productName.size() - 2);
++        }
++        m_model->setProductName(productName);
++        m_model->setVersionNumber(DSysInfo::productVersion());
+     }
+     QString version;
+     if (DSysInfo::uosType() == DSysInfo::UosServer || DSysInfo::uosEditionType() == DSysInfo::UosEuler) {
+@@ -119,7 +134,9 @@
+ 
+         onLicenseAuthorizationProperty();
+     } else {
+-        version = QString("%1 %2").arg(DSysInfo::productVersion(), DSysInfo::productTypeString());
++        version = DSysInfo::productTypeString();
++        if (!version.isEmpty())
++            version[0] = version[0].toUpper();
+         m_model->setVersion(version);
+     }
+ 
