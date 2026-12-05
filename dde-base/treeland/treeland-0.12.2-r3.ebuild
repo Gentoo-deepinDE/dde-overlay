@@ -7,11 +7,11 @@ inherit cmake
 
 DESCRIPTION="Treeland Wayland compositor for Deepin"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/treeland-enhanced"
-# Pin upstream master 5af847d (2026-12-04): Vulkan/GLES2/Pixman
-# fallback chain plus the latest waylib Vulkan/XWayland/IME fixes.
-SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/5af847d7e620c9aedee5b0ee0a7d2658b884ccde.tar.gz -> treeland-0.12.2-5af847d.tar.gz"
+# Pin upstream master b1a67a6 (2026-12-05): pointer drag tracking,
+# XWayland popup anchoring, IME routing, and output/VT fixes.
+SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/b1a67a6c63595271afabf231729fc7a111962437.tar.gz -> treeland-0.12.2-b1a67a6.tar.gz"
 
-S="${WORKDIR}/treeland-enhanced-5af847d7e620c9aedee5b0ee0a7d2658b884ccde"
+S="${WORKDIR}/treeland-enhanced-b1a67a6c63595271afabf231729fc7a111962437"
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
 SLOT="0"
@@ -65,6 +65,10 @@ BDEPEND="
 "
 
 src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
+
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_TESTING=OFF

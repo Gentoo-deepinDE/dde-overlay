@@ -7,9 +7,9 @@ inherit cmake
 
 DESCRIPTION="wlroots fork used by Treeland and Waylib"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced"
-SRC_URI="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced/archive/7346ac00e3bdaff29d2b1dd4d65a02e1de864fd4.tar.gz -> ${P}-7346ac0.tar.gz"
+SRC_URI="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced/archive/3898363dd77cc165cbd09e821ffb93ab1cc706bb.tar.gz -> dde-wlroots-0.20.2-3898363.tar.gz"
 
-S="${WORKDIR}/dde-wlroots-enhanced-7346ac00e3bdaff29d2b1dd4d65a02e1de864fd4"
+S="${WORKDIR}/dde-wlroots-enhanced-3898363dd77cc165cbd09e821ffb93ab1cc706bb"
 
 LICENSE="MIT"
 SLOT="0"
@@ -52,6 +52,10 @@ BDEPEND="
 "
 
 src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
+
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DBUILD_TESTING=OFF
