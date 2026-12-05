@@ -1,0 +1,29 @@
+--- a/panels/dock/package/main.qml	2026-12-02 10:57:31.000000000 +0800
++++ b/panels/dock/package/main.qml	2026-12-03 20:32:34.300689329 +0800
+@@ -575,19 +575,18 @@
+ 
+         // only add blendColor effect when DWindow.enableBlurWindow is true,
+         // avoid to updating blur area frequently.--
+-        D.StyledBehindWindowBlur {
+-            control: parent
++        Rectangle {
+             anchors.fill: parent
+-            cornerRadius: fashionDock.animatedBackgroundRadius
+-            blendColor: {
++            radius: fashionDock.animatedBackgroundRadius
++            color: {
+                 if (valid) {
+                     return DStyle.Style.control.selectColor(undefined,
+-                                                        Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
+-                                                        Qt.rgba(10 / 255, 10 / 255, 10 /255, dock.blendColorAlpha(85 / 255)))
++                        Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
++                        Qt.rgba(10 / 255, 10 / 255, 10 / 255, dock.blendColorAlpha(85 / 255)))
+                 }
+                 return DStyle.Style.control.selectColor(undefined,
+-                                                    DStyle.Style.behindWindowBlur.lightNoBlurColor,
+-                                                    DStyle.Style.behindWindowBlur.darkNoBlurColor)
++                    DStyle.Style.behindWindowBlur.lightNoBlurColor,
++                    DStyle.Style.behindWindowBlur.darkNoBlurColor)
+             }
+         }
+ 

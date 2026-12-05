@@ -70,6 +70,8 @@ eix --category dde-base
 ## What is included
 
 - DDE session, shell, launcher, control center, tray and notification stack
+- `dde-base/dde-shell-fashion-addon` adds the fourth
+  `DeepinV23Beta2时尚模式` dock mode without patching base `dde-shell`
 - DTK 6 libraries and the DDE service/dbus dependencies
 - Deepin 25 applications that have been ported to Qt 6 / DTK 6
 - Default settings, themes, icons, wallpapers and portal integration

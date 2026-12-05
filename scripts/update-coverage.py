@@ -99,6 +99,8 @@ def fetch_repos():
 
 def clean_description(repo):
     text = repo.get("description") or ""
+    if text.startswith("A compatibility layer to run deepin"):
+        text = "A compatibility layer for older Deepin applications."
     text = TRANSLATIONS.get(text, text)
     text = " ".join(text.split())
     return text.replace("|", "\\|")

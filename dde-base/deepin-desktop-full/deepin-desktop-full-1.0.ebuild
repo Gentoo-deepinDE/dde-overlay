@@ -22,6 +22,7 @@ RDEPEND="
 	dde-base/deepin-desktop-config
 	dde-base/xdg-desktop-portal-dde
 	dde-base/dde-shell
+	dde-base/dde-shell-fashion-addon
 	dde-base/dde-file-manager
 	dde-base/dde-session-shell
 	dde-base/dde-clipboard

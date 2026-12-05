@@ -68,7 +68,7 @@ Scope: non-archived `dde-*` and `deepin-*` repositories, plus `image-center` and
 | deepin-calculator | installed | Calculator for DDE |
 | deepin-camera | installed |  |
 | deepin-codeporting | missing |  |
-| deepin-compatibility-mode | missing | A compatibility layer to run deepin v20-based application on deepin v23 |
+| deepin-compatibility-mode | missing | A compatibility layer for older Deepin applications |
 | deepin-compressor | installed |  |
 | deepin-deb-installer | missing | Debian package installer for DDE |
 | deepin-deepinid-client | missing |  |

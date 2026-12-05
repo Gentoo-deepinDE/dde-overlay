@@ -1,0 +1,14 @@
+diff -ruN base/panels/notification/bubble/package/main.qml final/panels/notification/bubble/package/main.qml
+--- a/panels/notification/bubble/package/main.qml	2026-12-02 10:57:31.000000000 +0800
++++ b/panels/notification/bubble/package/main.qml	2026-12-06 06:34:15.573341763 +0800
+@@ -61,7 +61,9 @@
+             }
+             case 2: { // DOCK_BOTTOM
+                 let visibleHeight = Math.max(0, screenGeometry.y + screenGeometry.height - dockGeometry.y)
+-                return Math.min(visibleHeight, dockSize)
++                // Keep the bubbles above the floating dock instead of
++                // overlapping its top edge.
++                return Math.min(visibleHeight, dockSize) + 8
+             }
+             return 0
+         }
