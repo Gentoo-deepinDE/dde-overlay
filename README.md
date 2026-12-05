@@ -1,41 +1,111 @@
 # dde-overlay
 
-Gentoo overlay for the Deepin Desktop Environment, tracking the Deepin 25
-community DDE 6.2.x stack on **X11 and Wayland**.
+Gentoo overlay for the **Deepin 25 community DDE 6.2.x** desktop on X11 and
+Wayland.
 
-## Target
+The overlay packages the community DDE 6.2.x stack and the Qt 6 / DTK 6
+libraries it depends on. It targets the community edition only and does not
+ship the closed-source Deepin services.
 
-- Deepin 25 community DDE 6.2.x
-- Qt 6.11 / DTK 6.x (as packaged in the overlay)
-- X11: LightDM + `dde-session` + `dde-shell` + `kwin_x11`
-- Wayland: `ddm` + `treeland` + `dde-shell`
+## Target stack
 
-## What this overlay provides
+| Component | Choice |
+|---|---|
+| Release line | Deepin 25 community DDE 6.2.x |
+| Toolkit | Qt 6.11, DTK 6.x |
+| Compiler | GCC / libstdc++ (userspace only) |
+| X11 session | LightDM + `dde-session` + `dde-shell` + `kwin_x11` |
+| Wayland session | `ddm` + `treeland` + `dde-shell` |
 
-- Core DDE session and shell packages (`dde-session`, `dde-shell`,
-  `dde-session-shell`, `dde-launchpad`, `dde-control-center`, etc.)
-- DTK 6 libraries and DDE service dependencies
-- Deepin 25 applications and supporting libraries
-- Deepin theming/configuration packages:
-  - `dde-base/deepin-desktop-config`
-  - `dde-base/deepin-desktop-full` (meta package)
+The kernel is outside this overlay and may still be built with LLVM/clang.
 
-## Usage
+## Installation
 
-Add the overlay via Portage `repos.conf`, then sync/install packages as needed.
-The full desktop meta package is:
+### With `eselect-repository`
 
-```text
-dde-base/deepin-desktop-full
+```bash
+eselect repository add dde-overlay git https://github.com/Gentoo-deepinDE/dde-overlay.git
+emaint sync -r dde-overlay
 ```
 
-## Notes
+### With a manual `repos.conf` entry
 
-- This overlay is actively evolving; package versions and patches follow the
-  current DDE 25 migration work.
-- Some components remain unavailable on Gentoo (e.g. closed-source
-  authenticate/lastore/deepinid services, or Qt5-only apps not ported to the
-  current stack).
-- Userspace packages are built with GCC/libstdc++ only; clang is unsupported.
-- See `docs/status.md`, `docs/session.md`, and `docs/deepin-app-coverage.md`
-  for current status and coverage details.
+Create `/etc/portage/repos.conf/dde-overlay.conf`:
+
+```ini
+[dde-overlay]
+location = /var/db/repos/dde-overlay
+sync-type = git
+sync-uri = https://github.com/Gentoo-deepinDE/dde-overlay.git
+auto-sync = yes
+priority = 50
+```
+
+Then sync the overlay:
+
+```bash
+emaint sync -r dde-overlay
+```
+
+### Install the desktop
+
+```bash
+emerge --ask dde-base/deepin-desktop-full
+```
+
+Individual packages live under `dde-base/`:
+
+```bash
+eix --category dde-base
+```
+
+## Requirements
+
+- GCC with libstdc++ for every userspace package; clang is unsupported.
+- Qt 6.11 and the matching Qt WebEngine for the Markdown preview in
+  `deepin-editor`.
+- `dev-qt/qtwebengine` is a full Chromium build. The first install needs
+  significant time, RAM and disk space.
+
+## What is included
+
+- DDE session, shell, launcher, control center, tray and notification stack
+- DTK 6 libraries and the DDE service/dbus dependencies
+- Deepin 25 applications that have been ported to Qt 6 / DTK 6
+- Default settings, themes, icons, wallpapers and portal integration
+- `dde-base/deepin-desktop-config` for session and theming defaults
+- Meta package `dde-base/deepin-desktop-full` for the complete desktop
+
+## Status and documentation
+
+- [`docs/status.md`](docs/status.md) — current state, known gaps and caveats
+- [`docs/session.md`](docs/session.md) — session model and useful checks
+- [`docs/deepin-app-coverage.md`](docs/deepin-app-coverage.md) — upstream
+  application coverage
+- [`docs/upstream-refs/`](docs/upstream-refs) — packaging references from Arch
+  and Fedora
+
+## Not packaged
+
+Closed-source or otherwise unavailable components are intentionally excluded,
+including Deepin ID / cloud sync, the lastore update backend and
+`deepin-authenticate`. Qt 5-only applications that have not been ported to the
+current stack are also out of scope.
+
+## Repository layout
+
+```text
+acct-group/     service groups
+acct-user/      service users
+dde-base/       DDE packages and the desktop meta package
+docs/           status, session and coverage documentation
+metadata/       overlay metadata
+patches/        shared patches
+profiles/       overlay profile
+scripts/        helper scripts
+```
+
+## License
+
+Overlay metadata and ebuilds are distributed under GPL-2.0; see `LICENSE`.
+Upstream packages keep their own licenses.
