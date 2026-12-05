@@ -23,8 +23,8 @@ X11 and Wayland sessions.
   `deepin-authenticate/dareader`, Deepin ID, cloud sync, lastore update backend.
 - `deepin-devicemanager` is not packaged (QApt dependency unavailable).
 - `deepin-voice-note` is not packaged (upstream Qt5/DTK5 only).
-- `deepin-editor` is intentionally not packaged due QtWebEngine cost; the meta
-  uses `app-editors/mousepad`.
+- `deepin-editor` is packaged; its Markdown preview pulls QtWebEngine
+  (Chromium/nodejs), so first-time builds are heavy on CPU, memory and disk.
 - Treeland/Wayland behavior may vary by GPU/driver; re-login is required after
   compositor updates.
 

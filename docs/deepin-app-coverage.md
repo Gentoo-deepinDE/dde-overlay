@@ -4,9 +4,9 @@
 
 - 仓库总数：267
 - DDE 应用类仓库：146
-- 已安装：36
+- 已安装：37
 - 仅 overlay：6
-- 完全缺失：104
+- 完全缺失：103
 
 | 仓库 | 状态 | 说明 |
 |---|---|---|
@@ -81,7 +81,7 @@
 | deepin-draw | missing |  |
 | deepin-dummyapps | missing |  |
 | deepin-echoflow | missing | EchoFlow 声流输入法是一款面向 deepin 用户的离线语音输入法。 |
-| deepin-editor | missing | Text editor for DDE |
+| deepin-editor | installed | Text editor for DDE |
 | deepin-face | missing | Face recognition service powered by Seetaface |
 | deepin-faq | missing |  |
 | deepin-fcitx5configtool-plugin | overlay |  |
