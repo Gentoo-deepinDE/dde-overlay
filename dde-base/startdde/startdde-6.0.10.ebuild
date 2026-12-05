@@ -279,6 +279,9 @@ BDEPEND="
 "
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	rm -rf "${GOCACHE}" || die
 	# GCC 16 defaults to C23; go-gir's generated prototypes use old-style
 	# empty parameter lists, so keep C17 for the cgo sources.

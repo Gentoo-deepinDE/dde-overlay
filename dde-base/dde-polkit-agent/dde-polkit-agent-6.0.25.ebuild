@@ -40,6 +40,9 @@ src_install() {
 }
 
 src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
 		-DUSE_DEEPIN_POLKIT=OFF

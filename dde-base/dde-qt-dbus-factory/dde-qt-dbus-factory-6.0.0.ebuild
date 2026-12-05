@@ -29,6 +29,9 @@ PATCHES=(
 )
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	# The library generates its proxy code at qmake time and needs the
 	# patched qdbusxml2cpp-fix helper to understand Deepin's XML.
 	pushd tools/qdbusxml2cpp >/dev/null || die

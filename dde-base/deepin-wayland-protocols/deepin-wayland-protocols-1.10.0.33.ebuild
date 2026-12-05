@@ -26,3 +26,10 @@ BDEPEND="
 	dev-util/wayland-scanner
 	kde-frameworks/extra-cmake-modules
 "
+
+src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
+	default
+}

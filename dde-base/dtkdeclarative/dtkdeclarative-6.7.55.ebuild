@@ -39,6 +39,9 @@ PATCHES=(
 )
 
 src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	local mycmakeargs=(
 		-DDTK5=OFF
 		-DBUILD_DOCS=OFF

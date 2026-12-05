@@ -81,6 +81,9 @@ DEPEND="${RDEPEND}"
 BDEPEND="app-admin/eselect"
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	rm -rf "${GOCACHE}" || die
 	ego build -trimpath -o override_tool ./tools/override || die
 

@@ -130,6 +130,9 @@ DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	mkdir -p "${T}/bin" || die
 	cat > "${T}/bin/deepin-policy-ts-convert" <<-'EOF' || die
 		#!/bin/sh

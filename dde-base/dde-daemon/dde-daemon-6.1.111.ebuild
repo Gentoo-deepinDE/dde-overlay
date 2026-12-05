@@ -227,6 +227,9 @@ src_prepare() {
 }
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	export GOCACHE="${T}/go-cache"
 	rm -rf "${GOCACHE}" || die
 	# deepin-policy-ts-convert is not packaged; provide a stub that copies

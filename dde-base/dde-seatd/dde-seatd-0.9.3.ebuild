@@ -25,6 +25,9 @@ BDEPEND="
 "
 
 src_configure() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	local emesonargs=(
 		-Dlibseat-seatd=enabled
 		-Dlibseat-logind=systemd

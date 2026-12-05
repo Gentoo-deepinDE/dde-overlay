@@ -190,6 +190,9 @@ src_prepare() {
 }
 
 src_compile() {
+	# This overlay builds with GCC only; clang is unsupported.
+	export CC="${CHOST}-gcc"
+	export CXX="${CHOST}-g++"
 	rm -rf "${GOCACHE}" || die
 	local b
 	for b in "${BINARIES[@]}"; do

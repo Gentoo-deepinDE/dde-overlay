@@ -19,7 +19,6 @@ community DDE 6.2.x stack on **X11 and Wayland**.
 - Deepin theming/configuration packages:
   - `dde-base/deepin-desktop-config`
   - `dde-base/deepin-desktop-full` (meta package)
-- `deepin-face` and the SeetaFace runtime/model stack
 
 ## Usage
 
@@ -37,5 +36,6 @@ dde-base/deepin-desktop-full
 - Some components remain unavailable on Gentoo (e.g. closed-source
   authenticate/lastore/deepinid services, or Qt5-only apps not ported to the
   current stack).
+- Userspace packages are built with GCC/libstdc++ only; clang is unsupported.
 - See `docs/status.md`, `docs/session.md`, and `docs/deepin-app-coverage.md`
   for current status and coverage details.
