@@ -7,7 +7,7 @@ inherit cmake
 
 DESCRIPTION="Deepin Display Manager"
 HOMEPAGE="https://github.com/linuxdeepin/ddm"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${PN}-${PV}.tar.gz"
 
 S="${WORKDIR}/${PN}-${PV}"
 
@@ -31,6 +31,10 @@ BDEPEND="
 	dev-libs/wayland-protocols
 	virtual/pkgconfig
 "
+
+# Take over the initial VT from kmscon as well as getty, matching the
+# Fedora DDE package.
+PATCHES=( "${FILESDIR}/01-kmscon-conflict.patch" )
 
 src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.

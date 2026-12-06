@@ -81,5 +81,8 @@ not enable a window-wide blur.
 
 ## Operational notes
 
+- `ddm` 0.5.0-r1 adopts the Fedora DDE ordering/conflict against
+  `kmsconvt@tty1.service`, so `kmscon` cannot keep the initial VT when DDM
+  starts.
 - Use `doas` for privileged Portage operations on this system.
 - `profiles/repo_name` is `dde-overlay`.
