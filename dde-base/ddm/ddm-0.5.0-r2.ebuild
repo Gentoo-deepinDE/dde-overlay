@@ -32,9 +32,14 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
-# Take over the initial VT from kmscon as well as getty, matching the
-# Fedora DDE package.
-PATCHES=( "${FILESDIR}/01-kmscon-conflict.patch" )
+# Fedora DDE 0.5.0-10/11: restart the global Treeland after the last
+# user session ends instead of leaving it in the greeter session (02);
+# also do not restart ddm.service during upgrades. Plus the kmscon VT
+# conflict from 0.5.0-9.
+PATCHES=(
+	"${FILESDIR}/01-kmscon-conflict.patch"
+	"${FILESDIR}/02-restart-treeland-on-logout.patch"
+)
 
 src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.

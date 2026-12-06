@@ -6,17 +6,28 @@ EAPI=8
 inherit cmake
 
 DESCRIPTION="Qt6 platform theme, style and icon integration for DDE"
-HOMEPAGE="https://github.com/linuxdeepin/qt6integration"
-SRC_URI="https://github.com/linuxdeepin/qt6integration/archive/${PV}/qt6integration-${PV}.tar.gz -> ${P}.tar.gz"
+HOMEPAGE="https://github.com/linuxdeepin/dde-qtintegration"
+# Upstream was renamed from linuxdeepin/qt6integration to
+# linuxdeepin/dde-qtintegration; 6.7.55 is the Fedora DDE base
+# (deepin-qt6integration 6.7.55-2, incl. the null ToolButton fix).
+SRC_URI="https://github.com/linuxdeepin/dde-qtintegration/archive/${PV}/dde-qtintegration-${PV}.tar.gz -> ${P}.tar.gz"
 
-S="${WORKDIR}/qt6integration-${PV}"
+S="${WORKDIR}/dde-qtintegration-${PV}"
 
-LICENSE="LGPL-3+"
+LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# The null-widget guard from Fedora: QQC2 ToolButtons pass a null
+# QWidget to QStyle for QML controls.
+PATCHES=(
+	"${FILESDIR}/01-fix-null-toolbutton.patch"
+)
+
 RDEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
+	sys-libs/mtdev
+	x11-libs/libX11
 	dde-base/dtkcore
 	dde-base/dtkgui
 	dde-base/dtkwidget
@@ -33,8 +44,7 @@ src_configure() {
 	export CXX="${CHOST}-g++"
 	local mycmakeargs=(
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo
-		-DCMAKE_INSTALL_LIBDIR=lib64
-		-DBUILD_TESTING=OFF
+		-DDTK5=OFF
 		-DENABLE_QT_XDG_ICON_LOADER=OFF
 	)
 	cmake_src_configure

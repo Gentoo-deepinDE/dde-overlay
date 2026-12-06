@@ -1,0 +1,95 @@
+%global tag 0.9.3-3
+
+Name:           dde-seatd
+Version:        0.9.3
+Release:        7%{?dist}
+Summary:        Seat management daemon and library for DDE
+License:        MIT
+URL:            https://github.com/linuxdeepin/dde-seatd
+Source0:        %{url}/archive/%{tag}/dde-seatd-%{tag}.tar.gz
+Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/dde-seatd.conf
+Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-seatd/90-dde-seatd.preset
+Patch0:         01-hold-group-vt-fd.patch
+
+BuildRequires:  meson
+BuildRequires:  gcc
+BuildRequires:  pkgconfig(libsystemd)
+BuildRequires:  scdoc
+
+Provides:       group(seat) = ZyBzZWF0IC0A
+
+%description
+dde-seatd is the DDE fork of seatd.  It provides the seatd daemon and the
+libseat seat management library used by Deepin session components.  The
+binary and library names intentionally match upstream seatd; this package
+conflicts with the Fedora seatd package.
+
+%package        libs
+Summary:        Seat management library for %{name}
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+
+%description    libs
+This package contains the libseat shared library.
+
+%package        devel
+Summary:        Development files for %{name}
+Requires:       %{name}-libs%{?_isa} = %{version}-%{release}
+
+%description    devel
+This package contains development files for %{name}.
+
+%prep
+%autosetup -n dde-seatd-%{tag} -p1
+
+%build
+%meson -Dlibseat-seatd=enabled -Dlibseat-logind=systemd -Dman-pages=disabled
+%meson_build
+
+%install
+%meson_install
+install -Dm644 %{SOURCE1} %{buildroot}%{_sysusersdir}/dde-seatd.conf
+install -Dm644 %{SOURCE2} %{buildroot}%{_presetdir}/90-dde-seatd.preset
+
+%post
+%systemd_post dde-seatd.service
+
+%preun
+%systemd_preun dde-seatd.service
+
+%postun
+# Do not restart dde-seatd on upgrade: it owns Treeland's libseat session.
+%systemd_postun dde-seatd.service
+
+%files
+%license LICENSE
+%doc README.md
+%{_sbindir}/dde-seatd
+%{_bindir}/dde-seatd-launch
+%{_unitdir}/dde-seatd.service
+%{_sysusersdir}/dde-seatd.conf
+%{_presetdir}/90-dde-seatd.preset
+
+%files libs
+%{_libdir}/libdde-seat.so.1*
+
+%files devel
+%{_includedir}/dde-seatd/libseat.h
+%{_libdir}/libdde-seat.so
+%{_libdir}/pkgconfig/libdde-seat.pc
+
+%changelog
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-7
+- Do not restart dde-seatd during package upgrades.  Restarting the seat
+  daemon disconnects Treeland's libseat session and restarts the running
+  compositor.  This matches the Debian package, which uses
+  --no-stop-on-upgrade for both dh_installinit and dh_installsystemd.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-6
+- Keep each grouped VT's tty fd open for the lifetime of the VT.  logind
+  treats a VT with no open tty as free and starts autovt@ttyN (kmsconvt),
+  whose TTYReset resets KDSKBMODE to K_UNICODE and re-enables the kernel
+  console VT-switch keys.  This made Alt+F4 switch to tty4 instead of
+  closing the focused window.
+
+* Sat Nov 21 2026 mozixun <mozixun@fedoraproject.org> - 0.9.3-1
+- Initial Fedora package.

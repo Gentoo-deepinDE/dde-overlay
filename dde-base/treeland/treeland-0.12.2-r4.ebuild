@@ -7,11 +7,12 @@ inherit cmake
 
 DESCRIPTION="Treeland Wayland compositor for Deepin"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/treeland-enhanced"
-# Pin upstream master b1a67a6 (2026-12-05): pointer drag tracking,
+# Pin upstream master 0ee66a2c (2026-12-06), matching Fedora DDE
+# treeland 0.12.2-24: pointer drag grab release, output-commit retry,
 # XWayland popup anchoring, IME routing, and output/VT fixes.
-SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/b1a67a6c63595271afabf231729fc7a111962437.tar.gz -> treeland-0.12.2-b1a67a6.tar.gz"
+SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/0ee66a2c86709c322df41a90ad4366a23072a407.tar.gz -> treeland-0.12.2-0ee66a2.tar.gz"
 
-S="${WORKDIR}/treeland-enhanced-b1a67a6c63595271afabf231729fc7a111962437"
+S="${WORKDIR}/treeland-enhanced-0ee66a2c86709c322df41a90ad4366a23072a407"
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
 SLOT="0"

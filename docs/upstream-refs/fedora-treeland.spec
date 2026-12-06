@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit fb20de31094f5e6104db1af6fcce692297c690e2
-%global shortcommit fb20de3
+%global commit 0ee66a2c86709c322df41a90ad4366a23072a407
+%global shortcommit 0ee66a2c8
 
 Name:           treeland
 Version:        0.12.2
-Release:        3.20261203git%{shortcommit}%{?dist}
+Release:        24.20261206git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,7 +45,7 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-3
+BuildRequires:  dde-wlroots-devel >= 0.20.2-6
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
@@ -123,6 +123,7 @@ environment.  It integrates with DDM for the greeter and lock screen.
   -DDISABLE_XWAYLAND=OFF \
   -DTREELAND_FETCH_DDE_WLROOTS=OFF \
   -DEXT_SESSION_LOCK_V1=ON \
+  -DBUILD_TESTING=OFF \
   -DBUILD_TREELAND_PROTOCOL_TESTS=OFF \
   -DBUILD_TREELAND_EXAMPLES=OFF
 %cmake_build
@@ -189,6 +190,150 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-24.20261206git0ee66a2c8
+- Restore the clean treeland-enhanced snapshot at 0ee66a2c8 after
+  mistakenly shipping the 93e498fd7 key-repeat change.
+- 93e498fd7 advertised wl_keyboard repeat_info rate 0 and sent repeated
+  pressed events, which disabled client-side repeat for Chromium, Qt,
+  XWayland and input methods.  Restore the original architecture: clients
+  repeat from repeat_info, while WSeat keeps its Qt-side repeat timer only
+  for compositor shortcuts.
+- This release supersedes 23 and restores long-press key repeat.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-23.20261206git93e498fd7
+- Track treeland-enhanced 93e498fd7.  WSeat now owns client-visible key
+  repeat: it keeps the configured rate/delay, advertises a zero repeat
+  rate to keyboard clients so Chromium/XWayland do not run a second repeat
+  stream, and sends repeated wl_keyboard.key presses itself.
+- Route repeats of input-method-consumed keys through
+  WSeatKeyboardFilter so IMEs repeat them through their own virtual
+  keyboard; virtual-keyboard events are not repeated twice.
+- This makes long-press BackSpace and other repeatable keys work instead
+  of producing only one key press.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-22.20261206git0ee66a2c
+- Track treeland-enhanced master 0ee66a2c.  This includes the final
+  window-centering and X11 client-position handling, the prelaunch
+  splash switch defaulting to off, the fractional Gdk/UnscaledDPI fix,
+  and the pointer-drag hover/release fix.
+- The local logo-resource patch still applies cleanly; no patch changes
+  are needed.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-21.20261206git0f44f5c8e
+- Track treeland-enhanced 0f44f5c8e: keep the window-centering and
+  prelaunch-splash defaults, and re-apply an X11 client position after the
+  compositor-side titlebar appears.  This honors Qt/VLC client-area
+  coordinates instead of shifting the content down by the titlebar.
+- Explicit X11 positions remain authoritative; no application is forcibly
+  centered when it declared a position.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-20.20261206gitce28ec82d
+- Track treeland-enhanced ce28ec82d: keep the window-centering and
+  parent-dialog placement changes, and default the global prelaunch
+  splash switch to off so a new session does not show startup splash
+  placeholders unless the user opts in through DConfig.
+- Explicit DConfig values are preserved; the per-app splash switch keeps
+  its existing default so enabling the global switch restores the old
+  behavior.
+
+* Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-19.20261206git27fc69e6c
+- Track treeland-enhanced 27fc69e6c, which centers every automatic
+  toplevel instead of cascading by appId.  GTK4 second windows,
+  parentless dialogs such as the trash confirmation, and XWayland
+  windows without an explicit position now center on the work area.
+- Center transient dialogs on their parent output using the final
+  placement size, and make the one-shot placement state per wrapper so
+  restoring a window or moving it between outputs does not re-center it.
+- Expect dde-wlroots 0.20.2-6 with the stock pointer-grab replacement.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-18.20261205gitb1a67a6
+- Track treeland-enhanced b1a67a6, which folds the pointer-drag hover fix
+  into Waylib and drops the local DnD patch.
+- Built against dde-wlroots 0.20.2-6 with stock pointer-grab replacement.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-17.20261205gita49e9cd
+- Release the implicit Qt Quick pointer grab when a native pointer drag
+  starts.  A drag that begins inside a popup can have an exclusive grabber
+  that does not match the last hover target; while that grab remained,
+  Qt kept delivering the drag's mouse moves to the popup item instead of
+  the surface under the cursor, so wlr drag focus never reached the dock
+  and the dock's DropArea never received wl_data_device.enter.
+- Replace the previous drag-focus and popup-grab patches.  The drag
+  keyboard grab already keeps the popup alive for the duration of the
+  drag, and no popup input masking or dock-wide DropArea is needed.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-12.20261205gita49e9cd
+- Commit the pointer-drag release fallback on top of the release-7
+  baseline.  When the physical release is delivered to a compositor QML
+  item that does not forward it to WSeat, the fallback ends the drag so it
+  cannot leave the drag icon and data source active forever.  The fallback
+  only applies to WLR_DRAG_GRAB_KEYBOARD_POINTER and keeps the normal
+  release path unchanged when Qt already forwarded it.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-11.20261205git07b24a1
+- Revert the pointer-focus latch.  It did not fix the stuck drags and
+  changed hover/focus behavior around popups and layer-shell surfaces.
+- Keep only the release fallback: when a Wayland drag is still active after
+  Qt delivered the physical release to a compositor item that did not
+  forward it to WSeat, deliver the release to the drag grab so the drag
+  always ends with a drop or a cancellation.
+- Built against dde-wlroots with stock pointer-grab replacement so popup
+  grabs no longer redirect drag focus away from dde-shell drop targets.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-10.20261205git5cbb3c0
+- End an active Wayland drag when the physical release is delivered to a
+  compositor QML item (panel, dock, decoration, overlay) which does not
+  forward it to WSeat.  Previously the drag grab never saw the release and
+  the drag icon and wl_data_source stayed active forever, which also made
+  the next drag in the same app fail to start.
+- If the release reached another grab (for example a popup) but the drag
+  survived it, invoke the drag grab directly once the button state is empty.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-9.20261205gite949f4d
+- Rebuild against dde-wlroots 0.20.2-4, which keeps the active drag's
+  pointer/keyboard/touch grabs when an xdg-popup requests a grab and
+  makes popup grab teardown end only the popup's own grabs.  This fixes
+  Wayland-native and XWayland drags that stayed active forever after a
+  popup (for example the launchpad) appeared and closed mid-drag.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-8.20261205gite949f4d
+- Keep the implicit pointer grab on the surface that received the
+  button press. A popup or layer-shell overlay appearing under the
+  cursor during a drag can no longer take the focus, which used to make
+  wlroots drop the release (and XWayland stop delivering it) and left
+  tab/tray drags stuck.
+- Enter the surface under the cursor again after the last button is
+  released, and accept wlroots' drag focus so repeated drag-and-drop
+  targets settle.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-7.20261204git4bbc0bb
+- Commit a staged mode together with a buffer rendered at the new mode
+  size instead of dropping the frame, so a mode change no longer shows
+  the old framebuffer during the switch.
+- Verify the kernel CRTC mode after a modeset and retry once with
+  ALLOW_MODESET if the kernel did not apply it. Keep the pending
+  mode/enabled state after a failed commit and retry once, with no
+  polling or idle wakeups.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-6.20261204gitf2e4d94
+- Force a full output modeset when a new session is selected, when the
+  first commit of an output helper runs, and after any failed output
+  commit.  This resynchronizes the kernel CRTC with the cached output
+  mode after a VT switch where dde-seatd keeps the session active.
+- Keep a pending mode/enabled output state for retry instead of dropping
+  it after the first failed commit.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-5.20261204gite0f92e4
+- Rebase onto upstream 6622ee6 and keep the Vulkan renderer,
+  XWayland stacking, input-method and popup fixes on top.
+- Force the first output commit after a VT switch to resynchronize the
+  CRTC mode with DRM_MODE_ATOMIC_ALLOW_MODESET.  This fixes the black
+  screen after login when amdgpu.runpm=0 is used.
+
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-4.20261204git5af847d
+- Track the latest treeland-enhanced master for the Waylib render-buffer
+  and output-render helper fixes.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-3.20261203gitfb20de3
 - Track the latest treeland-enhanced master for the Vulkan/GLES2/Pixman
   fallback chain, Qt Quick Vulkan integration, Xwayland stacking and

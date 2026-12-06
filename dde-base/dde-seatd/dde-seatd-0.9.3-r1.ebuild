@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit meson systemd
+inherit meson
 
 DESCRIPTION="Deepin seat management daemon and libseat fork"
 HOMEPAGE="https://github.com/linuxdeepin/dde-seatd"
@@ -14,6 +14,13 @@ S="${WORKDIR}/${PN}-0.9.3-3"
 LICENSE="MIT"
 SLOT="0"
 KEYWORDS="~amd64"
+
+# Fedora DDE 0.9.3-7: keep each grouped VT's tty fd open for the
+# lifetime of the VT, otherwise logind treats the VT as free and
+# autovt@ttyN (kmsconvt) resets KDSKBMODE and VT-switch keys.
+PATCHES=(
+	"${FILESDIR}/01-hold-group-vt-fd.patch"
+)
 
 RDEPEND="sys-apps/systemd"
 DEPEND="${RDEPEND}"

@@ -81,8 +81,15 @@ not enable a window-wide blur.
 
 ## Operational notes
 
-- `ddm` 0.5.0-r1 adopts the Fedora DDE ordering/conflict against
-  `kmsconvt@tty1.service`, so `kmscon` cannot keep the initial VT when DDM
-  starts.
+- 2026-12-06 Fedora DDE sync: `treeland` 0.12.2-r4 (upstream master
+  0ee66a2c, matching Fedora treeland 0.12.2-24), `ddm` 0.5.0-r2
+  (Treeland restart on logout + no upgrade restarts, Fedora 0.5.0-11),
+  `dde-seatd` 0.9.3-r1 (grouped-VT tty fd held open, Fedora 0.9.3-7)
+  and `deepin-qt6integration` 6.7.55 (renamed upstream repo
+  `linuxdeepin/dde-qtintegration`, null-ToolButton guard, Fedora
+  6.7.55-2).
+- `ddm` 0.5.0-r2 adopts the Fedora DDE ordering/conflict against
+  `kmsconvt@tty1.service`, so `kmscon` cannot keep the initial VT when
+  DDM starts.
 - Use `doas` for privileged Portage operations on this system.
 - `profiles/repo_name` is `dde-overlay`.
