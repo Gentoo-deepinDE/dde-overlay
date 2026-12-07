@@ -109,5 +109,16 @@ scripts/        helper scripts
 
 ## License
 
-Overlay metadata and ebuilds are distributed under GPL-2.0; see `LICENSE`.
-Upstream packages keep their own licenses.
+The overlay's ebuilds, patches and documentation are distributed under
+GPL-3.0-or-later; see `LICENSE`. The bump from the previous GPL-2.0
+statement keeps the wording consistent with the GPL-3+ upstream sources
+this overlay derives from (the Fedora DDE Remix specs and patches and
+the Deepin community stack). Vendored upstream files keep their own
+licenses.
+
+## Acknowledgements
+
+- [Fedora DDE Remix](https://github.com/Fedora-Remix-DDE) — many
+  treeland/ddm/dde-seatd/portal fixes tracked here originate from their
+  specs and patches, which is also what this overlay's GPL-3+ wording
+  follows.

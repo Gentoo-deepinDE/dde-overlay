@@ -81,6 +81,18 @@ not enable a window-wide blur.
 
 ## Operational notes
 
+- Dock override drop-ins are mutually exclusive, and
+  `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
+  (ExecStart) always beats a user-level drop-in: the fashion add-on
+  drop-in must be the only extra dock configuration active.
+- 2026-12-07 Fedora DDE sync: `treeland` 0.12.2-r5 (upstream master
+  a0232e92, Fedora 0.12.2-25), `dde-clipboard` 6.1.39-r1 (LFRon
+  `dde-clipboard-fix` branch 6c112622, HiDPI screenshot copy fix,
+  Fedora 6.1.39-6) and `xdg-desktop-portal-dde` 1.1.12-r1 (enhanced
+  fork master 367d19e: reliable PipeWire screencast for Kooha,
+  hardened screenshot capture, Settings routed to portal-gtk; Fedora
+  1.1.12-3). The portal follows the Fedora fork line, so the package
+  version moves from the 6.2.2 line down to the fork's 1.1.12 base.
 - 2026-12-06 Fedora DDE sync: `treeland` 0.12.2-r4 (upstream master
   0ee66a2c, matching Fedora treeland 0.12.2-24), `ddm` 0.5.0-r2
   (Treeland restart on logout + no upgrade restarts, Fedora 0.5.0-11),

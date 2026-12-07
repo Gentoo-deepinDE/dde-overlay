@@ -5,11 +5,14 @@ EAPI=8
 
 inherit cmake
 
-DESCRIPTION="Deepin clipboard manager and dock plugin"
-HOMEPAGE="https://github.com/linuxdeepin/dde-clipboard"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+DESCRIPTION="Deepin clipboard manager and dock plugin (screenshot-copy fix branch)"
+HOMEPAGE="https://github.com/LFRon/dde-clipboard-fix"
+# Fedora DDE 6.1.39-6.20261203git6c11262: track the LFRon fix branch that
+# delivers large screenshot payloads through non-blocking Xwayland
+# selection pipes without truncation (HiDPI copy into QQ/WeChat).
+SRC_URI="https://github.com/LFRon/dde-clipboard-fix/archive/6c112622355b7bc5a6a706dac1cecda3eead0a50.tar.gz -> dde-clipboard-fix-6c112622.tar.gz"
 
-S="${WORKDIR}/${PN}-${PV}"
+S="${WORKDIR}/dde-clipboard-fix-6c112622355b7bc5a6a706dac1cecda3eead0a50"
 
 LICENSE="GPL-3+"
 SLOT="0"
@@ -20,7 +23,6 @@ RDEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,widgets]
 	dev-qt/qtwayland:6
 	dev-qt/qtsvg:6
-	kde-frameworks/extra-cmake-modules
 	sys-apps/systemd
 	dde-base/dde-shell
 	dde-base/dde-tray-loader

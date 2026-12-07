@@ -1,14 +1,14 @@
-%global commit 37173fab508b309c50afcc09216e4c1c8a8cf6b7
-%global shortcommit 37173fa
+%global commit 367d19e2ea5cdbc048615fefeab87df6b02fac1a
+%global shortcommit 367d19e
 %global debug_package %{nil}
 
 Name:           xdg-desktop-portal-dde
 Version:        1.1.12
-Release:        1.20261126git%{shortcommit}%{?dist}
+Release:        3.20261204git%{shortcommit}%{?dist}
 Summary:        Deepin backend implementation for xdg-desktop-portal
 License:        LGPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
-URL:            https://github.com/LFRon/xdg-desktop-portal-dde
-Source0:        %{url}/archive/%{commit}/xdg-desktop-portal-dde-%{commit}.tar.gz
+URL:            https://github.com/Fedora-Remix-DDE/xdg-desktop-portal-dde-enhanced
+Source0:        %{url}/archive/%{commit}/xdg-desktop-portal-dde-enhanced-%{commit}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -43,6 +43,7 @@ BuildRequires:  pkgconfig(libpipewire-0.3)
 BuildRequires:  dbus-daemon
 
 Requires:       xdg-desktop-portal >= 1.22.0
+Requires:       xdg-desktop-portal-gtk
 Requires:       dde-services >= 1.0.51
 
 %description
@@ -52,7 +53,7 @@ services for screenshots, screen cast, wallpaper, notifications, file
 selection, access and global shortcuts to sandboxed applications.
 
 %prep
-%autosetup -n xdg-desktop-portal-dde-%{commit}
+%autosetup -n xdg-desktop-portal-dde-enhanced-%{commit}
 
 %build
 %cmake -GNinja -DBUILD_TESTING=ON
@@ -83,6 +84,16 @@ selection, access and global shortcuts to sandboxed applications.
 %{_datadir}/dsg/icons/portal-screencast.dci
 
 %changelog
+* Fri Dec 04 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-3.20261204git367d19e
+- Switch to the xdg-desktop-portal-dde-enhanced master branch.
+- Route org.freedesktop.impl.portal.Settings to xdg-desktop-portal-gtk.
+  The DDE backend does not export the Settings interface, so sandboxed
+  GTK applications using GTK_USE_PORTAL=1 (Linglong, Flatpak) fell back
+  to Adwaita and a close-only decoration layout.
+- Stop advertising the unimplemented Settings interface in dde.portal.
+- Require xdg-desktop-portal-gtk for the Settings backend.
+- Pick up the screencast and screenshot capture fixes from the fork.
+
 * Mon Nov 30 2026 mozixun <mozixun@fedoraproject.org> - 1.1.12-1.20261126git37173fa
 - Initial Fedora package for the DDE xdg-desktop-portal backend.
 - Use the LFRon master branch with the screen-recorder integration fixes.
