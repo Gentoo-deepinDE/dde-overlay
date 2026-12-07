@@ -81,6 +81,12 @@ not enable a window-wide blur.
 
 ## Operational notes
 
+- 2026-12-07 lightdm greeter fix (`dde-session-shell-6.2.2-r1`): the
+  greeter showed no password entry because `GreeterWorker::visibleChanged`
+  waited for the optional `deepin-authenticate` daemon (not packaged
+  here) before creating authentication. The overlay now falls back to
+  the PAM path at greeter startup, which is what displays the password
+  line (`org.deepin.dde.Authenticate1` is optional).
 - Dock override drop-ins are mutually exclusive, and
   `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
   (ExecStart) always beats a user-level drop-in: the fashion add-on

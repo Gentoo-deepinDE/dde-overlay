@@ -1,0 +1,15 @@
+--- a/src/lightdm-deepin-greeter/greeterworker.cpp
++++ b/src/lightdm-deepin-greeter/greeterworker.cpp
+@@ -355,7 +355,11 @@
+     connect(m_model, &SessionBaseModel::currentUserChanged, this, &GreeterWorker::onCurrentUserChanged);
+     connect(m_model, &SessionBaseModel::visibleChanged, this, [this](bool visible) {
+         if (visible) {
+-            if (m_authFramework->isDAStartupCompleted() && !m_model->isServerModel()
++            // deepin-authenticate is optional: with it missing the auth
++            // framework state stays Unavailable and createAuthentication
++            // falls back to the PAM path, which is what shows the
++            // password entry instead of an empty greeter.
++            if (!m_model->isServerModel()
+                 && (!m_model->currentUser()->isNoPasswordLogin() || m_model->currentUser()->expiredState() == User::ExpiredAlready)) {
+                 createAuthentication(m_model->currentUser()->name());
+             }

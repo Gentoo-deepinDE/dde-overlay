@@ -15,8 +15,12 @@ LICENSE="GPL-3+ LGPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# Fedora DDE-remix style fix: the greeter used to show no password
+# entry when the optional deepin-authenticate daemon is absent; fall
+# back to PAM authentication at startup.
 PATCHES=(
 	"${FILESDIR}/02-lightdm-qt6-visibility.patch"
+	"${FILESDIR}/03-greeter-pam-fallback.patch"
 )
 
 # No sudo dependency: privileged desktop operations use polkit/pkexec.
