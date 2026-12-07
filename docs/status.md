@@ -81,42 +81,18 @@ not enable a window-wide blur.
 
 ## Operational notes
 
-- 2026-12-07 kernel cleanup: vanilla-kernel 7.3.6/7.3.7 removed
-  (packages, sources, `/boot` images, stale modules); GRUB regenerated
-  with only `7.3.7-cachyos-dist`; NVIDIA modules rebuilt 620.85.02
-  against it after the version mismatch (userspace 620.85.02 vs loaded
-  620.73.04). Root cause of the mismatch: `/etc/portage/package.use`
-  carried `-modules -dist-kernel` for nvidia-drivers, so no module was
-  ever built at merge time. Now `modules dist-kernel` are enabled:
-  the `virtual/dist-kernel:=` subslot bind makes driver↔kernel
-  rebuilds automatic in both directions (kernel -r bump rebuilds the
-  driver; driver upgrade rebuilds against the configured kernel),
-  with `emerge @module-rebuild` as the manual fallback.
-- Vulkan compositing status across projects (researched 2026-12-07):
-  wlroots has it experimental and non-default, deepin compiles it into
-  treeland but never enables it by default, KDE only merged the first
-  infrastructure piece for the Wayland DRM backend. No project ships a
-  default Vulkan compositing path, and the X11 side is not on any
-  roadmap — the overlay does not chase it.
-- 2026-12-07 lightdm greeter fix (`dde-session-shell-6.2.2-r1`): the
-  greeter showed no password entry because `GreeterWorker::visibleChanged`
-  waited for the optional `deepin-authenticate` daemon (not packaged
-  here) before creating authentication. The overlay now falls back to
-  the PAM path at greeter startup, which is what displays the password
-  line (`org.deepin.dde.Authenticate1` is optional).
+- `dde-session-shell-6.2.2-r1`: lightdm greeter shows the password entry
+  even though the optional `deepin-authenticate` daemon is not packaged;
+  the greeter falls back to PAM authentication at startup.
+- `dde-daemon-6.2.2-r1`: third-party wallpaper setting works — the
+  system daemon creates its custom-wallpaper cache dirs on demand
+  (previously the save failed silently and polluted the wallpaper list).
+- `dde-launchpad` / `dde-shell`: X11 layer-shell emulation alignment
+  for the fullscreen launchpad is experimental and not shipped yet.
 - Dock override drop-ins are mutually exclusive, and
   `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
   (ExecStart) always beats a user-level drop-in: the fashion add-on
   drop-in must be the only extra dock configuration active.
-- 2026-12-07 third-party wallpaper fix (`dde-daemon-6.2.2-r1`): the
-  system daemon stores custom wallpapers under
-  `/var/cache/wallpapers/{custom,custom-solid}wallpapers/<user>` but
-  the dirs were never created, so third-party wallpaper setting stored
-  an error string as the URI and silently did nothing. The overlay now
-  patches the daemon to mkdir (and surface failures) on demand and
-  ships a tmpfiles.d entry for the base dirs; existing polluted
-  `All_Wallpaper_Uris` entries are overwritten by the next successful
-  set.
 - 2026-12-07 Fedora DDE sync: `treeland` 0.12.2-r5 (upstream master
   a0232e92, Fedora 0.12.2-25), `dde-clipboard` 6.1.39-r1 (LFRon
   `dde-clipboard-fix` branch 6c112622, HiDPI screenshot copy fix,
@@ -126,10 +102,10 @@ not enable a window-wide blur.
   1.1.12-3). The portal follows the Fedora fork line, so the package
   version moves from the 6.2.2 line down to the fork's 1.1.12 base.
 - 2026-12-06 Fedora DDE sync: `treeland` 0.12.2-r4 (upstream master
-  0ee66a2c, matching Fedora treeland 0.12.2-24), `ddm` 0.5.0-r2
-  (Treeland restart on logout + no upgrade restarts, Fedora 0.5.0-11),
-  `dde-seatd` 0.9.3-r1 (grouped-VT tty fd held open, Fedora 0.9.3-7)
-  and `deepin-qt6integration` 6.7.55 (renamed upstream repo
+  0ee66a2c, Fedora 0.12.2-24), `ddm` 0.5.0-r2 (Treeland restart on
+  logout + no upgrade restarts, Fedora 0.5.0-11), `dde-seatd`
+  0.9.3-r1 (grouped-VT tty fd held open, Fedora 0.9.3-7) and
+  `deepin-qt6integration` 6.7.55 (renamed upstream repo
   `linuxdeepin/dde-qtintegration`, null-ToolButton guard, Fedora
   6.7.55-2).
 - `ddm` 0.5.0-r2 adopts the Fedora DDE ordering/conflict against
