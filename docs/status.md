@@ -85,7 +85,13 @@ not enable a window-wide blur.
   (packages, sources, `/boot` images, stale modules); GRUB regenerated
   with only `7.3.7-cachyos-dist`; NVIDIA modules rebuilt 620.85.02
   against it after the version mismatch (userspace 620.85.02 vs loaded
-  620.73.04).
+  620.73.04). Root cause of the mismatch: `/etc/portage/package.use`
+  carried `-modules -dist-kernel` for nvidia-drivers, so no module was
+  ever built at merge time. Now `modules dist-kernel` are enabled:
+  the `virtual/dist-kernel:=` subslot bind makes driver↔kernel
+  rebuilds automatic in both directions (kernel -r bump rebuilds the
+  driver; driver upgrade rebuilds against the configured kernel),
+  with `emerge @module-rebuild` as the manual fallback.
 - Vulkan compositing status across projects (researched 2026-12-07):
   wlroots has it experimental and non-default, deepin compiles it into
   treeland but never enables it by default, KDE only merged the first
