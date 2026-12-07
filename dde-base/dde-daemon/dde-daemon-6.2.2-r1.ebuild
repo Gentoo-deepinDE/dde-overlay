@@ -223,6 +223,12 @@ src_prepare() {
 
 	patch -p1 --forward < "${FILESDIR}/03-config-manager-optional.patch" || die
 
+	# The system daemon must create /var/cache/wallpapers/{custom,solid}
+	# wallpaper dirs on demand, and surface mkdir failures loudly, or
+	# third-party wallpaper setting silently stores an error string as
+	# the wallpaper URI.
+	patch -p1 --forward < "${FILESDIR}/01-wallpaper-dirs-mkdir.patch" || die
+
 	default
 }
 
@@ -267,5 +273,10 @@ src_install() {
 		cp -a "${ED}"/lib/systemd "${ED}"/usr/lib/ || die
 		rm -rf "${ED}"/lib/systemd || die
 	fi
+	# /var/cache/wallpapers is where the system daemon stores custom
+	# (third-party) wallpapers; it is outside upstream's packaging, so
+	# provide it via tmpfiles with the on-demand per-user subdirs.
+	insinto /usr/lib/tmpfiles.d
+	doins "${FILESDIR}/dde-daemon-tmpfiles.conf"
 }
 

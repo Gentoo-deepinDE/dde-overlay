@@ -85,6 +85,15 @@ not enable a window-wide blur.
   `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
   (ExecStart) always beats a user-level drop-in: the fashion add-on
   drop-in must be the only extra dock configuration active.
+- 2026-12-07 third-party wallpaper fix (`dde-daemon-6.2.2-r1`): the
+  system daemon stores custom wallpapers under
+  `/var/cache/wallpapers/{custom,custom-solid}wallpapers/<user>` but
+  the dirs were never created, so third-party wallpaper setting stored
+  an error string as the URI and silently did nothing. The overlay now
+  patches the daemon to mkdir (and surface failures) on demand and
+  ships a tmpfiles.d entry for the base dirs; existing polluted
+  `All_Wallpaper_Uris` entries are overwritten by the next successful
+  set.
 - 2026-12-07 Fedora DDE sync: `treeland` 0.12.2-r5 (upstream master
   a0232e92, Fedora 0.12.2-25), `dde-clipboard` 6.1.39-r1 (LFRon
   `dde-clipboard-fix` branch 6c112622, HiDPI screenshot copy fix,
