@@ -81,6 +81,17 @@ not enable a window-wide blur.
 
 ## Operational notes
 
+- 2026-12-07 kernel cleanup: vanilla-kernel 7.3.6/7.3.7 removed
+  (packages, sources, `/boot` images, stale modules); GRUB regenerated
+  with only `7.3.7-cachyos-dist`; NVIDIA modules rebuilt 620.85.02
+  against it after the version mismatch (userspace 620.85.02 vs loaded
+  620.73.04).
+- Vulkan compositing status across projects (researched 2026-12-07):
+  wlroots has it experimental and non-default, deepin compiles it into
+  treeland but never enables it by default, KDE only merged the first
+  infrastructure piece for the Wayland DRM backend. No project ships a
+  default Vulkan compositing path, and the X11 side is not on any
+  roadmap — the overlay does not chase it.
 - 2026-12-07 lightdm greeter fix (`dde-session-shell-6.2.2-r1`): the
   greeter showed no password entry because `GreeterWorker::visibleChanged`
   waited for the optional `deepin-authenticate` daemon (not packaged
