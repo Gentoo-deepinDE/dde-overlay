@@ -78,6 +78,34 @@ eix --category dde-base
 - `dde-base/deepin-desktop-config` for session and theming defaults
 - Meta package `dde-base/deepin-desktop-full` for the complete desktop
 
+## Power mode backend (deepin-power-control)
+
+dde-services applies power modes by exec'ing `/usr/sbin/deepin-power-control`,
+an upstream tool this overlay did not package, so the control-center power
+plans silently did nothing. `dde-base/deepin-power-control` fills that gap and
+picks the backend that answers at call time:
+
+1. `org.freedesktop.UPower.PowerProfiles` on the system bus
+2. `/sys/firmware/acpi/platform_profile` (standard kernel interface)
+
+The first install **asks** which backend to pull (no USE default; portage
+stops with `exactly-one-of ( ppd tlp tuned sysfs )`):
+
+| USE | Pulls | Who should pick it |
+|---|---|---|
+| `tlp` | `sys-power/tlp[ppd]` → tlp-pd daemon + tlpctl | **Strongly recommended** for Deepin desktops: the Deepin/UOS power service is built around TLP (it still ships `TlpMode`/`SetTlpMode` for it) |
+| `ppd` | `sys-power/power-profiles-daemon` | Stock freedesktop backend |
+| `tuned` | `sys-apps/tuned[ppd]` → tuned-ppd | RedHat-style setups |
+| `sysfs` | nothing | Third-party or self-managed power setups (e.g. boreas, an out-of-tree tlp): modes go through the kernel `platform_profile` only, zero interference |
+
+If `tlp`, `power-profiles-daemon` or `tuned` is already installed, the ebuild
+detects it in `pkg_pretend` and the backend selection is effectively skipped:
+the tool talks to the existing daemon over D-Bus automatically, nothing
+duplicate is pulled, and only one of the daemons must run at a time.
+
+Switch or confirm the choice later from the control center power page; the
+tool also accepts `get` for manual checks.
+
 ## Status and documentation
 
 - [`docs/status.md`](docs/status.md) — current state, known gaps and caveats

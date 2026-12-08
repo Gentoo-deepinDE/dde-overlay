@@ -50,6 +50,20 @@ src_install() {
 }
 
 pkg_pretend() {
+	local tool=""
+	if has_version "sys-power/tlp"; then
+		tool="sys-power/tlp (tlp-pd/tlpctl)"
+	elif has_version "sys-power/power-profiles-daemon"; then
+		tool="sys-power/power-profiles-daemon"
+	elif has_version "sys-apps/tuned"; then
+		tool="sys-apps/tuned (tuned-ppd)"
+	fi
+	if [[ -n ${tool} ]]; then
+		einfo "Existing power tool detected: ${tool}"
+		einfo "deepin-power-control talks to it over D-Bus automatically at runtime,"
+		einfo "so the backend selection is skipped for you - no duplicate daemon"
+		einfo "gets pulled. Only keep one of the daemons running at a time."
+	fi
 	einfo "deepin-power-control needs exactly one backend USE flag:"
 	einfo
 	einfo "  tlp    RECOMMENDED - TLP with tlp-pd (daemon) and tlpctl (client);"
@@ -57,8 +71,8 @@ pkg_pretend() {
 	einfo "  ppd    power-profiles-daemon"
 	einfo "  tuned  tuned with tuned-ppd"
 	einfo "  sysfs  pull nothing; apply through platform_profile only - pick"
-	einfo "         this if a power tool of your own (boreas, out-of-tree tlp,"
-	einfo "         ...) is already running"
+	einfo "         this for third-party or self-managed power setups (boreas,"
+	einfo "         out-of-tree tlp, ...)"
 	einfo
 	einfo "Set it in package.use, e.g."
 	einfo "  echo 'dde-base/deepin-power-control tlp' >> /etc/portage/package.use/dde-power"
