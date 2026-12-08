@@ -7,9 +7,16 @@ inherit cmake
 
 DESCRIPTION="wlroots fork used by Treeland and Waylib"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced"
-SRC_URI="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced/archive/3898363dd77cc165cbd09e821ffb93ab1cc706bb.tar.gz -> dde-wlroots-0.20.2-3898363.tar.gz"
+# Pin dde-wlroots-enhanced 9df3c9c (2026-12-07), matching Fedora DDE
+# 0.20.2-7: Vulkan API alignment (first render-buffer acquire from
+# UNDEFINED, first DMA-BUF readback from GENERAL, no FOREIGN ownership
+# round-trip for internal render-buffer textures, blend image cleared on
+# first use), the Qt Quick texture-sync bridge and device-feature
+# enablement, XEmbed subwindow X focus retention (XIM in WPS Office), and
+# the seat pointer-grab fix.
+SRC_URI="https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced/archive/9df3c9cb3fa1bba7e174ac2b617cf9643551c075.tar.gz -> dde-wlroots-0.20.2-9df3c9c.tar.gz"
 
-S="${WORKDIR}/dde-wlroots-enhanced-3898363dd77cc165cbd09e821ffb93ab1cc706bb"
+S="${WORKDIR}/dde-wlroots-enhanced-9df3c9cb3fa1bba7e174ac2b617cf9643551c075"
 
 LICENSE="MIT"
 SLOT="0"

@@ -32,10 +32,15 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
-# Fedora DDE 0.5.0-10/11: restart the global Treeland after the last
+# Fedora DDE 0.5.0-9..13: restart the global Treeland after the last
 # user session ends instead of leaving it in the greeter session (02);
-# also do not restart ddm.service during upgrades. Plus the kmscon VT
-# conflict from 0.5.0-9.
+# do not restart ddm.service during upgrades; the kmscon VT conflict
+# from 0.5.0-9 (01).  0.5.0-12/13 extend (02) with the login-race fixes:
+# terminate the whole user for the last single-mode Treeland session and
+# wait for user@UID.service to disappear before restarting Treeland, and
+# block new logins while the old user manager is still tearing down
+# (escalating to StopUnit()/SIGKILL) so dde-session.target cannot be
+# rejected by still-queued stop jobs.
 PATCHES=(
 	"${FILESDIR}/01-kmscon-conflict.patch"
 	"${FILESDIR}/02-restart-treeland-on-logout.patch"
