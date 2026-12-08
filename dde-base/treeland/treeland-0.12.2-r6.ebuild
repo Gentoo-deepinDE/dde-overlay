@@ -24,11 +24,11 @@ PATCHES=(
 	"${FILESDIR}/03-fix-logo-resource-url.patch"
 	"${FILESDIR}/04-guard-vulkan-header.patch"
 	"${FILESDIR}/05-fix-gettimeofday.patch"
-	# Island fashion mode: waylib exposes the ext-background-effect-v1
-	# blur region rects and SurfaceContent masks the compositor-side blur
-	# to them, so the three-island dock no longer blurs the gaps between
-	# the islands.
-	"${FILESDIR}/06-island-blur-region.patch"
+	# SurfaceContent masks the compositor-side blur to the region
+	# requested through ext-background-effect-v1, so clients that ask
+	# for partial-surface blur (floating panels with gaps between their
+	# blurred areas) no longer get their whole surface blurred.
+	"${FILESDIR}/06-blur-region-mask.patch"
 )
 
 RDEPEND="

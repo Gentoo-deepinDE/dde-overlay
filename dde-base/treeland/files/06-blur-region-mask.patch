@@ -1,5 +1,5 @@
 --- a/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 15:21:32.000000000 +0800
-+++ b/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 16:55:51.019528765 +0800
++++ b/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 17:12:03.355619372 +0800
 @@ -120,6 +120,7 @@
      Q_PROPERTY(QQmlComponent* delegate READ delegate WRITE setDelegate NOTIFY delegateChanged FINAL)
      Q_PROPERTY(QRectF boundingRect READ boundingRect NOTIFY boundingRectChanged)
@@ -15,8 +15,8 @@
 +    // The committed ext-background-effect-v1 blur region as a list of
 +    // surface-local rectangles (a rounded request arrives as the union of
 +    // several rects).  WSurfaceItem only exposes the enabled flag, which
-+    // loses the geometry; consumers that render the blur themselves - the
-+    // dock islands need per-island masking - read the shape from here.
++    // loses the geometry; consumers that render the blur themselves need
++    // the shape, not just the enabled flag.
 +    QVariantList backgroundBlurRegionRects() const;
 +
      WSurface *surface() const;
@@ -60,7 +60,7 @@
  {
      Q_Q(WSurfaceItem);
 --- a/src/core/qml/SurfaceContent.qml	2026-12-08 15:21:32.000000000 +0800
-+++ b/src/core/qml/SurfaceContent.qml	2026-12-08 16:56:20.818670553 +0800
++++ b/src/core/qml/SurfaceContent.qml	2026-12-08 17:14:09.638937942 +0800
 @@ -2,6 +2,7 @@
  // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
  
@@ -69,15 +69,16 @@
  import QtQuick.Shapes
  import Waylib.Server
  import Treeland
-@@ -33,6 +34,33 @@
+@@ -33,6 +34,34 @@
                    wrapper.frameGeometry.rect.height * frameScale)
          : Qt.rect(0, 0, width, height)
  
 +    // Blur region requested by the client through ext-background-effect-v1.
 +    // Waylib only used to expose the enabled flag, so the compositor blurred
 +    // the whole surface; with the rects exposed the blur can be masked to
-+    // exactly what the client asked for - the three-island dock requests one
-+    // rounded rect per island and the gaps in between must stay clear.
++    // exactly what the client asked for.  A client that requests blur only
++    // under part of its surface (for example a floating panel with gaps
++    // between its blurred areas) must keep the unrequested area clear.
 +    // A single rect covering the whole surface is the plain
 +    // enableBlurWindow case and needs no mask.
 +    readonly property var blurRegionRects: {
@@ -103,7 +104,7 @@
      Loader {
          id: clientMask
          active: root.cornerRadius > 0
-@@ -75,12 +103,45 @@
+@@ -75,12 +104,44 @@
      Loader {
          anchors.fill: parent
          active: root.wrapper?.blur ?? false
@@ -119,8 +120,7 @@
 +            readonly property bool useRegionMask: root.blurRegionRects.length > 0
 +
 +            // The client's blur region as an alpha mask: white where the
-+            // blurred output may show, transparent in the gaps between
-+            // islands.
++            // blurred output may show, transparent everywhere else.
 +            Item {
 +                id: blurRegionMaskSource
 +                visible: false
