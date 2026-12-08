@@ -17,15 +17,18 @@ KEYWORDS="~amd64"
 # 按需求把它纳入总 meta；首次构建会拖进 nodejs 和整套 Chromium，
 # 耗时较长、内存和磁盘占用都很高，构建前请预留足够资源。
 
+# 体验修复通过版本下限锁进 meta：greeter 密码框、HiDPI 剪贴板复制、
+# 门户录屏/截图、第三方壁纸，以及 ddm/treeland 的最新同步线。
+
 RDEPEND="
 	dde-base/deepin-desktop
 	dde-base/deepin-desktop-config
-	dde-base/xdg-desktop-portal-dde
+	>=dde-base/xdg-desktop-portal-dde-1.1.12-r1
 	dde-base/dde-shell
 	dde-base/dde-shell-fashion-addon
 	dde-base/dde-file-manager
-	dde-base/dde-session-shell
-	dde-base/dde-clipboard
+	>=dde-base/dde-session-shell-6.2.2-r1
+	>=dde-base/dde-clipboard-6.1.39-r1
 	dde-base/dde-wallpaper
 	dde-base/dde-network-core
 	dde-base/dde-application-manager
@@ -33,8 +36,9 @@ RDEPEND="
 	dde-base/deepin-service-manager
 	dde-base/deepin-screensaver
 	dde-base/deepin-pdfium
-	dde-base/ddm
-	dde-base/treeland
+	>=dde-base/dde-daemon-6.2.2-r1
+	>=dde-base/ddm-0.5.0-r2
+	>=dde-base/treeland-0.12.2-r5
 	dde-base/deepin-anything-dkms
 	dde-base/libimagevisualresult
 
