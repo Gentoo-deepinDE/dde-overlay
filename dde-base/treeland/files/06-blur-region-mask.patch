@@ -59,14 +59,16 @@
  void WSurfaceItemPrivate::updateBackgroundBlurRegion()
  {
      Q_Q(WSurfaceItem);
-@@ -860,6 +881,18 @@
+@@ -860,6 +881,20 @@
          if (pixman_region32_equal(&state->blur_region, &backgroundBlurRegion))
              return;
          pixman_region32_copy(&backgroundBlurRegion, &state->blur_region);
 +        // The protocol clips the region to the surface size; do the same
-+        // here so consumers never see rects outside the surface.
++        // here so consumers never see rects outside the surface.  Guard
++        // against degenerate early commits (1x1 buffers) that would clip
++        // the whole region down to a single pixel.
 +        const auto *wsurface = surface->handle();
-+        if (wsurface && wsurface->current.width > 0 && wsurface->current.height > 0) {
++        if (wsurface && wsurface->current.width > 1 && wsurface->current.height > 1) {
 +            pixman_region32_t surfaceRect;
 +            pixman_region32_init_rect(&surfaceRect, 0, 0,
 +                                      wsurface->current.width,
@@ -88,7 +90,7 @@
  import QtQuick.Shapes
  import Waylib.Server
  import Treeland
-@@ -33,6 +34,45 @@
+@@ -33,6 +34,39 @@
                    wrapper.frameGeometry.rect.height * frameScale)
          : Qt.rect(0, 0, width, height)
  
@@ -102,9 +104,6 @@
 +    // enableBlurWindow case and needs no mask.
 +    readonly property var blurRegionRects: {
 +        const rects = root.surface?.backgroundBlurRegionRects ?? []
-+        console.log("[BLURDBG] surface=", root.surface, " raw rects:", rects.length,
-+                    JSON.stringify(rects), " rootSize=", root.width, root.height,
-+                    " frameScale=", root.frameScale)
 +        if (!rects.length)
 +            return []
 +
@@ -122,29 +121,20 @@
 +                break
 +            }
 +        }
-+        if (fullWindow && rects.length === 1) {
-+            console.log("[BLURDBG] fullWindow exemption applied")
++        if (fullWindow && rects.length === 1)
 +            return []
-+        }
 +
-+        console.log("[BLURDBG] rects after filtering:", rects.length)
 +        return rects
 +    }
 +
      Loader {
          id: clientMask
          active: root.cornerRadius > 0
-@@ -74,13 +114,56 @@
- 
+@@ -75,12 +109,49 @@
      Loader {
          anchors.fill: parent
--        active: root.wrapper?.blur ?? false
+         active: root.wrapper?.blur ?? false
 -        sourceComponent: Blur {
-+        active: {
-+            const v = root.wrapper?.blur ?? false
-+            console.log("[BLURDBG] loader active evaluated:", v, " wrapper:", root.wrapper)
-+            return v
-+        }
 +        sourceComponent: Item {
 +            id: blurHost
              anchors.fill: parent
@@ -154,8 +144,6 @@
 -            frameRect: root.effectFrameRect
 +
 +            readonly property bool useRegionMask: root.blurRegionRects.length > 0
-+            Component.onCompleted: console.log("[BLURDBG] blurHost created, useRegionMask=", useRegionMask)
-+            onUseRegionMaskChanged: console.log("[BLURDBG] useRegionMask changed to", useRegionMask)
 +
 +            // The client's blur region as an alpha mask: white where the
 +            // blurred output may show, transparent everywhere else.
