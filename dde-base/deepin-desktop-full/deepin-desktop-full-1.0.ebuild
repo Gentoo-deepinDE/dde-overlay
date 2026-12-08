@@ -37,6 +37,7 @@ RDEPEND="
 	dde-base/deepin-screensaver
 	dde-base/deepin-pdfium
 	>=dde-base/dde-daemon-6.2.2-r1
+	dde-base/deepin-power-control
 	>=dde-base/ddm-0.5.0-r2
 	>=dde-base/treeland-0.12.2-r5
 	dde-base/deepin-anything-dkms
