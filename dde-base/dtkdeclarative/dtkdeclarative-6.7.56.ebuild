@@ -36,6 +36,11 @@ PATCHES=(
 	"${FILESDIR}/01-qt612-palette.patch"
 	"${FILESDIR}/02-drop-unused-qrhivulkan-include.patch"
 	"${FILESDIR}/03-guard-null-sgcontext.patch"
+	# Per-region behind-window blur (StyledBehindWindowBlur with a custom
+	# shape) never activates: isValidBlur() needs blurArea, blurArea is only
+	# filled in by the render pass, and the render pass only runs for items
+	# already in the blur list.  Seed it in updatePaintNode().
+	"${FILESDIR}/01-behind-window-blur-activate.patch"
 )
 
 src_configure() {

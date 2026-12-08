@@ -27,12 +27,6 @@ PATCHES=(
 	"${FILESDIR}/11-dock-force-bottom-keep.patch"
 	"${FILESDIR}/13-dock-island-fashion.patch"
 	"${FILESDIR}/14-notification-bubble-offset.patch"
-	# Island mode keeps the window-wide blur and drops the per-island
-	# StyledBehindWindowBlur: the per-region path never materializes on the
-	# client side (blurArea is only computed once a region exists), so the
-	# window blur showing through the islands' rounded backgrounds is the
-	# reliable way to keep blur in the islands and out of the gaps.
-	"${FILESDIR}/15-dock-island-windowblur.patch"
 )
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
