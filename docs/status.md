@@ -93,6 +93,20 @@ not enable a window-wide blur.
   `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
   (ExecStart) always beats a user-level drop-in: the fashion add-on
   drop-in must be the only extra dock configuration active.
+- 2026-12-08 Fedora DDE sync: `treeland` 0.12.2-r6 (rebased onto
+  linuxdeepin/treeland master bbaf294f, Fedora 0.12.2-30; keeps the
+  Vulkan render-target/depth hardening, input-method, placement and
+  XWayland IME work, and the fractional XSETTINGS DPI fix), `dde-wlroots`
+  0.20.2-r3 (snapshot 9df3c9c, Fedora 0.20.2-7: Vulkan API alignment,
+  Qt Quick texture-sync bridge, XEmbed XIM focus retention), `ddm`
+  0.5.0-r3 (Fedora 0.5.0-13: wait for the old user manager before
+  restarting Treeland, block logins during user-manager teardown) and
+  `dde-file-manager` 6.6.13-r1 (dfm-trash.sh installed executable;
+  desktop Trash transient unit previously failed with 203/EXEC).
+- 2026-12-08 upstream sync: `dtkcommon`/`dtkdeclarative`/`dtklog`
+  6.7.56, `deepin-qt6integration` 6.7.56 (upstream repo renamed
+  `dde-qtintegration`), `dde-qt-dbus-factory` 6.0.1 and `startdde`
+  6.1.6 (go.sum slimmed 239 -> 73 entries upstream).
 - 2026-12-07 Fedora DDE sync: `treeland` 0.12.2-r5 (upstream master
   a0232e92, Fedora 0.12.2-25), `dde-clipboard` 6.1.39-r1 (LFRon
   `dde-clipboard-fix` branch 6c112622, HiDPI screenshot copy fix,
