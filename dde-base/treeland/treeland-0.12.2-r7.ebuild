@@ -7,14 +7,16 @@ inherit cmake
 
 DESCRIPTION="Treeland Wayland compositor for Deepin"
 HOMEPAGE="https://github.com/Fedora-Remix-DDE/treeland-enhanced"
-# Pin treeland-enhanced master a2f5591 (2026-12-08), matching Fedora DDE
-# treeland 0.12.2-30: rebased onto linuxdeepin/treeland master bbaf294f,
-# keeping the local Vulkan render-target/depth hardening, input-method,
-# placement and XWayland IME work; fractional XSETTINGS DPI fix kept so
-# Electron/Chromium on X11 resolve the exact system scale.  ctest 93/93.
-SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/a2f5591f09347aaefc36534ec1c477ce2fc54ea4.tar.gz -> treeland-0.12.2-a2f5591.tar.gz"
+# Pin treeland-enhanced master 6d16679 (2026-12-08), matching Fedora DDE
+# treeland 0.12.2-31.  Includes the partial-blur-region fix (ebe0c98):
+# WSurfaceItem exposes the committed ext-background-effect-v1 region as
+# clipped surface-local rects plus a full-surface flag, and the blur/glass
+# output is masked inside the RenderBufferBlitter content so the backdrop
+# copy stays in the main WBufferRenderer on GLES2 and Vulkan.  Also carries
+# the XWayland placement/IME/drag fixes and the renderer fallback chain.
+SRC_URI="https://github.com/Fedora-Remix-DDE/treeland-enhanced/archive/6d1667974e8a8c4671284e4790103bf5bc5a8221.tar.gz -> treeland-0.12.2-6d16679.tar.gz"
 
-S="${WORKDIR}/treeland-enhanced-a2f5591f09347aaefc36534ec1c477ce2fc54ea4"
+S="${WORKDIR}/treeland-enhanced-6d1667974e8a8c4671284e4790103bf5bc5a8221"
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
 SLOT="0"
@@ -24,11 +26,6 @@ PATCHES=(
 	"${FILESDIR}/03-fix-logo-resource-url.patch"
 	"${FILESDIR}/04-guard-vulkan-header.patch"
 	"${FILESDIR}/05-fix-gettimeofday.patch"
-	# SurfaceContent masks the compositor-side blur to the region
-	# requested through ext-background-effect-v1, so clients that ask
-	# for partial-surface blur (floating panels with gaps between their
-	# blurred areas) no longer get their whole surface blurred.
-	"${FILESDIR}/06-blur-region-mask.patch"
 )
 
 RDEPEND="

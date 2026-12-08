@@ -1,0 +1,25 @@
+diff -ruN a/panels/dock/package/main.qml b/panels/dock/package/main.qml
+--- a/panels/dock/package/main.qml
++++ b/panels/dock/package/main.qml
+@@ -230,7 +230,7 @@
+     D.DWindow.shadowRadius: 40
+     D.DWindow.borderWidth:  (useFullWidthWindow || hideShowAnimation.running || dockAnimation.running
+         || dock.dockIslandMode) ? 0 : 1
+-    D.DWindow.enableBlurWindow: Qt.platform.pluginName !== "xcb" && !dock.dockIslandMode
++    D.DWindow.enableBlurWindow: Qt.platform.pluginName !== "xcb"
+     D.DWindow.themeType: Panel.colorTheme
+     D.DWindow.borderColor: D.DTK.themeType === D.ApplicationHelper.DarkType ? Qt.rgba(0, 0, 0, dock.blendColorAlpha(0.6) + 20 / 255) : Qt.rgba(0, 0, 0, 0.15)
+     D.ColorSelector.family: D.Palette.CrystalColor
+@@ -503,12 +503,6 @@
+         radius: fashionDock.animatedBackgroundRadius
+         visible: dock.dockIslandMode && !modeTransition.transitionActive
+ 
+-        D.StyledBehindWindowBlur {
+-            anchors.fill: parent
+-            control: parent
+-            cornerRadius: islandBackground.radius
+-            blendColor: islandBackground.blendColor
+-        }
+ 
+         Rectangle {
+             anchors.fill: parent
