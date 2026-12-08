@@ -60,7 +60,7 @@
  {
      Q_Q(WSurfaceItem);
 --- a/src/core/qml/SurfaceContent.qml	2026-12-08 15:21:32.000000000 +0800
-+++ b/src/core/qml/SurfaceContent.qml	2026-12-08 17:14:09.638937942 +0800
++++ b/src/core/qml/SurfaceContent.qml	2026-12-08 17:23:02.738515129 +0800
 @@ -2,6 +2,7 @@
  // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
  
@@ -104,7 +104,7 @@
      Loader {
          id: clientMask
          active: root.cornerRadius > 0
-@@ -75,12 +104,44 @@
+@@ -75,12 +104,49 @@
      Loader {
          anchors.fill: parent
          active: root.wrapper?.blur ?? false
@@ -123,7 +123,12 @@
 +            // blurred output may show, transparent everywhere else.
 +            Item {
 +                id: blurRegionMaskSource
-+                visible: false
++                // MultiEffect reads the maskSource through its own layer, so
++                // the layer has to be enabled here.  opacity: 0 (instead of
++                // visible: false) keeps the item in the render graph so the
++                // layer texture keeps updating while staying invisible.
++                opacity: 0
++                layer.enabled: true
 +                anchors.fill: parent
 +
 +                Repeater {
