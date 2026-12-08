@@ -1,0 +1,156 @@
+--- a/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 15:21:32.000000000 +0800
++++ b/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 16:55:51.019528765 +0800
+@@ -120,6 +120,7 @@
+     Q_PROPERTY(QQmlComponent* delegate READ delegate WRITE setDelegate NOTIFY delegateChanged FINAL)
+     Q_PROPERTY(QRectF boundingRect READ boundingRect NOTIFY boundingRectChanged)
+     Q_PROPERTY(bool backgroundBlurEnabled READ backgroundBlurEnabled NOTIFY backgroundBlurRegionChanged)
++    Q_PROPERTY(QVariantList backgroundBlurRegionRects READ backgroundBlurRegionRects NOTIFY backgroundBlurRegionChanged FINAL)
+     Q_PROPERTY(bool subsurfacesVisible READ subsurfacesVisible WRITE setSubsurfacesVisible NOTIFY subsurfacesVisibleChanged FINAL)
+     Q_PROPERTY(bool ready READ isReady NOTIFY readyChanged FINAL)
+     QML_NAMED_ELEMENT(SurfaceItem)
+@@ -160,6 +161,13 @@
+     // ext-background-effect-v1 blur region.
+     bool backgroundBlurEnabled() const;
+ 
++    // The committed ext-background-effect-v1 blur region as a list of
++    // surface-local rectangles (a rounded request arrives as the union of
++    // several rects).  WSurfaceItem only exposes the enabled flag, which
++    // loses the geometry; consumers that render the blur themselves - the
++    // dock islands need per-island masking - read the shape from here.
++    QVariantList backgroundBlurRegionRects() const;
++
+     WSurface *surface() const;
+     void setSurface(WSurface *newSurface);
+ 
+--- a/waylib/src/server/qtquick/wsurfaceitem.cpp	2026-12-08 15:21:32.000000000 +0800
++++ b/waylib/src/server/qtquick/wsurfaceitem.cpp	2026-12-08 16:56:00.441120955 +0800
+@@ -22,6 +22,7 @@
+ #include <memory>
+ 
+ #include <QPointer>
++#include <QVariant>
+ #include <QQueue>
+ #include <QQuickWindow>
+ #include <QSGImageNode>
+@@ -846,6 +847,26 @@
+     return !pixman_region32_empty(&d->backgroundBlurRegion);
+ }
+ 
++QVariantList WSurfaceItem::backgroundBlurRegionRects() const
++{
++    Q_D(const WSurfaceItem);
++
++    QVariantList list;
++    int rectCount = 0;
++    const auto *rects = pixman_region32_rectangles(&d->backgroundBlurRegion,
++                                                   &rectCount);
++    list.reserve(rectCount);
++    for (int i = 0; i < rectCount; ++i) {
++        QVariantMap rect;
++        rect.insert("x", rects[i].x1);
++        rect.insert("y", rects[i].y1);
++        rect.insert("width", rects[i].x2 - rects[i].x1);
++        rect.insert("height", rects[i].y2 - rects[i].y1);
++        list.append(rect);
++    }
++    return list;
++}
++
+ void WSurfaceItemPrivate::updateBackgroundBlurRegion()
+ {
+     Q_Q(WSurfaceItem);
+--- a/src/core/qml/SurfaceContent.qml	2026-12-08 15:21:32.000000000 +0800
++++ b/src/core/qml/SurfaceContent.qml	2026-12-08 16:56:20.818670553 +0800
+@@ -2,6 +2,7 @@
+ // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+ 
+ import QtQuick
++import QtQuick.Effects
+ import QtQuick.Shapes
+ import Waylib.Server
+ import Treeland
+@@ -33,6 +34,33 @@
+                   wrapper.frameGeometry.rect.height * frameScale)
+         : Qt.rect(0, 0, width, height)
+ 
++    // Blur region requested by the client through ext-background-effect-v1.
++    // Waylib only used to expose the enabled flag, so the compositor blurred
++    // the whole surface; with the rects exposed the blur can be masked to
++    // exactly what the client asked for - the three-island dock requests one
++    // rounded rect per island and the gaps in between must stay clear.
++    // A single rect covering the whole surface is the plain
++    // enableBlurWindow case and needs no mask.
++    readonly property var blurRegionRects: {
++        const rects = root.surface?.backgroundBlurRegionRects ?? []
++        if (!rects.length)
++            return []
++
++        const scale = root.frameScale
++        let fullWindow = false
++        for (const r of rects) {
++            if (r.width * scale >= root.width - 1
++                    && r.height * scale >= root.height - 1) {
++                fullWindow = true
++                break
++            }
++        }
++        if (fullWindow && rects.length === 1)
++            return []
++
++        return rects
++    }
++
+     Loader {
+         id: clientMask
+         active: root.cornerRadius > 0
+@@ -75,12 +103,45 @@
+     Loader {
+         anchors.fill: parent
+         active: root.wrapper?.blur ?? false
+-        sourceComponent: Blur {
++        sourceComponent: Item {
++            id: blurHost
+             anchors.fill: parent
+-            effectConfig: root.effectConfig
+-            radiusEnabled: cornerRadius > 0
+-            radius: root.cornerRadius * root.frameScale
+-            frameRect: root.effectFrameRect
++
++            readonly property bool useRegionMask: root.blurRegionRects.length > 0
++
++            // The client's blur region as an alpha mask: white where the
++            // blurred output may show, transparent in the gaps between
++            // islands.
++            Item {
++                id: blurRegionMaskSource
++                visible: false
++                anchors.fill: parent
++
++                Repeater {
++                    model: root.blurRegionRects
++                    Rectangle {
++                        x: modelData.x * root.frameScale
++                        y: modelData.y * root.frameScale
++                        width: modelData.width * root.frameScale
++                        height: modelData.height * root.frameScale
++                        color: "white"
++                    }
++                }
++            }
++
++            Blur {
++                anchors.fill: parent
++                effectConfig: root.effectConfig
++                radiusEnabled: cornerRadius > 0
++                radius: root.cornerRadius * root.frameScale
++                frameRect: root.effectFrameRect
++            }
++
++            layer.enabled: blurHost.useRegionMask
++            layer.effect: MultiEffect {
++                maskEnabled: true
++                maskSource: blurRegionMaskSource
++            }
+         }
+     }
+ 
