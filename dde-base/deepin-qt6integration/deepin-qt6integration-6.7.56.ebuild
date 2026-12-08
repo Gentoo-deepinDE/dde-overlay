@@ -9,7 +9,7 @@ DESCRIPTION="Qt6 platform theme, style and icon integration for DDE"
 HOMEPAGE="https://github.com/linuxdeepin/dde-qtintegration"
 # Upstream was renamed from linuxdeepin/qt6integration to
 # linuxdeepin/dde-qtintegration; 6.7.55 is the Fedora DDE base
-# (deepin-qt6integration 6.7.55-2, incl. the null ToolButton fix).
+# (deepin-qt6integration 6.7.56 (upstream, same-day release), incl. the null ToolButton fix).
 SRC_URI="https://github.com/linuxdeepin/dde-qtintegration/archive/${PV}/dde-qtintegration-${PV}.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/dde-qtintegration-${PV}"
