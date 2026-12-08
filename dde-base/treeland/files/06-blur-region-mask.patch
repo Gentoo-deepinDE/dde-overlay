@@ -1,5 +1,5 @@
---- a/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 15:21:32.000000000 +0800
-+++ b/waylib/src/server/qtquick/wsurfaceitem.h	2026-12-08 17:12:03.355619372 +0800
+--- a/waylib/src/server/qtquick/wsurfaceitem.h
++++ b/waylib/src/server/qtquick/wsurfaceitem.h
 @@ -120,6 +120,7 @@
      Q_PROPERTY(QQmlComponent* delegate READ delegate WRITE setDelegate NOTIFY delegateChanged FINAL)
      Q_PROPERTY(QRectF boundingRect READ boundingRect NOTIFY boundingRectChanged)
@@ -22,8 +22,8 @@
      WSurface *surface() const;
      void setSurface(WSurface *newSurface);
  
---- a/waylib/src/server/qtquick/wsurfaceitem.cpp	2026-12-08 15:21:32.000000000 +0800
-+++ b/waylib/src/server/qtquick/wsurfaceitem.cpp	2026-12-08 16:56:00.441120955 +0800
+--- a/waylib/src/server/qtquick/wsurfaceitem.cpp
++++ b/waylib/src/server/qtquick/wsurfaceitem.cpp
 @@ -22,6 +22,7 @@
  #include <memory>
  
@@ -59,8 +59,27 @@
  void WSurfaceItemPrivate::updateBackgroundBlurRegion()
  {
      Q_Q(WSurfaceItem);
---- a/src/core/qml/SurfaceContent.qml	2026-12-08 15:21:32.000000000 +0800
-+++ b/src/core/qml/SurfaceContent.qml	2026-12-08 17:23:02.738515129 +0800
+@@ -860,6 +881,18 @@
+         if (pixman_region32_equal(&state->blur_region, &backgroundBlurRegion))
+             return;
+         pixman_region32_copy(&backgroundBlurRegion, &state->blur_region);
++        // The protocol clips the region to the surface size; do the same
++        // here so consumers never see rects outside the surface.
++        const auto *wsurface = surface->handle();
++        if (wsurface && wsurface->current.width > 0 && wsurface->current.height > 0) {
++            pixman_region32_t surfaceRect;
++            pixman_region32_init_rect(&surfaceRect, 0, 0,
++                                      wsurface->current.width,
++                                      wsurface->current.height);
++            pixman_region32_intersect(&backgroundBlurRegion,
++                                      &backgroundBlurRegion, &surfaceRect);
++            pixman_region32_fini(&surfaceRect);
++        }
+     } else {
+         if (pixman_region32_empty(&backgroundBlurRegion))
+             return;
+--- a/src/core/qml/SurfaceContent.qml
++++ b/src/core/qml/SurfaceContent.qml
 @@ -2,6 +2,7 @@
  // SPDX-License-Identifier: Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
  
@@ -69,7 +88,7 @@
  import QtQuick.Shapes
  import Waylib.Server
  import Treeland
-@@ -33,6 +34,34 @@
+@@ -33,6 +34,45 @@
                    wrapper.frameGeometry.rect.height * frameScale)
          : Qt.rect(0, 0, width, height)
  
@@ -83,32 +102,49 @@
 +    // enableBlurWindow case and needs no mask.
 +    readonly property var blurRegionRects: {
 +        const rects = root.surface?.backgroundBlurRegionRects ?? []
++        console.log("[BLURDBG] surface=", root.surface, " raw rects:", rects.length,
++                    JSON.stringify(rects), " rootSize=", root.width, root.height,
++                    " frameScale=", root.frameScale)
 +        if (!rects.length)
 +            return []
 +
 +        const scale = root.frameScale
 +        let fullWindow = false
 +        for (const r of rects) {
-+            if (r.width * scale >= root.width - 1
++            // A full-surface region starts at the origin and covers the
++            // whole surface (clipped by waylib already); check the origin
++            // too, not just the extent.
++            if (r.x * scale <= 0
++                    && r.y * scale <= 0
++                    && r.width * scale >= root.width - 1
 +                    && r.height * scale >= root.height - 1) {
 +                fullWindow = true
 +                break
 +            }
 +        }
-+        if (fullWindow && rects.length === 1)
++        if (fullWindow && rects.length === 1) {
++            console.log("[BLURDBG] fullWindow exemption applied")
 +            return []
++        }
 +
++        console.log("[BLURDBG] rects after filtering:", rects.length)
 +        return rects
 +    }
 +
      Loader {
          id: clientMask
          active: root.cornerRadius > 0
-@@ -75,12 +104,49 @@
+@@ -74,13 +114,56 @@
+ 
      Loader {
          anchors.fill: parent
-         active: root.wrapper?.blur ?? false
+-        active: root.wrapper?.blur ?? false
 -        sourceComponent: Blur {
++        active: {
++            const v = root.wrapper?.blur ?? false
++            console.log("[BLURDBG] loader active evaluated:", v, " wrapper:", root.wrapper)
++            return v
++        }
 +        sourceComponent: Item {
 +            id: blurHost
              anchors.fill: parent
@@ -118,15 +154,17 @@
 -            frameRect: root.effectFrameRect
 +
 +            readonly property bool useRegionMask: root.blurRegionRects.length > 0
++            Component.onCompleted: console.log("[BLURDBG] blurHost created, useRegionMask=", useRegionMask)
++            onUseRegionMaskChanged: console.log("[BLURDBG] useRegionMask changed to", useRegionMask)
 +
 +            // The client's blur region as an alpha mask: white where the
 +            // blurred output may show, transparent everywhere else.
++            // MultiEffect reads the maskSource through the item's own layer,
++            // so the layer has to be enabled; opacity: 0 (instead of
++            // visible: false) keeps the item in the render graph so the
++            // layer texture keeps updating while staying invisible.
 +            Item {
 +                id: blurRegionMaskSource
-+                // MultiEffect reads the maskSource through its own layer, so
-+                // the layer has to be enabled here.  opacity: 0 (instead of
-+                // visible: false) keeps the item in the render graph so the
-+                // layer texture keeps updating while staying invisible.
 +                opacity: 0
 +                layer.enabled: true
 +                anchors.fill: parent
