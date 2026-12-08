@@ -20,18 +20,20 @@ KEYWORDS="~amd64"
 #   1. org.freedesktop.UPower.PowerProfiles (system bus)
 #   2. /sys/firmware/acpi/platform_profile (covers boreas and friends)
 #
-# A full backend tool is pulled in via USE; exactly one, because ppd, tlp-pd
-# and tuned-ppd all claim the same D-Bus name:
+# No USE default: the first install stops in dependency resolution and asks
+# the user to pick exactly one backend (REQUIRED_USE). pkg_pretend prints the
+# recommendation, and pkg_postinst maps the choice to systemctl lines.
+#
 #   tlp   - TLP with tlp-pd (daemon) and tlpctl (client), TLP >= 1.9
+#           RECOMMENDED for Deepin desktops: the Deepin/UOS power service is
+#           built around TLP (it still ships TlpMode/SetTlpMode for it).
 #   ppd   - power-profiles-daemon
 #   tuned - tuned with the tuned-ppd compatibility daemon
-#   sysfs - no tool pulled in; the tool applies modes through the
-#           platform_profile sysfs only (boreas users, or systems that
-#           manage their power tool outside portage)
-# tlp is the default: the Deepin/UOS stack is built around TLP (the power
-# service still ships TlpMode/SetTlpMode for it).
+#   sysfs - pull nothing; modes go through the platform_profile sysfs only.
+#           For systems that already run their own power tool (boreas, an
+#           out-of-tree tlp, ...) - zero interference.
 
-IUSE="ppd +tlp tuned sysfs"
+IUSE="ppd tlp tuned sysfs"
 
 REQUIRED_USE="^^ ( ppd tlp tuned sysfs )"
 
@@ -45,6 +47,21 @@ RDEPEND="
 src_install() {
 	exeinto /usr/sbin
 	doexe "${FILESDIR}"/deepin-power-control
+}
+
+pkg_pretend() {
+	einfo "deepin-power-control needs exactly one backend USE flag:"
+	einfo
+	einfo "  tlp    RECOMMENDED - TLP with tlp-pd (daemon) and tlpctl (client);"
+	einfo "         the Deepin/UOS power service is built around TLP"
+	einfo "  ppd    power-profiles-daemon"
+	einfo "  tuned  tuned with tuned-ppd"
+	einfo "  sysfs  pull nothing; apply through platform_profile only - pick"
+	einfo "         this if a power tool of your own (boreas, out-of-tree tlp,"
+	einfo "         ...) is already running"
+	einfo
+	einfo "Set it in package.use, e.g."
+	einfo "  echo 'dde-base/deepin-power-control tlp' >> /etc/portage/package.use/dde-power"
 }
 
 pkg_postinst() {
