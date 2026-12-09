@@ -108,6 +108,11 @@ not enable a window-wide blur.
   2026-12-08 master; the wake-up-strip translucency fix is already
   upstream, and the notification/card patch is rebased for the new
   CardLeftDockArea layout).
+- `dde-shell` 6.2.2-r1 is currently blocked by
+  `dde-shell-fashion-addon` (`<dde-base/dde-shell-6.2.2-r1`): the
+  add-on's private tray QML still uses the 6.2.2 tray plugin interfaces,
+  and the snapshot collapses the island clock item to 1x0.  Keep the
+  base at 6.2.2 until the add-on is rebased onto 3f5184e.
 - 2026-12-09 upstream sync: `dde-session-shell` 6.2.2-r2 (snipe
   snapshot d287fec, seven commits after 6.2.2: authentication framework
   recovery, session-conflict handling, lock/greeter sync).
