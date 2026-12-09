@@ -70,13 +70,32 @@ eix --category dde-base
 ## What is included
 
 - DDE session, shell, launcher, control center, tray and notification stack
-- `dde-base/dde-shell-fashion-addon` adds the fourth
-  `DeepinV23Beta2时尚模式` dock mode without patching base `dde-shell`
+- `dde-base/dde-shell` carries the three-island fashion dock as patches
+  (`13-dock-island-fashion.patch`, `14-notification-bubble-offset.patch`)
 - DTK 6 libraries and the DDE service/dbus dependencies
 - Deepin 25 applications that have been ported to Qt 6 / DTK 6
 - Default settings, themes, icons, wallpapers and portal integration
 - `dde-base/deepin-desktop-config` for session and theming defaults
 - Meta package `dde-base/deepin-desktop-full` for the complete desktop
+
+## Dock modes and window effects
+
+The fourth dock mode, `DeepinV23Beta2 Fashion Mode` (the three-island
+layout), is built from `dde-shell` itself, not from a separate add-on package.  `dde-shell` applies
+`13-dock-island-fashion.patch` and `14-notification-bubble-offset.patch`:
+the mode adds `DockFashionAlignment` (value 3), draws the left, centre and
+right dock areas as separate rounded islands, keeps every task on the dock,
+and stacks the tray above the clock.  Select it from Control Center →
+Personalization → Desktop and Taskbar → Mode → DeepinV23Beta2 Fashion Mode, or from
+the dock context menu.  If an older `dde-shell-fashion-addon` is still
+installed, remove it (`emerge -C dde-base/dde-shell-fashion-addon`) and
+restart `dde-shell@DDE.service`; the add-on's private QML paths and
+systemd drop-in are no longer used.
+
+`dde-control-center` also exposes a "Wobbly windows" switch under
+Personalization → Window Effects.  It loads and unloads KWin's built-in
+`wobblywindows` effect through `org.kde.kwin.Effects` on X11, and reflects
+the real effect state.
 
 ## Power mode backend (deepin-power-control)
 
