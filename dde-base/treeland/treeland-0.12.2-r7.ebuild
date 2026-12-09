@@ -26,6 +26,9 @@ PATCHES=(
 	"${FILESDIR}/03-fix-logo-resource-url.patch"
 	"${FILESDIR}/04-guard-vulkan-header.patch"
 	"${FILESDIR}/05-fix-gettimeofday.patch"
+	# Local (not for upstream): allow an empty password in the lockscreen so
+	# /etc/pam.d/login can run pam_howdy first and authenticate by face.
+	"${FILESDIR}/07-lockscreen-empty-password.patch"
 )
 
 RDEPEND="
