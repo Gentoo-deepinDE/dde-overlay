@@ -113,6 +113,17 @@ do not enable a window-wide blur.
 - 2026-12-09 upstream sync: `dde-session-shell` 6.2.2-r2 (snipe
   snapshot d287fec, seven commits after 6.2.2: authentication framework
   recovery, session-conflict handling, lock/greeter sync).
+- 2026-12-09 Fedora DDE sync: `xdg-desktop-portal-dde` 1.1.12-r2
+  (Fedora 1.1.12-4, commit 3e267cd: ListShortcuts no longer returns
+  enabled-but-inactive persisted shortcuts, so Chromium/Electron apps
+  bind their global shortcuts again after logout/relogin),
+  `dde-services` 6.2.2-r1 (Fedora 6.2.2-0.5, commit 2983944: duplicate
+  triggers inside one GlobalShortcuts Bind request are resolved, a
+  trigger owned by another live session is kept, stale IDs are disabled),
+  `deepin-icon-theme` 2026.02.28-r1 (Fedora -2: inherit Adwaita before
+  Papirus so GTK4 keeps GNOME's symbolic window and menu icons) and
+  `deepin-gtk-theme` 25.3.7-r1 (Fedora -2/-3: GTK3 default client-side
+  titlebar button sizing and the current FSF license URL).
 - `treeland` 0.12.2-r7 follows Fedora 0.12.2-31 (snapshot 6d16679) and
   keeps the partial ext-background-effect-v1 region support.  It also
   carries a local lockscreen patch that lets an empty password reach
