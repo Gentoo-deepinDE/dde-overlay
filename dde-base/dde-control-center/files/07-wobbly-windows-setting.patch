@@ -1,0 +1,230 @@
+--- a/src/plugin-personalization/operation/personalizationmodel.cpp	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/personalizationmodel.cpp	2026-12-09 16:28:09.528343711 +0800
+@@ -134,6 +134,14 @@
+     }
+ }
+ 
++void PersonalizationModel::setIsWobblyWindows(bool value)
++{
++    if (m_isWobblyWindows != value) {
++        m_isWobblyWindows = value;
++        Q_EMIT wobblyWindowsChanged(value);
++    }
++}
++
+ void PersonalizationModel::setWindowEffectType(int windowEffectType)
+ {
+     if (m_windowEffectType == windowEffectType)
+--- a/src/plugin-personalization/operation/personalizationmodel.h	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/personalizationmodel.h	2026-12-09 16:28:09.528279793 +0800
+@@ -27,6 +27,7 @@
+     Q_PROPERTY(int scrollBarPolicy READ getScrollBarPolicy WRITE setScrollBarPolicy NOTIFY scrollBarPolicyChanged)
+     Q_PROPERTY(int titleBarHeight READ getTitleBarHeight WRITE setTitleBarHeight NOTIFY titleBarHeightChanged)
+     Q_PROPERTY(bool isMoveWindow READ getIsMoveWindow WRITE setIsMoveWindow NOTIFY moveWindowChanged)
++    Q_PROPERTY(bool isWobblyWindows READ getIsWobblyWindows WRITE setIsWobblyWindows NOTIFY wobblyWindowsChanged)
+     Q_PROPERTY(int windowEffectType READ windowEffectType WRITE setWindowEffectType NOTIFY windowEffectTypeChanged)
+     Q_PROPERTY(QString activeColor READ getActiveColor WRITE setActiveColor NOTIFY onActiveColorChanged)
+     Q_PROPERTY(QString scrollBarPolicyConfig READ getScrollBarPolicyConfig WRITE setScrollBarPolicyConfig NOTIFY scrollBarPolicyConfigChanged)
+@@ -115,6 +116,9 @@
+     void setIsMoveWindow(const bool isMoveWindow);
+     bool getIsMoveWindow() const { return m_isMoveWindow; };
+ 
++    void setIsWobblyWindows(const bool isWobblyWindows);
++    bool getIsWobblyWindows() const { return m_isWobblyWindows; };
++
+     inline QString getScrollBarPolicyConfig() const { return m_scrollBarPolicyConfig; }
+     void setScrollBarPolicyConfig(const QString &config);
+ 
+@@ -183,6 +187,7 @@
+     void scrollBarPolicyChanged(int policy);
+     void titleBarHeightChanged(int titleBarHeight);
+     void moveWindowChanged(const bool isMoveWindow);
++    void wobblyWindowsChanged(const bool isWobblyWindows);
+     void windowEffectTypeChanged(int windowEffectType);
+     void scrollBarPolicyConfigChanged(const QString &config);
+     void compactDisplayConfigChanged(const QString &config);
+@@ -226,6 +231,7 @@
+     WallpaperModel *m_picScreenSaverModel;
+ 
+     bool m_isMoveWindow;
++    bool m_isWobblyWindows = false;
+     double m_opacity;
+     int m_miniEffect;
+     QString m_activeColor;
+--- a/src/plugin-personalization/operation/personalizationworker.cpp	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/personalizationworker.cpp	2026-12-09 16:28:09.528704917 +0800
+@@ -498,6 +498,11 @@
+ 
+ }
+ 
++void PersonalizationWorker::setWobblyWindows(bool)
++{
++
++}
++
+ void PersonalizationWorker::setOpacity(int opacity)
+ {
+     m_personalizationDBusProxy->setOpacity(sliderValutToOpacity(opacity));
+--- a/src/plugin-personalization/operation/personalizationworker.h	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/personalizationworker.h	2026-12-09 16:28:09.528393213 +0800
+@@ -64,6 +64,7 @@
+     virtual void setWindowEffect(int value);
+     virtual void setMiniEffect(int effect);
+     virtual void setMovedWindowOpacity(bool value);
++    virtual void setWobblyWindows(bool value);
+     virtual void setActiveColor(const QString &hexColor);
+     virtual void setWindowRadius(int radius);
+     virtual void setTitleBarHeight(int value);
+--- a/src/plugin-personalization/operation/x11worker.cpp	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/x11worker.cpp	2026-12-09 16:28:17.991702615 +0800
+@@ -23,6 +23,7 @@
+ constexpr auto ORG_KDE_KWIN = "org.kde.kwin";
+ constexpr auto ORG_KDE_KWIN_COMPOSITING = "org.kde.kwin.compositing";
+ constexpr auto EffectMoveWindowArg = "kwin4_effect_translucency";
++constexpr auto EffectWobblyWindowsArg = "wobblywindows";
+ constexpr auto EffectMiniLampArg = "magiclamp";
+ constexpr auto EffectMiniScaleArg = "kwin4_effect_scale";
+ 
+@@ -44,13 +45,14 @@
+     m_model->setWindowEffectType(windowEffectType);
+     m_personalizationDBusProxy->isEffectLoaded(EffectMiniLampArg, this, SLOT(onMiniEffectChanged(bool)));
+     m_model->setIsMoveWindow(m_personalizationDBusProxy->isEffectLoaded(EffectMoveWindowArg));
++    m_model->setIsWobblyWindows(m_personalizationDBusProxy->isEffectLoaded(EffectWobblyWindowsArg));
+ 
+     loadSupportedEffects();
+ }
+ 
+ void X11Worker::loadSupportedEffects()
+ {
+-    const QStringList effectNames = {EffectMiniLampArg, EffectMiniScaleArg, EffectMoveWindowArg};
++    const QStringList effectNames = {EffectMiniLampArg, EffectMiniScaleArg, EffectMoveWindowArg, EffectWobblyWindowsArg};
+     for (const QString &effectName : effectNames) {
+         auto *watcher = new QDBusPendingCallWatcher(
+             m_personalizationDBusProxy->isEffectSupportedAsync(effectName), this);
+@@ -126,6 +128,27 @@
+     });
+ }
+ 
++void X11Worker::setWobblyWindows(bool value)
++{
++    // The QML switch is bound to the model; ignore the echo when the model
++    // already reflects the effect state.
++    if (m_model->getIsWobblyWindows() == value)
++        return;
++
++    if (value) {
++        m_personalizationDBusProxy->loadEffect(EffectWobblyWindowsArg);
++    } else {
++        m_personalizationDBusProxy->unloadEffect(EffectWobblyWindowsArg);
++    }
++
++    // Give KWin a moment to apply the effect, then report the real state.
++    QTimer::singleShot(55, this, [this] {
++        const bool isLoaded = m_personalizationDBusProxy->isEffectLoaded(EffectWobblyWindowsArg);
++        qCDebug(DdcPersonnalizationX11Worker) << "Wobbly windows switch WM, load effect: " << isLoaded;
++        m_model->setIsWobblyWindows(isLoaded);
++    });
++}
++
+ void X11Worker::setMiniEffect(int effect)
+ {
+     switch (effect) {
+--- a/src/plugin-personalization/operation/x11worker.h	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/operation/x11worker.h	2026-12-09 16:28:09.528757024 +0800
+@@ -18,6 +18,7 @@
+     void setTitleBarHeight(int value) override;
+     void setWindowEffect(int value) override;
+     void setMovedWindowOpacity(bool value) override;
++    void setWobblyWindows(bool value) override;
+     void setMiniEffect(int effect) override;
+     virtual void setWallpaperForMonitor(const QString &screen, const QString &url, PersonalizationExport::WallpaperSetOption option, PersonalizationExport::WallpaperSetType type = PersonalizationExport::Type_Image) override;
+     void setBackgroundForMonitor(const QString &screenName, const QString &url, PersonalizationExport::WallpaperSetType type = PersonalizationExport::Type_Image) override;
+--- a/src/plugin-personalization/qml/WindowEffectPage.qml	2026-12-02 09:39:36.000000000 +0800
++++ b/src/plugin-personalization/qml/WindowEffectPage.qml	2026-12-09 16:28:09.528901103 +0800
+@@ -142,6 +142,26 @@
+         }
+ 
+         DccObject {
++            accessibleId: "PersonalizationWobblyWindows"
++            name: "wobblyWindows"
++            parentName: "personalization/windowEffect/windowSettingsGroup"
++            displayName: qsTr("Wobbly windows")
++            description: qsTr("Deform windows while they are moving")
++            visible: dccData.model.windowEffectType < InterfaceEffectListview.WindowEffectType.Normal
++                    && dccData.platformName() !== "wayland"
++                    && dccData.model.supportEffects.indexOf("wobblywindows") !== -1
++            weight: 3
++            pageType: DccObject.Editor
++            page: D.Switch {
++                Accessible.id: "WindowEffectPage_WobblyWindowsSwitch"
++                checked: dccData.model.isWobblyWindows
++                onCheckedChanged: {
++                    dccData.worker.setWobblyWindows(checked)
++                }
++            }
++        }
++
++        DccObject {
+             accessibleId: "PersonalizationMinimizeEffect"
+             id: minimizeEffectObject
+             property var supportEffects: dccData.model.supportEffects
+@@ -151,7 +171,7 @@
+             visible: dccData.model.windowEffectType <= InterfaceEffectListview.WindowEffectType.Best 
+                     && dccData.platformName() !== "wayland"
+                     && (supportEffects.indexOf("kwin4_effect_scale") !== -1 || supportEffects.indexOf("magiclamp") !== -1)
+-            weight: 3
++            weight: 4
+             pageType: DccObject.Editor
+             page: CustomComboBox {
+                 accessibleId: "PersonalizationMinimizeEffectBox"
+--- a/translations/dde-control-center_zh_CN.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_CN.ts	2026-12-09 16:28:09.530524907 +0800
+@@ -4101,6 +4101,14 @@
+         <translation>窗口移动时启用透明特效</translation>
+     </message>
+     <message>
++        <source>Wobbly windows</source>
++        <translation>窗口惯性晃动</translation>
++    </message>
++    <message>
++        <source>Deform windows while they are moving</source>
++        <translation>移动窗口时产生惯性晃动效果</translation>
++    </message>
++    <message>
+         <source>Window Minimize Effect</source>
+         <translation>最小化时效果</translation>
+     </message>
+--- a/translations/dde-control-center_zh_HK.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_HK.ts	2026-12-09 16:28:43.738975051 +0800
+@@ -4098,6 +4098,14 @@
+         <translation>窗口移動時啓用透明特效</translation>
+     </message>
+     <message>
++        <source>Wobbly windows</source>
++        <translation>視窗慣性晃動</translation>
++    </message>
++    <message>
++        <source>Deform windows while they are moving</source>
++        <translation>移動視窗時產生慣性晃動效果</translation>
++    </message>
++    <message>
+         <source>Window Minimize Effect</source>
+         <translation>最小化時效果</translation>
+     </message>
+--- a/translations/dde-control-center_zh_TW.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_TW.ts	2026-12-09 16:28:43.737827807 +0800
+@@ -4098,6 +4098,14 @@
+         <translation>視窗移動時啟用透明特效</translation>
+     </message>
+     <message>
++        <source>Wobbly windows</source>
++        <translation>視窗慣性晃動</translation>
++    </message>
++    <message>
++        <source>Deform windows while they are moving</source>
++        <translation>移動視窗時產生慣性晃動效果</translation>
++    </message>
++    <message>
+         <source>Window Minimize Effect</source>
+         <translation>最小化時效果</translation>
+     </message>
