@@ -93,6 +93,29 @@ not enable a window-wide blur.
   `/etc/systemd/user/dde-shell@DDE.service.d/override.conf`
   (ExecStart) always beats a user-level drop-in: the fashion add-on
   drop-in must be the only extra dock configuration active.
+- 2026-12-09 Fedora DDE sync: `ddm` 0.5.0-r4 (Fedora 0.5.0-18: stop
+  the old Treeland before tearing down the user, wait for
+  user@UID.service, query the real active VT, and tear down only the
+  logging-out UID so other Treeland sessions survive; fixes the black
+  screen and false password errors after logout), `dde-appearance`
+  6.2.2-r1 (Fedora 6.2.2-3: camelCase GSettings keys and GTK
+  settings.ini sync, so GTK3/GTK4 and Flatpak applications follow the
+  DDE theme), `deepin-compressor` 6.5.41-r1 (Fedora 6.5.41-2: libzip
+  extraction, verbatim tiny deflate blocks, Qt plugin path) and
+  `dde-api` 6.2.2-r1 (install the LocaleHelper D-Bus alias directly;
+  Fedora uses a preset for the same unit).
+- 2026-12-09 Fedora DDE sync: `dde-shell` 6.2.2-r1 (snapshot 3f5184e,
+  2026-12-08 master; the wake-up-strip translucency fix is already
+  upstream, and the notification/card patch is rebased for the new
+  CardLeftDockArea layout).
+- 2026-12-09 upstream sync: `dde-session-shell` 6.2.2-r2 (snipe
+  snapshot d287fec, seven commits after 6.2.2: authentication framework
+  recovery, session-conflict handling, lock/greeter sync).
+- `treeland` 0.12.2-r7 follows Fedora 0.12.2-31 (snapshot 6d16679) and
+  keeps the partial ext-background-effect-v1 region support.  It also
+  carries a local lockscreen patch that lets an empty password reach
+  PAM, so face authentication can run before the password check; that
+  patch is not intended for upstream.
 - 2026-12-08 Fedora DDE sync: `treeland` 0.12.2-r6 (rebased onto
   linuxdeepin/treeland master bbaf294f, Fedora 0.12.2-30; keeps the
   Vulkan render-target/depth hardening, input-method, placement and
