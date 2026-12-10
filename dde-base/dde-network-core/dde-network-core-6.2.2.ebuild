@@ -11,6 +11,13 @@ SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -
 
 S="${WORKDIR}/${PN}-${PV}"
 
+PATCHES=(
+	# NetworkManager 1.58 rejects unknown AddAndActivateConnection2
+	# options; DDE's private "flags" entry broke Wi-Fi password submission
+	# in the control center while nmtui kept working.
+	"${FILESDIR}/01-drop-unsupported-nm-flags-option.patch"
+)
+
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
