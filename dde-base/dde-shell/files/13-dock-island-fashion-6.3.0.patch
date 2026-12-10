@@ -178,7 +178,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/DockMod
              }
 diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qml post13/panels/dock/package/main.qml
 --- a/panels/dock/package/main.qml	2026-12-10 21:32:20.146979688 +0800
-+++ b/panels/dock/package/main.qml	2026-12-10 21:32:20.185813579 +0800
++++ b/panels/dock/package/main.qml	2026-12-10 23:02:37.047177544 +0800
 @@ -6,6 +6,7 @@
  import QtQuick.Controls 2.4
  import QtQuick.Layouts 2.15
@@ -328,7 +328,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
              }
              MutuallyExclusiveMenu {
                  title: qsTr("Position")
-@@ -588,7 +685,8 @@
+@@ -588,19 +685,24 @@
  
          D.BoxShadow {
              anchors.fill: parent
@@ -338,15 +338,37 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
              shadowBlur: dock.D.DWindow.shadowRadius
              shadowColor: Qt.rgba(0, 0, 0, 0.1)
              cornerRadius: fashionDock.animatedBackgroundRadius
-@@ -599,6 +697,7 @@
-         // avoid to updating blur area frequently.--
+             hollow: true
+         }
+ 
+-        // only add blendColor effect when DWindow.enableBlurWindow is true,
+-        // avoid to updating blur area frequently.--
++        // Whole-dock background for the non-island modes.  The island mode
++        // uses IslandBackground, which owns one blur region per island.
          Rectangle {
++            id: wholeDockBackground
              anchors.fill: parent
 +            visible: !dock.dockIslandMode || modeTransition.transitionActive
              radius: fashionDock.animatedBackgroundRadius
-             color: {
+-            color: {
++            color: "transparent"
++
++            property color blendColor: {
                  if (valid) {
-@@ -614,7 +713,8 @@
+                     return DStyle.Style.control.selectColor(undefined,
+                         Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
+@@ -610,11 +712,19 @@
+                     DStyle.Style.behindWindowBlur.lightNoBlurColor,
+                     DStyle.Style.behindWindowBlur.darkNoBlurColor)
+             }
++
++            D.StyledBehindWindowBlur {
++                anchors.fill: parent
++                control: parent
++                cornerRadius: wholeDockBackground.radius
++                blendColor: wholeDockBackground.blendColor
++            }
+         }
  
          Rectangle {
              anchors.fill: parent
@@ -356,7 +378,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
              color: "transparent"
              radius: fashionDock.animatedBackgroundRadius
              border.width: 1
-@@ -623,7 +723,8 @@
+@@ -623,7 +733,8 @@
  
          Loader {
              anchors.fill: parent
@@ -366,7 +388,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
              sourceComponent: DockSpotlight {
                  Accessible.id: "main_Pane"
                  containsMouse: Panel.containsMouse
-@@ -757,16 +858,29 @@
+@@ -757,16 +868,29 @@
                  implicitHeight: leftLoader.implicitHeight
                  Accessible.role: Accessible.Grouping
                  Accessible.name: qsTr("Dock Left Area")
@@ -406,7 +428,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
                      }
                  }
              }
-@@ -787,6 +901,11 @@
+@@ -787,6 +911,11 @@
                  Layout.maximumHeight: useColumnLayout ? dockEffectiveCenterSpace : -1
                  onXChanged: dockCenterPartPosChanged()
                  onYChanged: dockCenterPartPosChanged()
@@ -418,7 +440,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
                  Layout.leftMargin: {
                      if (fashionDock.enabled) {
                          return dockLeftPart.visible ? 0 : Math.max(10, Math.round(dockItemIconSize) / 3)
-@@ -813,17 +932,22 @@
+@@ -813,17 +942,22 @@
                      }
                  }
  
@@ -452,7 +474,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
                      }
                  }
              }
-@@ -842,18 +966,28 @@
+@@ -842,18 +976,28 @@
              implicitHeight: rightLoader.implicitHeight
              Accessible.role: Accessible.Grouping
              Accessible.name: qsTr("Dock Right Area")
@@ -491,7 +513,7 @@ diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qm
                  }
              }
          }
-@@ -1176,7 +1310,13 @@
+@@ -1176,7 +1320,13 @@
          })
  
          DockCompositor.dockSize = Qt.binding(function(){
