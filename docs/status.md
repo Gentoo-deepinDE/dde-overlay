@@ -93,6 +93,18 @@ do not enable a window-wide blur.
   (previously the save failed silently and polluted the wallpaper list).
 - `dde-launchpad` / `dde-shell`: X11 layer-shell emulation alignment
   for the fullscreen launchpad is experimental and not shipped yet.
+- 2026-12-10 DDE 6.3.0: `dde-shell`, `dde-control-center`,
+  `dde-launchpad`, `dde-appearance`, `dde-api` and `dde-daemon` were
+  updated to the coordinated 6.3.0 release.  The three-island dock and
+  the Wobbly/fourth-mode control-center patches were rebased onto the
+  new dock and personalization code, including the zh_CN/zh_HK/zh_TW
+  translations.  The whole-dock X11 blur was restored for the non-island
+  modes; the island mode keeps one blur region per island.  `dde-daemon`
+  builds against the sibling `dde-api`
+  6.3.0 source and uses the new `go-wayland-scanner`.  `dde-services`
+  stays on the Fedora Remix 6.2.2 fork until Fedora publishes a 6.3.0
+  tag.  `dde-tray-loader` remains 6.2.2; its 6.3.0 tag exists, but the
+  current tray and datetime plugins work with the 6.3.0 shell.
 - 2026-12-10 Fedora DDE sync: `treeland` 0.12.2-r8 follows Fedora
   0.12.2-32 (snapshot e4697ef): the drag thumbnail is torn down from
   `wlr_drag_icon::events.destroy` instead of the client icon surface
