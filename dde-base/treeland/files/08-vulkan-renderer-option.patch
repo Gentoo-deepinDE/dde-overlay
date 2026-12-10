@@ -1,0 +1,20 @@
+--- a/waylib/src/server/CMakeLists.txt	2026-12-11 00:33:52.505536562 +0800
++++ b/waylib/src/server/CMakeLists.txt	2026-12-11 00:33:52.512360908 +0800
+@@ -53,6 +53,17 @@
+     endforeach()
+ endif()
+ set(WLROOTS_TARGET Wlroots::wlroots)
++
++# The Vulkan renderer integration depends on Qt 6.11 APIs
++# (QSGTexture::normalizedTextureSubRect() and the Vulkan offscreen
++# render-pass handling).  Keep it optional so distributions shipping an
++# older Qt, such as Ubuntu 26.04 with Qt 6.10, can build GLES2/pixman only.
++option(WAYLIB_VULKAN_RENDERER
++    "Enable the Vulkan renderer integration (requires Qt >= 6.11)" ON)
++if(NOT WAYLIB_VULKAN_RENDERER)
++    set(WLR_HAVE_VULKAN_RENDERER 0)
++endif()
++
+ pkg_search_module(WAYLAND REQUIRED IMPORTED_TARGET wayland-server)
+ pkg_search_module(WAYLAND_PROTOCOLS REQUIRED IMPORTED_TARGET wayland-protocols)
+ pkg_search_module(WLR_PROTOCOLS REQUIRED wlr-protocols)
