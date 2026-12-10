@@ -1,0 +1,49 @@
+--- a/src/plugin-dock/qml/DockMain.qml
++++ b/src/plugin-dock/qml/DockMain.qml
+@@ -56,6 +56,7 @@
+                         ListElement { text: qsTr("Classic Mode"); icon: "effcient_left"; value: 1 }
+                         ListElement { text: qsTr("Centered Mode"); icon: "effcient_center"; value: 0 }
+                         ListElement { text: qsTr("Fashion Mode"); icon: "fashion"; value: 2 }
++                        ListElement { text: qsTr("DeepinV23Beta2 Fashion Mode"); icon: "fashion"; value: 3 }
+                     }
+ 
+                     Repeater {
+--- a/translations/dde-control-center_zh_CN.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_CN.ts	2026-12-09 16:49:37.432473695 +0800
+@@ -2061,6 +2061,10 @@
+         <source>Fashion Mode</source>
+         <translation>时尚模式</translation>
+     </message>
++    <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2时尚模式</translation>
++    </message>
+ </context>
+ <context>
+     <name>DomainPasswordErrorDialog</name>
+--- a/translations/dde-control-center_zh_HK.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_HK.ts	2026-12-09 16:49:37.435463118 +0800
+@@ -2058,6 +2058,10 @@
+         <source>Fashion Mode</source>
+         <translation>時尚模式</translation>
+     </message>
++    <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2時尚模式</translation>
++    </message>
+ </context>
+ <context>
+     <name>DomainPasswordErrorDialog</name>
+--- a/translations/dde-control-center_zh_TW.ts	2026-12-02 09:39:36.000000000 +0800
++++ b/translations/dde-control-center_zh_TW.ts	2026-12-09 16:49:37.433916558 +0800
+@@ -2058,6 +2058,10 @@
+         <source>Fashion Mode</source>
+         <translation>時尚模式</translation>
+     </message>
++    <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2時尚模式</translation>
++    </message>
+ </context>
+ <context>
+     <name>DomainPasswordErrorDialog</name>
