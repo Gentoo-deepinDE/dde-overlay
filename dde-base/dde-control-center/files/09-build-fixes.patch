@@ -1,0 +1,32 @@
+--- a/src/dde-control-center/main.cpp
++++ b/src/dde-control-center/main.cpp
+@@ -201,6 +201,7 @@
+     }
+     // To Fix Qt6 find icons will ignore ${GenericDataLocation}/icons/xxx
+     QIcon::setFallbackSearchPaths(fallbacks);
++    QIcon::setThemeName(QStringLiteral("bloom"));
+ 
+     app->setWindowIcon(DIconTheme::findQIcon("preferences-system"));
+     dccV25::DccManager::installTranslator("dde-control-center");
+--- a/src/plugin-display/wayland/client/OutputManager.cpp
++++ b/src/plugin-display/wayland/client/OutputManager.cpp
+@@ -159,7 +159,7 @@
+ {
+     static const zwlr_output_head_v1_listener listener = {
+         &WQt::OutputHead::handleName,      &WQt::OutputHead::handleDescription, &WQt::OutputHead::handlePhysicalSize, &WQt::OutputHead::handleMode, &WQt::OutputHead::handleEnabled, &WQt::OutputHead::handleCurrentMode,  &WQt::OutputHead::handlePosition,
+-        &WQt::OutputHead::handleTransform, &WQt::OutputHead::handleScale,       &WQt::OutputHead::handleFinished,     &WQt::OutputHead::handleMake, &WQt::OutputHead::handleModel,   &WQt::OutputHead::handleSerialNumber, &WQt::OutputHead::handleAdaptiveSync,
++        &WQt::OutputHead::handleTransform, &WQt::OutputHead::handleScale,       &WQt::OutputHead::handleFinished,     &WQt::OutputHead::handleMake, &WQt::OutputHead::handleModel,   &WQt::OutputHead::handleSerialNumber,
+     };
+     zwlr_output_head_v1_add_listener(mObj, &listener, this);
+ }
+--- a/src/dock-plugins/eye-comfort-mode/eyecomfortmodeapplet.cpp
++++ b/src/dock-plugins/eye-comfort-mode/eyecomfortmodeapplet.cpp
+@@ -35,7 +35,7 @@
+ {
+     m_switchBtn->setFocusPolicy(Qt::NoFocus);
+     m_switchBtn->setObjectName("SwitchBtn");
+-    setFixedWidth(Dock::DOCK_POPUP_WIDGET_WIDTH);
++    setFixedSize(Dock::DOCK_POPUP_WIDGET_WIDTH, 320);
+ 
+     DFontSizeManager::instance()->bind(m_title, DFontSizeManager::T5);
+     m_title->setForegroundRole(QPalette::BrightText);
