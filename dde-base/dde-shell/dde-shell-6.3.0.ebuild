@@ -27,6 +27,9 @@ PATCHES=(
 	"${FILESDIR}/13-dock-island-fashion-6.3.0.patch"
 	# Keep the notification bubbles clear of the floating dock.
 	"${FILESDIR}/14-notification-bubble-offset.patch"
+	# Qt 6.10 build fixes: pull in QuickPrivate, drop the duplicate DS_LIB
+	# export and keep the solid-background blur branch compiling.
+	"${FILESDIR}/15-qt610-build-fixes.patch"
 )
 
 LICENSE="GPL-3+ LGPL-3+ MIT"
@@ -67,13 +70,6 @@ BDEPEND="
 
 src_prepare() {
 	cmake_src_prepare
-	# Arch packaging: the dock frame consumes the library and must not
-	# define the export macro.
-	sed -i '/^[[:space:]]*DS_LIB$/d' panels/dock/frame/CMakeLists.txt || die
-	sed -i 's/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private REQUIRED/WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private QuickPrivate REQUIRED/' CMakeLists.txt || die
-	# The solid-background replacement keeps the blur-color branch from
-	# StyledBehindWindowBlur, whose "valid" property no longer exists.
-	sed -i 's/if (valid) {/if (true) {/' panels/dock/package/main.qml || die
 }
 
 src_configure() {

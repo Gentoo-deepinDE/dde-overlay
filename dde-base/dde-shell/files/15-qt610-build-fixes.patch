@@ -1,0 +1,44 @@
+diff -ruN dde-shell-sedbase/CMakeLists.txt dde-shell-patchtest/dde-shell-6.3.0/CMakeLists.txt
+--- a/CMakeLists.txt	2026-12-11 02:21:20.588886810 +0800
++++ b/CMakeLists.txt	2026-12-11 02:21:38.232428467 +0800
+@@ -55,7 +55,7 @@
+ 
+ find_package(Qt${QT_VERSION_MAJOR} ${REQUIRED_QT_VERSION} REQUIRED COMPONENTS Core Gui Concurrent Quick QuickTemplates2 WaylandClient WaylandCompositor DBus LinguistTools Sql)
+ if(Qt${QT_VERSION_MAJOR}_VERSION VERSION_GREATER_EQUAL 6.10)
+-  find_package(Qt${QT_VERSION_MAJOR} COMPONENTS WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private REQUIRED)
++  find_package(Qt${QT_VERSION_MAJOR} COMPONENTS WaylandClientPrivate WaylandCompositorPrivate QuickTemplates2Private QuickPrivate REQUIRED)
+ endif()
+ # Fedora's FindOpenGL/FindX11 put /usr/include into imported targets.
+ foreach(_dde_target OpenGL::OpenGL OpenGL::GL OpenGL::GLX OpenGL::GLES2 OpenGL::GLES3 OpenGL::EGL OpenGL::GLU X11::X11)
+diff -ruN dde-shell-sedbase/panels/dock/frame/CMakeLists.txt dde-shell-patchtest/dde-shell-6.3.0/panels/dock/frame/CMakeLists.txt
+--- a/panels/dock/frame/CMakeLists.txt	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/frame/CMakeLists.txt	2026-12-11 02:21:38.231829770 +0800
+@@ -42,7 +42,6 @@
+ 
+ target_compile_definitions(dde-shell-dock PRIVATE
+     DDE_SHELL_PLUGIN_INSTALL_DIR="${CMAKE_INSTALL_PREFIX}/${DDE_SHELL_PLUGIN_INSTALL_DIR}"
+-    DS_LIB
+ )
+ 
+ install(TARGETS dde-shell-dock EXPORT DDEShellDockTargets DESTINATION "${LIB_INSTALL_DIR}" PUBLIC_HEADER DESTINATION "${INCLUDE_INSTALL_DIR}/dock")
+diff -ruN dde-shell-sedbase/panels/dock/package/main.qml dde-shell-patchtest/dde-shell-6.3.0/panels/dock/package/main.qml
+--- a/panels/dock/package/main.qml	2026-12-11 02:21:20.591430740 +0800
++++ b/panels/dock/package/main.qml	2026-12-11 02:21:38.232935460 +0800
+@@ -512,7 +512,7 @@
+     component IslandBackground: Rectangle {
+         id: islandBackground
+         property color blendColor: {
+-            if (valid) {
++            if (true) {
+                 return DStyle.Style.control.selectColor(undefined,
+                     Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
+                     Qt.rgba(10 / 255, 10 / 255, 10 / 255, dock.blendColorAlpha(85 / 255)))
+@@ -703,7 +703,7 @@
+             color: "transparent"
+ 
+             property color blendColor: {
+-                if (valid) {
++                if (true) {
+                     return DStyle.Style.control.selectColor(undefined,
+                         Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
+                         Qt.rgba(10 / 255, 10 / 255, 10 / 255, dock.blendColorAlpha(85 / 255)))
