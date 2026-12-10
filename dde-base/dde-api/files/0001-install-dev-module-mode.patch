@@ -1,0 +1,11 @@
+--- a/Makefile
++++ b/Makefile
+@@ -138,7 +138,7 @@
+ 
+ install/lib/%:
+ 	mkdir -pv ${DESTDIR}${GOSITE_DIR}/src/${GOPKG_PREFIX}
+-	cp -R ${CURDIR}/${GOBUILD_DIR}/src/${GOPKG_PREFIX}/${@F} ${DESTDIR}${GOSITE_DIR}/src/${GOPKG_PREFIX}
++	cp -R ${CURDIR}/$* ${DESTDIR}${GOSITE_DIR}/src/${GOPKG_PREFIX}
+ 
+ install-misc:
+ #Need to copy cpp-include/eventlogger.hpp to /usr/include

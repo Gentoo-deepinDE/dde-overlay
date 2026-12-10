@@ -163,8 +163,26 @@ this overlay derives from (the Fedora DDE Remix specs and patches and
 the Deepin community stack). Vendored upstream files keep their own
 licenses.
 
+## Upstream and source snapshots
+
+The overlay follows two upstream lines:
+
+- [Deepin official](https://github.com/linuxdeepin) for DDE, DTK and the
+  application sources;
+- [Fedora DDE Remix](https://github.com/Fedora-Remix-DDE) for the Fedora
+  port and the treeland/ddm/dde-seatd/portal fixes tracked here.
+
+Patches are authored and reviewed in this overlay first.  When a package
+needs vendored Go modules or a source tree with patches already merged, a
+standalone build-ready snapshot is kept under
+https://github.com/Gentoo-deepinDE/<package>; the overlay remains the source
+of truth for the patch set.  Ubuntu packaging in
+https://github.com/Gentoo-deepinDE/ubuntu-dde consumes the same snapshots.
+
 ## Acknowledgements
 
+- [Deepin / UnionTech](https://github.com/linuxdeepin) — DDE, DTK and the
+  application sources.
 - [Fedora DDE Remix](https://github.com/Fedora-Remix-DDE) — many
   treeland/ddm/dde-seatd/portal fixes tracked here originate from their
   specs and patches, which is also what this overlay's GPL-3+ wording
