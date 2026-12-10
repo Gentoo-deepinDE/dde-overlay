@@ -93,6 +93,11 @@ do not enable a window-wide blur.
   (previously the save failed silently and polluted the wallpaper list).
 - `dde-launchpad` / `dde-shell`: X11 layer-shell emulation alignment
   for the fullscreen launchpad is experimental and not shipped yet.
+- 2026-12-10 Fedora DDE sync: `treeland` 0.12.2-r8 follows Fedora
+  0.12.2-32 (snapshot e4697ef): the drag thumbnail is torn down from
+  `wlr_drag_icon::events.destroy` instead of the client icon surface
+  lifetime, so XWayland drags no longer leave a stale thumbnail when the
+  source surface outlives the drag.
 - 2026-12-09 Fedora DDE sync: `ddm` 0.5.0-r4 (Fedora 0.5.0-18: stop
   the old Treeland before tearing down the user, wait for
   user@UID.service, query the real active VT, and tear down only the
