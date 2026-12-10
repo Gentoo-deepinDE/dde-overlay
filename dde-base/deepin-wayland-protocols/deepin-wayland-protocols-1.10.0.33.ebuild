@@ -31,5 +31,5 @@ src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.
 	export CC="${CHOST}-gcc"
 	export CXX="${CHOST}-g++"
-	default
+	cmake_src_configure
 }
