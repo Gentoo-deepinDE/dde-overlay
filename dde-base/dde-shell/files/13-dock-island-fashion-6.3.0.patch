@@ -1,0 +1,1306 @@
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/constants.h post13/panels/dock/constants.h
+--- a/panels/dock/constants.h	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/constants.h	2026-12-10 21:32:20.185556947 +0800
+@@ -37,6 +37,9 @@
+     CenterAlignment      = 0,
+     LeftAlignment        = 1,
+     FashionAlignment      = 2,
++    // Three-island fashion mode: the classic dde-dock floating dock
++    // layout, with icons shrinking to fit instead of moving them into overflow.
++    DockFashionAlignment = 3,
+ };
+ 
+ enum ColorTheme {
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/dockpanel.cpp post13/panels/dock/dockpanel.cpp
+--- a/panels/dock/dockpanel.cpp	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/dockpanel.cpp	2026-12-10 21:32:20.185640265 +0800
+@@ -56,6 +56,14 @@
+     return true;
+ }
+ 
++namespace {
++bool isFashionAlignment(ItemAlignment alignment)
++{
++    return alignment == ItemAlignment::FashionAlignment
++        || alignment == ItemAlignment::DockFashionAlignment;
++}
++}
++
+ DockPanel::DockPanel(QObject *parent)
+     : DPanel(parent)
+     , m_theme(ColorTheme::Dark)
+@@ -94,12 +102,12 @@
+     // Normalize legacy/hand-edited configurations before exporting the state
+     // to D-Bus or creating the QML panel.
+     if (!SETTINGS->fashionModeEnabled()
+-        && SETTINGS->itemAlignment() == ItemAlignment::FashionAlignment) {
++        && isFashionAlignment(SETTINGS->itemAlignment())) {
+         // 时尚模式没有放开时，已保存的时尚模式回退成居中模式
+         SETTINGS->setItemAlignment(ItemAlignment::CenterAlignment);
+     }
+ 
+-    if (SETTINGS->itemAlignment() == ItemAlignment::FashionAlignment
++    if (isFashionAlignment(SETTINGS->itemAlignment())
+         && (SETTINGS->position() == Position::Left || SETTINGS->position() == Position::Right)) {
+         SETTINGS->setPosition(Position::Bottom);
+     }
+@@ -172,7 +180,7 @@
+     connect(SETTINGS, &DockSettings::itemAlignmentChanged, this, &DockPanel::itemAlignmentChanged);
+     connect(SETTINGS, &DockSettings::itemAlignmentChanged, this, [this](){
+         // 时尚模式没有放开时不允许切过去，把对齐方式改回居中
+-        if (!fashionModeEnabled() && SETTINGS->itemAlignment() == ItemAlignment::FashionAlignment) {
++        if (!fashionModeEnabled() && isFashionAlignment(SETTINGS->itemAlignment())) {
+             SETTINGS->setItemAlignment(ItemAlignment::CenterAlignment);
+             return;
+         }
+@@ -181,7 +189,7 @@
+         // currently on the left/right edge when the user switches to fashion
+         // mode, snap it to bottom so the layout stays valid and the value
+         // persisted for the control center is consistent.
+-        if (SETTINGS->itemAlignment() == ItemAlignment::FashionAlignment
++        if (isFashionAlignment(SETTINGS->itemAlignment())
+             && (position() == Position::Left || position() == Position::Right)) {
+             setPosition(Position::Bottom);
+         }
+@@ -192,7 +200,7 @@
+     connect(SETTINGS, &DockSettings::contextMenuEnabledChanged, this, &DockPanel::contextMenuEnabledChanged);
+     connect(SETTINGS, &DockSettings::fashionModeEnabledChanged, this, [this](bool enabled){
+         // 开关被关掉时，正处于时尚模式的任务栏要回退成居中模式
+-        if (!enabled && SETTINGS->itemAlignment() == ItemAlignment::FashionAlignment) {
++        if (!enabled && isFashionAlignment(SETTINGS->itemAlignment())) {
+             SETTINGS->setItemAlignment(ItemAlignment::CenterAlignment);
+         }
+         Q_EMIT fashionModeEnabledChanged(enabled);
+@@ -404,7 +412,7 @@
+ bool DockPanel::fashionMode()
+ {
+     const auto dockPosition = position();
+-    return itemAlignment() == FashionAlignment
++    return isFashionAlignment(itemAlignment())
+         && (dockPosition == Top || dockPosition == Bottom);
+ }
+ 
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/docksettings.cpp post13/panels/dock/docksettings.cpp
+--- a/panels/dock/docksettings.cpp	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/docksettings.cpp	2026-12-10 21:32:20.185707074 +0800
+@@ -90,6 +90,8 @@
+             return "center";
+         case ItemAlignment::FashionAlignment:
+             return "fashion";
++        case ItemAlignment::DockFashionAlignment:
++            return "dock-fashion";
+     }
+ 
+     return "center";
+@@ -118,6 +120,8 @@
+         return ItemAlignment::CenterAlignment;
+     else if (alignmentStr == "fashion")
+         return ItemAlignment::FashionAlignment;
++    else if (alignmentStr == "dock-fashion")
++        return ItemAlignment::DockFashionAlignment;
+ 
+     return ItemAlignment::CenterAlignment;
+ }
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/DockModeTransition.qml post13/panels/dock/package/DockModeTransition.qml
+--- a/panels/dock/package/DockModeTransition.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/package/DockModeTransition.qml	2026-12-10 21:32:20.185750109 +0800
+@@ -22,6 +22,13 @@
+     property bool componentInitialized: false
+     property bool waitingForResize: false
+ 
++    // Must match dock::ItemAlignment::DockFashionAlignment.
++    readonly property int dockIslandAlignment: 3
++    readonly property bool targetIsFashionMode: targetAlignment === Dock.FashionAlignment
++        || targetAlignment === dockIslandAlignment
++    readonly property bool effectiveIsFashionMode: effectiveAlignment === Dock.FashionAlignment
++        || effectiveAlignment === dockIslandAlignment
++
+     property real expandedDockWidth: 0
+     property real fashionDockWidth: 0
+     property real trailingAreaWidth: 0
+@@ -29,10 +36,10 @@
+     property real initialContentWidth: 0
+     property real initialLayoutWidth: 0
+     property real initialIconX: 0
+-    readonly property real compactDockWidth: targetAlignment === Dock.FashionAlignment
++    readonly property real compactDockWidth: targetIsFashionMode
+         ? fashionDockWidth : initialContentWidth
+     readonly property real transitionLayoutWidth: targetAlignment === Dock.CenterAlignment ? expandedDockWidth
+-        : (targetAlignment === Dock.FashionAlignment
++        : (targetIsFashionMode
+             ? Math.max(0, compactDockWidth - trailingAreaWidth) : initialLayoutWidth)
+     readonly property int animatedDockWidth: Math.max(1, Math.round(compactDockWidth
+         + (expandedDockWidth - compactDockWidth) * widthExpansionProgress))
+@@ -42,7 +49,7 @@
+         // Compensate for the moving left edge of the centered content.
+         const contentOriginOffset = (dockContent.width - compactDockWidth) / 2
+         const fashionIconX = targetAlignment === Dock.CenterAlignment ? initialIconX : iconContainer.x
+-        const centeredIconX = involvesCenteredMode && targetAlignment === Dock.FashionAlignment
++        const centeredIconX = involvesCenteredMode && targetIsFashionMode
+             ? initialIconX : iconContainer.x
+         const iconTravelDistance = (involvesCenteredMode ? centeredIconX : leftAlignedIconX)
+             - fashionIconX - (expandedDockWidth - compactDockWidth) / 2
+@@ -74,10 +81,10 @@
+         if (!componentInitialized)
+             return
+ 
+-        const leavingFashionMode = effectiveAlignment === Dock.FashionAlignment
++        const leavingFashionMode = effectiveIsFashionMode
+             && (targetAlignment === Dock.LeftAlignment || targetAlignment === Dock.CenterAlignment)
+         const enteringFashionMode = (effectiveAlignment === Dock.LeftAlignment || effectiveAlignment === Dock.CenterAlignment)
+-            && targetAlignment === Dock.FashionAlignment
++            && targetIsFashionMode
+         if (!transitionActive && animationAllowed && (leavingFashionMode || enteringFashionMode)) {
+             involvesCenteredMode = (enteringFashionMode ? effectiveAlignment : targetAlignment) === Dock.CenterAlignment
+             transitionPreparing()
+@@ -111,19 +118,19 @@
+         NumberAnimation {
+             target: root
+             property: "widthExpansionProgress"
+-            to: root.targetAlignment === Dock.FashionAlignment ? 0 : 1
++            to: root.targetIsFashionMode ? 0 : 1
+             duration: 600
+             easing.type: Easing.InOutCubic
+         }
+         SequentialAnimation {
+             // Classic icons follow expansion after 200 ms; contraction starts together.
+             PauseAnimation {
+-                duration: root.targetAlignment === Dock.FashionAlignment || root.involvesCenteredMode ? 0 : 200
++                duration: root.targetIsFashionMode || root.involvesCenteredMode ? 0 : 200
+             }
+             NumberAnimation {
+                 target: root
+                 property: "iconMovementProgress"
+-                to: root.targetAlignment === Dock.FashionAlignment || root.targetAlignment === Dock.CenterAlignment ? 0 : 1
++                to: root.targetIsFashionMode || root.targetAlignment === Dock.CenterAlignment ? 0 : 1
+                 duration: root.involvesCenteredMode ? 0 : 400
+                 easing.type: Easing.InOutCubic
+             }
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/package/main.qml post13/panels/dock/package/main.qml
+--- a/panels/dock/package/main.qml	2026-12-10 21:32:20.146979688 +0800
++++ b/panels/dock/package/main.qml	2026-12-10 21:32:20.185813579 +0800
+@@ -6,6 +6,7 @@
+ import QtQuick.Controls 2.4
+ import QtQuick.Layouts 2.15
+ import QtQuick.Window 2.15
++import Qt5Compat.GraphicalEffects
+ 
+ import QtQml
+ import Qt.labs.platform as LP
+@@ -19,6 +20,12 @@
+     id: dock
+     property int positionForAnimation: Panel.position
+     property bool useColumnLayout: positionForAnimation % 2
++    // Must match dock::ItemAlignment::DockFashionAlignment. The value is kept
++    // local so this add-on does not need to replace the QML type plugin.
++    readonly property int dockIslandAlignment: 3
++    // The three-island fashion mode renders the left, center and right
++    // areas as three separate floating islands instead of one long pill.
++    readonly property bool dockIslandMode: Panel.itemAlignment === dockIslandAlignment
+ 
+     property alias fashionDock: fashionDockState
+     // X11 window moves/resizes are asynchronous to scene rendering. Keep one
+@@ -68,7 +75,8 @@
+         id: fashionDockState
+ 
+         readonly property bool enabled: !dock.useColumnLayout
+-            && modeTransition.effectiveAlignment === Dock.FashionAlignment
++            && (modeTransition.effectiveAlignment === Dock.FashionAlignment
++                || modeTransition.effectiveAlignment === dock.dockIslandAlignment)
+         readonly property int floatingMargin: 8
+         readonly property real animatedFloatingMargin: modeTransition.transitionActive
+             ? floatingMargin * (1 - modeTransition.widthExpansionProgress) : (enabled ? floatingMargin : 0)
+@@ -238,11 +246,13 @@
+     // 目前直接处理shadowColor(透明和默认值的切换)和borderWidth(0和1的切换)，来控制阴影和边框
+     // 参数默认值见： https://github.com/linuxdeepin/qt5platform-plugins/blob/master/xcb/dframewindow.h#L122
+     // 需要注意，shadowRadius不能直接套用于“扩散”参数，拿到不透明度100%的设计图确定radius更合适一些。
+-    D.DWindow.shadowColor: (useFullWidthWindow || hideShowAnimation.running || dockAnimation.running) ? Qt.rgba(0, 0, 0, 0) : Qt.rgba(0, 0, 0, 0.1)
++    D.DWindow.shadowColor: (useFullWidthWindow || hideShowAnimation.running || dockAnimation.running
++        || dock.dockIslandMode) ? Qt.rgba(0, 0, 0, 0) : Qt.rgba(0, 0, 0, 0.1)
+     D.DWindow.shadowOffset: Qt.point(0, 0)
+     D.DWindow.shadowRadius: 40
+-    D.DWindow.borderWidth:  (useFullWidthWindow || hideShowAnimation.running || dockAnimation.running) ? 0 : 1
+-    D.DWindow.enableBlurWindow: Qt.platform.pluginName !== "xcb"
++    D.DWindow.borderWidth:  (useFullWidthWindow || hideShowAnimation.running || dockAnimation.running
++        || dock.dockIslandMode) ? 0 : 1
++    D.DWindow.enableBlurWindow: Qt.platform.pluginName !== "xcb" && !dock.dockIslandMode
+     D.DWindow.themeType: Panel.colorTheme
+     D.DWindow.borderColor: D.DTK.themeType === D.ApplicationHelper.DarkType ? Qt.rgba(0, 0, 0, dock.blendColorAlpha(0.6) + 20 / 255) : Qt.rgba(0, 0, 0, 0.15)
+     D.ColorSelector.family: D.Palette.CrystalColor
+@@ -450,6 +460,87 @@
+         }
+     }
+ 
++
++    // Everything that belongs to an island (icons, hover highlight, pointer
++    // glow) must stay inside the island's rounded outline, not just its
++    // rectangular bounds.
++    component IslandContentClip: Item {
++        id: islandClip
++        anchors.fill: parent
++        default property alias content: contentItem.data
++        layer.enabled: true
++        layer.effect: OpacityMask {
++            maskSource: Rectangle {
++                width: islandClip.width
++                height: islandClip.height
++                radius: fashionDock.animatedBackgroundRadius
++            }
++        }
++        Item {
++            id: contentItem
++            anchors.fill: parent
++        }
++    }
++
++    // Pointer detection for one island: the cursor glow is clipped to the
++    // island and only lights up while the pointer is inside it.
++    component IslandSpotlight: Loader {
++        id: islandSpotlight
++        required property Item island
++        anchors.fill: parent
++        clip: true
++        z: 2
++        active: dock.dockIslandMode && Panel.hideState === Dock.Show
++            && !modeTransition.transitionActive
++        sourceComponent: DockSpotlight {
++            readonly property point islandCursor: {
++                const p = dockContainer.mapFromItem(null, Panel.cursorPosition)
++                return island.mapFromItem(dockContainer, p)
++            }
++            containsMouse: Panel.containsMouse
++                && islandCursor.x >= 0 && islandCursor.x <= island.width
++                && islandCursor.y >= 0 && islandCursor.y <= island.height
++            cursorPosition: islandCursor
++            itemSize: dock.dockItemMaxSize
++            darkTheme: Panel.colorTheme === Dock.Dark
++        }
++    }
++
++    // One of the three fashion islands. Each instance owns
++    // its own behind-window blur area, so the gaps between islands stay clear
++    // instead of sharing one window-wide blur.
++    component IslandBackground: Rectangle {
++        id: islandBackground
++        property color blendColor: {
++            if (valid) {
++                return DStyle.Style.control.selectColor(undefined,
++                    Qt.rgba(235 / 255.0, 235 / 255.0, 235 / 255.0, dock.blendColorAlpha(0.6)),
++                    Qt.rgba(10 / 255, 10 / 255, 10 / 255, dock.blendColorAlpha(85 / 255)))
++            }
++            return DStyle.Style.control.selectColor(undefined,
++                DStyle.Style.behindWindowBlur.lightNoBlurColor,
++                DStyle.Style.behindWindowBlur.darkNoBlurColor)
++        }
++        color: "transparent"
++        radius: fashionDock.animatedBackgroundRadius
++        visible: dock.dockIslandMode && !modeTransition.transitionActive
++
++        D.StyledBehindWindowBlur {
++            anchors.fill: parent
++            control: parent
++            cornerRadius: islandBackground.radius
++            blendColor: islandBackground.blendColor
++        }
++
++        Rectangle {
++            anchors.fill: parent
++            radius: islandBackground.radius
++            color: "transparent"
++            border.width: 1
++            border.color: dock.D.DWindow.borderColor
++        }
++    }
++
+     function updateAppItems()
+     {
+         dockLeftPartModel.update()
+@@ -495,6 +586,12 @@
+                     // 由 DConfig 的 enableFashionMode 控制时尚模式入口是否显示
+                     visible: Panel.fashionModeEnabled
+                 }
++                EnumPropertyMenuItem {
++                    name: qsTr("DeepinV23Beta2 Fashion Mode")
++                    prop: "itemAlignment"
++                    value: dock.dockIslandAlignment
++                    visible: Panel.fashionModeEnabled
++                }
+             }
+             MutuallyExclusiveMenu {
+                 title: qsTr("Position")
+@@ -588,7 +685,8 @@
+ 
+         D.BoxShadow {
+             anchors.fill: parent
+-            visible: dock.useFullWidthWindow && !hideShowAnimation.running && !dockAnimation.running
++            visible: dock.useFullWidthWindow && !hideShowAnimation.running
++                && !dockAnimation.running && !dock.dockIslandMode
+             shadowBlur: dock.D.DWindow.shadowRadius
+             shadowColor: Qt.rgba(0, 0, 0, 0.1)
+             cornerRadius: fashionDock.animatedBackgroundRadius
+@@ -599,6 +697,7 @@
+         // avoid to updating blur area frequently.--
+         Rectangle {
+             anchors.fill: parent
++            visible: !dock.dockIslandMode || modeTransition.transitionActive
+             radius: fashionDock.animatedBackgroundRadius
+             color: {
+                 if (valid) {
+@@ -614,7 +713,8 @@
+ 
+         Rectangle {
+             anchors.fill: parent
+-            visible: dock.useFullWidthWindow && !hideShowAnimation.running && !dockAnimation.running
++            visible: dock.useFullWidthWindow && !hideShowAnimation.running
++                && !dockAnimation.running && (!dock.dockIslandMode || modeTransition.transitionActive)
+             color: "transparent"
+             radius: fashionDock.animatedBackgroundRadius
+             border.width: 1
+@@ -623,7 +723,8 @@
+ 
+         Loader {
+             anchors.fill: parent
+-            active: dock.fashionDock.enabled && Panel.hideState === Dock.Show && !modeTransition.transitionActive
++            active: dock.fashionDock.enabled && !dock.dockIslandMode
++                && Panel.hideState === Dock.Show && !modeTransition.transitionActive
+             sourceComponent: DockSpotlight {
+                 Accessible.id: "main_Pane"
+                 containsMouse: Panel.containsMouse
+@@ -757,16 +858,29 @@
+                 implicitHeight: leftLoader.implicitHeight
+                 Accessible.role: Accessible.Grouping
+                 Accessible.name: qsTr("Dock Left Area")
+-                OverflowContainer {
+-                    Accessible.role: Accessible.Pane
+-                    Accessible.id: "LeftLoader"
+-                    id: leftLoader
+-                    anchors.fill: parent
+-                    useColumnLayout: dock.useColumnLayout
+-                    model: DockPartAppletModel {
+-                        id: dockLeftPartModel
+-                        leftDockOrder: 0
+-                        rightDockOrder: 10
++
++                IslandBackground {
++                    anchors.left: parent.left
++                    anchors.top: parent.top
++                    anchors.bottom: parent.bottom
++                    width: parent.width + 4
++                    z: -1
++                }
++                IslandContentClip {
++                    IslandSpotlight {
++                        island: parent
++                    }
++                    OverflowContainer {
++                        Accessible.role: Accessible.Pane
++                        Accessible.id: "LeftLoader"
++                        id: leftLoader
++                        anchors.fill: parent
++                        useColumnLayout: dock.useColumnLayout
++                        model: DockPartAppletModel {
++                            id: dockLeftPartModel
++                            leftDockOrder: 0
++                            rightDockOrder: 10
++                        }
+                     }
+                 }
+             }
+@@ -787,6 +901,11 @@
+                 Layout.maximumHeight: useColumnLayout ? dockEffectiveCenterSpace : -1
+                 onXChanged: dockCenterPartPosChanged()
+                 onYChanged: dockCenterPartPosChanged()
++
++                IslandBackground {
++                    anchors.fill: parent
++                    z: -1
++                }
+                 Layout.leftMargin: {
+                     if (fashionDock.enabled) {
+                         return dockLeftPart.visible ? 0 : Math.max(10, Math.round(dockItemIconSize) / 3)
+@@ -813,17 +932,22 @@
+                     }
+                 }
+ 
+-                OverflowContainer {
+-                    Accessible.id: "main_Pane_8"
+-                    Accessible.role: Accessible.Pane
+-                    id: centerLoader
+-                    anchors.fill: parent
+-                    useColumnLayout: dock.useColumnLayout
+-                    spacing: dock.itemSpacing
+-                    model: DockPartAppletModel {
+-                        id: dockCenterPartModel
+-                        leftDockOrder: 10
+-                        rightDockOrder: 20
++                IslandContentClip {
++                    IslandSpotlight {
++                        island: parent
++                    }
++                    OverflowContainer {
++                        Accessible.id: "main_Pane_8"
++                        Accessible.role: Accessible.Pane
++                        id: centerLoader
++                        anchors.fill: parent
++                        useColumnLayout: dock.useColumnLayout
++                        spacing: dock.itemSpacing
++                        model: DockPartAppletModel {
++                            id: dockCenterPartModel
++                            leftDockOrder: 10
++                            rightDockOrder: 20
++                        }
+                     }
+                 }
+             }
+@@ -842,18 +966,28 @@
+             implicitHeight: rightLoader.implicitHeight
+             Accessible.role: Accessible.Grouping
+             Accessible.name: qsTr("Dock Right Area")
++
++                IslandBackground {
++                    anchors.fill: parent
++                    z: -1
++                }
+             anchors.right: parent.right
+             anchors.bottom: parent.bottom
+-            OverflowContainer {
+-                Accessible.role: Accessible.Pane
+-                Accessible.id: "RightLoader"
+-                id: rightLoader
+-                anchors.fill: parent
+-                useColumnLayout: dock.useColumnLayout
+-                model: DockPartAppletModel {
+-                    id: dockRightPartModel
+-                    leftDockOrder: 20
+-                    rightDockOrder: 30
++            IslandContentClip {
++                IslandSpotlight {
++                    island: parent
++                }
++                OverflowContainer {
++                    Accessible.role: Accessible.Pane
++                    Accessible.id: "RightLoader"
++                    id: rightLoader
++                    anchors.fill: parent
++                    useColumnLayout: dock.useColumnLayout
++                    model: DockPartAppletModel {
++                        id: dockRightPartModel
++                        leftDockOrder: 20
++                        rightDockOrder: 30
++                    }
+                 }
+             }
+         }
+@@ -1176,7 +1310,13 @@
+         })
+ 
+         DockCompositor.dockSize = Qt.binding(function(){
+-            return Qt.size(Panel.frontendWindowRect.width, Panel.frontendWindowRect.height)
++            // In the three-island fashion mode the clock lives in the lower
++            // row of the right island. Tell the datetime plugin a one-row
++            // height so it lays the time and date out side by side.
++            const height = dock.dockIslandMode
++                ? Math.round(40 * Panel.devicePixelRatio)
++                : Panel.frontendWindowRect.height
++            return Qt.size(Panel.frontendWindowRect.width, height)
+         })
+ 
+         // 插件需要知道任务栏是否处于时尚模式，例如时间日期插件在时尚模式下
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/taskmanager/package/AppItem.qml post13/panels/dock/taskmanager/package/AppItem.qml
+--- a/panels/dock/taskmanager/package/AppItem.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/taskmanager/package/AppItem.qml	2026-12-10 21:32:20.185936187 +0800
+@@ -74,7 +74,8 @@
+     }
+ 
+     property bool useColumnLayout: Panel.rootObject.useColumnLayout
+-    property real iconSize: Panel.rootObject.dockItemMaxSize * 9 / 14
++    property real iconScale: 1.0
++    property real iconSize: Panel.rootObject.dockItemMaxSize * 9 / 14 * iconScale
+     property bool enableTitle: false
+     property bool titleActive: enableTitle && titleLoader.active
+     property bool preservePanelPopupOnContextMenu: false
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/taskmanager/package/TaskManager.qml post13/panels/dock/taskmanager/package/TaskManager.qml
+--- a/panels/dock/taskmanager/package/TaskManager.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/taskmanager/package/TaskManager.qml	2026-12-10 21:32:20.185998058 +0800
+@@ -15,6 +15,12 @@
+     property bool useColumnLayout: Panel.rootObject.useColumnLayout
+     property int dockOrder: 16
+     readonly property bool fashionMode: Panel.fashionMode
++    // Must match dock::ItemAlignment::DockFashionAlignment.
++    readonly property int dockIslandAlignment: 3
++    // The classic fashion mode keeps the classic dde-dock icon
++    // layout: every application stays on the dock and the icons shrink to fit
++    // instead of moving excess entries into the overflow popup.
++    readonly property bool dockFashionMode: Panel.itemAlignment === dockIslandAlignment
+ 
+     Accessible.role: Accessible.Grouping
+     Accessible.name: qsTr("Task Manager")
+@@ -41,6 +47,23 @@
+     // At default dock size (56), icon = 36px; at min (37), icon ≈ 24px; at max (100), icon ≈ 64px.
+     readonly property real iconWidthToMaxSizeRatio: 9 / 14
+     readonly property real startPadding: Math.max(0, appTitleSpacing - (Panel.rootObject.dockItemMaxSize * (multitaskViewIconRatio - iconWidthToMaxSizeRatio) / 2))
++    // dde-dock calculated one slot per icon from the remaining width and let
++    // the icons shrink when there were too many applications. Reproduce that
++    // without touching the icon size of the overflow based fashion mode.
++    readonly property real dockFashionIconScale: {
++        if (!dockFashionMode)
++            return 1
++        const count = appContainer.count
++        if (count <= 1)
++            return 1
++        const baseIcon = Panel.rootObject.dockItemIconSize
++        const baseCell = baseIcon + 2 * Math.round(baseIcon / 8)
++        const available = Math.max(0, calcRemainingSpace(Panel.rootObject.dockItemMaxSize)
++            - startPadding - (count - 1) * appTitleSpacing)
++        if (available <= 0)
++            return 1
++        return Math.min(1, available / (count * baseCell))
++    }
+ 
+     implicitWidth: {
+         // In column layout the width is the cross axis: it is fixed to the dock
+@@ -103,8 +126,9 @@
+     TaskOverflowController {
+         id: taskOverflow
+         // Window-split title layout has priority. Otherwise keep the dock-sized
+-        // icons and move excess tasks into overflow.
+-        enabled: !textCalculator.enabled || textCalculator.totalWidth <= 0
++        // icons and move excess tasks into overflow. The three-island fashion mode
++        // keeps all tasks visible and shrinks their icons instead.
++        enabled: !taskmanager.dockFashionMode && (!textCalculator.enabled || textCalculator.totalWidth <= 0)
+         availableExtent: Math.max(0, taskmanager.calcRemainingSpace(Panel.rootObject.dockItemMaxSize) - taskmanager.startPadding)
+         fallbackItemExtent: Math.max(1, Panel.rootObject.dockItemMaxSize * taskmanager.iconWidthToMaxSizeRatio)
+         spacing: taskmanager.appTitleSpacing
+@@ -286,6 +310,7 @@
+ 
+                         displayMode: Panel.indicatorStyle
+                         colorTheme: Panel.colorTheme
++                        iconScale: taskmanager.dockFashionIconScale
+                         active: delegateRoot.active
+                         attention: delegateRoot.attention
+                         itemId: delegateRoot.itemId
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ar.ts post13/panels/dock/translations/org.deepin.ds.dock_ar.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ar.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ar.ts	2026-12-10 21:32:20.186038582 +0800
+@@ -10,6 +10,10 @@
+         <translation>نمط الموضة</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 نمط الموضة</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>وضع الكفاءة</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_az.ts post13/panels/dock/translations/org.deepin.ds.dock_az.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_az.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_az.ts	2026-12-10 21:32:20.186061757 +0800
+@@ -10,6 +10,10 @@
+         <translation>الMode الموضوي</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 الMode الموضوي</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>الMode الفعال</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_bn.ts post13/panels/dock/translations/org.deepin.ds.dock_bn.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_bn.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_bn.ts	2026-12-10 21:32:20.186082282 +0800
+@@ -10,6 +10,10 @@
+         <translation>ফ্যাশন মোড</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 ফ্যাশন মোড</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>এফিকিএন্ট মোড</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_bo.ts post13/panels/dock/translations/org.deepin.ds.dock_bo.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_bo.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_bo.ts	2026-12-10 21:32:20.186102520 +0800
+@@ -12,6 +12,10 @@
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ca.ts post13/panels/dock/translations/org.deepin.ds.dock_ca.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ca.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ca.ts	2026-12-10 21:32:20.186122318 +0800
+@@ -10,6 +10,10 @@
+         <translation>Mode de moda</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Mode de moda</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Mode eficient</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_de.ts post13/panels/dock/translations/org.deepin.ds.dock_de.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_de.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_de.ts	2026-12-10 21:32:20.186142160 +0800
+@@ -10,6 +10,10 @@
+         <translation type="unfinished"/>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"/>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_es.ts post13/panels/dock/translations/org.deepin.ds.dock_es.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_es.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_es.ts	2026-12-10 21:32:20.186161579 +0800
+@@ -10,6 +10,10 @@
+         <translation>Modo elegante</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Modo elegante</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Modo eficiente</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_et.ts post13/panels/dock/translations/org.deepin.ds.dock_et.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_et.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_et.ts	2026-12-10 21:32:20.186182235 +0800
+@@ -10,6 +10,10 @@
+         <translation>Stiilne režiim</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Stiilne režiim</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Tugev režiim</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_fi.ts post13/panels/dock/translations/org.deepin.ds.dock_fi.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_fi.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_fi.ts	2026-12-10 21:32:20.186202566 +0800
+@@ -10,6 +10,10 @@
+         <translation>Keskitetty</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Keskitetty</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Alavalikko</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_fr.ts post13/panels/dock/translations/org.deepin.ds.dock_fr.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_fr.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_fr.ts	2026-12-10 21:32:20.186221390 +0800
+@@ -10,6 +10,10 @@
+         <translation>Mode fashion</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Mode fashion</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Mode productif</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_gl_ES.ts post13/panels/dock/translations/org.deepin.ds.dock_gl_ES.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_gl_ES.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_gl_ES.ts	2026-12-10 21:32:20.186241084 +0800
+@@ -10,6 +10,10 @@
+         <translation>Modo de moda</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Modo de moda</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Modo eficiente</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_he.ts post13/panels/dock/translations/org.deepin.ds.dock_he.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_he.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_he.ts	2026-12-10 21:32:20.186260139 +0800
+@@ -10,6 +10,10 @@
+         <translation>חומרת אופנה</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 חומרת אופנה</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>חומרת יעילה</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_hu.ts post13/panels/dock/translations/org.deepin.ds.dock_hu.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_hu.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_hu.ts	2026-12-10 21:32:20.186278840 +0800
+@@ -10,6 +10,10 @@
+         <translation>Stílusos mód</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Stílusos mód</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Hatékony mód</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_it.ts post13/panels/dock/translations/org.deepin.ds.dock_it.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_it.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_it.ts	2026-12-10 21:32:20.186298092 +0800
+@@ -12,6 +12,10 @@
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ja.ts post13/panels/dock/translations/org.deepin.ds.dock_ja.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ja.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ja.ts	2026-12-10 21:32:20.186319449 +0800
+@@ -10,6 +10,10 @@
+         <translation type="unfinished"/>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"/>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_kab.ts post13/panels/dock/translations/org.deepin.ds.dock_kab.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_kab.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_kab.ts	2026-12-10 21:32:20.186338939 +0800
+@@ -10,6 +10,10 @@
+         <translation>Mode Fasshion</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Mode Fasshion</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Mode Eficient</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_kk.ts post13/panels/dock/translations/org.deepin.ds.dock_kk.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_kk.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_kk.ts	2026-12-10 21:32:20.186357724 +0800
+@@ -10,6 +10,10 @@
+         <translation>Жаңылықтық режим</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Жаңылықтық режим</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Негізгі режим</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ko.ts post13/panels/dock/translations/org.deepin.ds.dock_ko.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ko.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ko.ts	2026-12-10 21:32:20.186375945 +0800
+@@ -10,6 +10,10 @@
+         <translation type="unfinished"/>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"/>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_lo.ts post13/panels/dock/translations/org.deepin.ds.dock_lo.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_lo.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_lo.ts	2026-12-10 21:32:20.186394470 +0800
+@@ -10,6 +10,10 @@
+         <translation>ຮູບແບບແຟຊັ່ນ</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 ຮູບແບບແຟຊັ່ນ</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>ຮູບແບບມີປະສິດທິພາບ</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_lt.ts post13/panels/dock/translations/org.deepin.ds.dock_lt.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_lt.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_lt.ts	2026-12-10 21:32:20.186414556 +0800
+@@ -10,6 +10,10 @@
+         <translation>Madinga veiksena</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Madinga veiksena</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Efektyvi veiksena</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_mn.ts post13/panels/dock/translations/org.deepin.ds.dock_mn.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_mn.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_mn.ts	2026-12-10 21:32:20.186433296 +0800
+@@ -10,6 +10,10 @@
+         <translation>Загварын горим</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Загварын горим</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Оновчтой горим</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_nb_NO.ts post13/panels/dock/translations/org.deepin.ds.dock_nb_NO.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_nb_NO.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_nb_NO.ts	2026-12-10 21:32:20.186455452 +0800
+@@ -12,6 +12,10 @@
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ne.ts post13/panels/dock/translations/org.deepin.ds.dock_ne.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ne.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ne.ts	2026-12-10 21:32:20.186474088 +0800
+@@ -10,6 +10,10 @@
+         <translation>कलाकार रास्ता</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 कलाकार रास्ता</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>अनुकूलित रास्ता</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_nl.ts post13/panels/dock/translations/org.deepin.ds.dock_nl.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_nl.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_nl.ts	2026-12-10 21:32:20.186492230 +0800
+@@ -10,6 +10,10 @@
+         <translation>Moderne modus</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Moderne modus</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Efficiënte modus</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_pl.ts post13/panels/dock/translations/org.deepin.ds.dock_pl.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_pl.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_pl.ts	2026-12-10 21:32:20.186510556 +0800
+@@ -10,6 +10,10 @@
+         <translation>Tryb modny</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Tryb modny</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Tryb wydajny</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_pt_BR.ts post13/panels/dock/translations/org.deepin.ds.dock_pt_BR.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_pt_BR.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_pt_BR.ts	2026-12-10 21:32:20.186529990 +0800
+@@ -10,6 +10,10 @@
+         <translation>Fashion</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Eficiente</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_pt.ts post13/panels/dock/translations/org.deepin.ds.dock_pt.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_pt.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_pt.ts	2026-12-10 21:32:20.186548487 +0800
+@@ -10,6 +10,10 @@
+         <translation>Modo Elegante</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Modo Elegante</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Modo Eficiente</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_ru.ts post13/panels/dock/translations/org.deepin.ds.dock_ru.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_ru.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_ru.ts	2026-12-10 21:32:20.186567105 +0800
+@@ -10,6 +10,10 @@
+         <translation>Современный Режим</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Современный Режим</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Эффективный Режим</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_sl.ts post13/panels/dock/translations/org.deepin.ds.dock_sl.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_sl.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_sl.ts	2026-12-10 21:32:20.186585289 +0800
+@@ -10,6 +10,10 @@
+         <translation>Stilska način</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Stilska način</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Eficientni način</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_sq.ts post13/panels/dock/translations/org.deepin.ds.dock_sq.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_sq.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_sq.ts	2026-12-10 21:32:20.186603807 +0800
+@@ -10,6 +10,10 @@
+         <translation>Mënyra Modë</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Mënyra Modë</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Mënyra Efikase</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_sv.ts post13/panels/dock/translations/org.deepin.ds.dock_sv.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_sv.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_sv.ts	2026-12-10 21:32:20.186621826 +0800
+@@ -10,6 +10,10 @@
+         <translation type="unfinished"/>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"/>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_th.ts post13/panels/dock/translations/org.deepin.ds.dock_th.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_th.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_th.ts	2026-12-10 21:32:20.186640654 +0800
+@@ -10,6 +10,10 @@
+         <translation type="unfinished"/>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Fashion Mode</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"/>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_tr.ts post13/panels/dock/translations/org.deepin.ds.dock_tr.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_tr.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_tr.ts	2026-12-10 21:32:20.186658714 +0800
+@@ -10,6 +10,10 @@
+         <translation>Moda Kipi</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Moda Kipi</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Verimli Kip</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock.ts post13/panels/dock/translations/org.deepin.ds.dock.ts
+--- a/panels/dock/translations/org.deepin.ds.dock.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock.ts	2026-12-10 21:32:20.186679027 +0800
+@@ -12,6 +12,10 @@
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_uk.ts post13/panels/dock/translations/org.deepin.ds.dock_uk.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_uk.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_uk.ts	2026-12-10 21:32:20.186698621 +0800
+@@ -10,6 +10,10 @@
+         <translation>Модний режим</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Модний режим</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Практичний режим</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_vi.ts post13/panels/dock/translations/org.deepin.ds.dock_vi.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_vi.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_vi.ts	2026-12-10 21:32:20.186716971 +0800
+@@ -10,6 +10,10 @@
+         <translation>Chế độ thời trang</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2 Chế độ thời trang</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>Chế độ hiệu quả</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_zh_CN.ts post13/panels/dock/translations/org.deepin.ds.dock_zh_CN.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_zh_CN.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_zh_CN.ts	2026-12-10 21:32:20.186735219 +0800
+@@ -10,6 +10,10 @@
+         <translation>时尚模式</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2时尚模式</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>高效模式</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_zh_HK.ts post13/panels/dock/translations/org.deepin.ds.dock_zh_HK.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_zh_HK.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_zh_HK.ts	2026-12-10 21:32:20.186754756 +0800
+@@ -10,6 +10,10 @@
+         <translation>時尚模式</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2時尚模式</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>高效模式</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/translations/org.deepin.ds.dock_zh_TW.ts post13/panels/dock/translations/org.deepin.ds.dock_zh_TW.ts
+--- a/panels/dock/translations/org.deepin.ds.dock_zh_TW.ts	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/translations/org.deepin.ds.dock_zh_TW.ts	2026-12-10 21:32:20.186773289 +0800
+@@ -10,6 +10,10 @@
+         <translation>時尚模式</translation>
+     </message>
+     <message>
++        <source>DeepinV23Beta2 Fashion Mode</source>
++        <translation>DeepinV23Beta2時尚模式</translation>
++    </message>
++    <message>
+         <source>Efficient Mode</source>
+         <translation>高效模式</translation>
+     </message>
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/tray/package/TrayContainer.qml post13/panels/dock/tray/package/TrayContainer.qml
+--- a/panels/dock/tray/package/TrayContainer.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/tray/package/TrayContainer.qml	2026-12-10 21:32:20.186804740 +0800
+@@ -79,6 +79,21 @@
+     property string color: "red"
+     property bool collapsed: false
+     property bool isHorizontal: true
++    property bool dockIslandMode: false
++    // The right island stacks the tray icon row above the clock. Both rows
++    // keep their natural size and are centered inside the island, whose
++    // width is the wider of the two rows.
++    property real datetimeExtent: 0
++    function setDateTimeWidth(width) {
++        datetimeExtent = width
++    }
++    readonly property real iconRowWidth: Math.max(1,
++        DDT.TrayItemPositionManager.visualSize.width
++            - (datetimeExtent > 0 ? datetimeExtent + DDT.TrayItemPositionManager.itemSpacing : 0))
++    readonly property real islandContentWidth: dockIslandMode && datetimeExtent > 0
++        ? Math.max(iconRowWidth, datetimeExtent) : DDT.TrayItemPositionManager.visualSize.width
++    readonly property real iconRowOffset: dockIslandMode && datetimeExtent > 0
++        ? Math.max(0, (islandContentWidth - iconRowWidth) / 2) : 0
+ 
+     readonly property int itemVisualSize: DDT.TrayItemPositionManager.itemVisualSize.width
+     readonly property int itemSpacing: DDT.TrayItemPositionManager.itemSpacing
+@@ -111,7 +126,7 @@
+     }
+ 
+     implicitWidth: width
+-    width: containerSize.width
++    width: dockIslandMode && datetimeExtent > 0 ? islandContentWidth : containerSize.width
+     implicitHeight: height
+     height: containerSize.height
+ 
+@@ -142,6 +157,9 @@
+         itemPadding: root.itemPadding
+         surfaceAcceptor: root.surfaceAcceptor
+         disableInputEvents: root.isDropping
++        dockIslandMode: root.dockIslandMode
++        islandParentWidth: root.islandContentWidth
++        iconRowOffset: root.iconRowOffset
+     }
+ 
+     // debug
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/tray/package/TrayItemDelegateChooser.qml post13/panels/dock/tray/package/TrayItemDelegateChooser.qml
+--- a/panels/dock/tray/package/TrayItemDelegateChooser.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/tray/package/TrayItemDelegateChooser.qml	2026-12-10 21:32:20.186846436 +0800
+@@ -17,12 +17,18 @@
+     required property int itemPadding
+     required property var surfaceAcceptor
+     property bool disableInputEvents
++    property bool dockIslandMode: false
++    property real islandParentWidth: 0
++    property real iconRowOffset: 0
+ 
+     role: "delegateType"
+     LQM.DelegateChoice {
+         roleValue: "dummy"
+         TrayItemPositioner {
+             Accessible.role: Accessible.Pane
++            dockIslandMode: root.dockIslandMode
++            islandParentWidth: root.islandParentWidth
++            iconRowOffset: root.iconRowOffset
+             Accessible.id: "TrayItemPositioner"
+             visualSize: dummyDelegate.visualSize
+             contentItem: DummyDelegate {
+@@ -36,6 +42,9 @@
+         roleValue: "legacy-tray-plugin"
+         TrayItemPositioner {
+             Accessible.role: Accessible.Pane
++            dockIslandMode: root.dockIslandMode
++            islandParentWidth: root.islandParentWidth
++            iconRowOffset: root.iconRowOffset
+             Accessible.id: "TraySurfacePositioner"
+             id: traySurfacePositioner
+             visualSize: traySurfaceDelegate.visualSize
+@@ -68,6 +77,9 @@
+         roleValue: "action-show-stash"
+         TrayItemPositioner {
+             Accessible.role: Accessible.Pane
++            dockIslandMode: root.dockIslandMode
++            islandParentWidth: root.islandParentWidth
++            iconRowOffset: root.iconRowOffset
+             Accessible.id: "TrayItemPositioner"
+             contentItem: ActionShowStashDelegate {
+                 Accessible.role: Accessible.Button
+@@ -79,6 +91,9 @@
+         roleValue: "action-toggle-collapse"
+         TrayItemPositioner {
+             Accessible.role: Accessible.Pane
++            dockIslandMode: root.dockIslandMode
++            islandParentWidth: root.islandParentWidth
++            iconRowOffset: root.iconRowOffset
+             Accessible.id: "TrayItemPositioner"
+             contentItem: ActionToggleCollapseDelegate {
+                 Accessible.role: Accessible.Button
+@@ -92,6 +107,9 @@
+         roleValue: "action-toggle-quick-settings"
+         TrayItemPositioner {
+             Accessible.role: Accessible.Pane
++            dockIslandMode: root.dockIslandMode
++            islandParentWidth: root.islandParentWidth
++            iconRowOffset: root.iconRowOffset
+             Accessible.id: "TrayItemPositioner"
+             visualSize: Qt.size(quickSettingsDelegate.width, quickSettingsDelegate.height)
+             ActionToggleQuickSettingsDelegate {
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/tray/package/TrayItemPositioner.qml post13/panels/dock/tray/package/TrayItemPositioner.qml
+--- a/panels/dock/tray/package/TrayItemPositioner.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/tray/package/TrayItemPositioner.qml	2026-12-10 21:32:20.186873506 +0800
+@@ -40,11 +40,47 @@
+     DDT.TrayItemPositionRegister.surfaceId: model.surfaceId
+     DDT.TrayItemPositionRegister.sectionType: model.sectionType
+ 
++    // The three-island fashion mode splits the tray island into two rows:
++    // tray icons on top and the date/time plugin below them. Both rows keep
++    // their natural size and are centered inside the island.
++    property bool dockIslandMode: false
++    property real islandParentWidth: 0
++    property real iconRowOffset: 0
++    readonly property bool isDateTimeItem: model.surfaceId.indexOf("datetime") >= 0
++    readonly property int islandRowHeight: Math.max(1, Math.floor(DDT.TrayItemPositionManager.dockHeight / 2))
++
++    function findTrayContainer() {
++        let p = parent
++        while (p) {
++            if (typeof p.setDateTimeWidth === "function")
++                return p
++            p = p.parent
++        }
++        return null
++    }
++    function updateDateTimeWidth() {
++        if (!isDateTimeItem)
++            return
++        const container = findTrayContainer()
++        if (container)
++            container.setDateTimeWidth(width)
++    }
++    onWidthChanged: updateDateTimeWidth()
++    Component.onCompleted: updateDateTimeWidth()
++
+     width: visualSize.width !== 0 ? visualSize.width : DDT.TrayItemPositionManager.itemVisualSize.width
+     height: visualSize.height !== 0 ? visualSize.height : DDT.TrayItemPositionManager.itemVisualSize.height
+ 
+-    x: visualPosition.x
+-    y: visualPosition.y
++    x: dockIslandMode
++        ? (isDateTimeItem
++            ? Math.max(0, Math.round((islandParentWidth - width) / 2))
++            : visualPosition.x + iconRowOffset)
++        : visualPosition.x
++    y: dockIslandMode
++        ? (isDateTimeItem
++            ? islandRowHeight + Math.max(0, Math.round((islandRowHeight - height) / 2))
++            : Math.max(0, Math.round((islandRowHeight - height) / 2)))
++        : visualPosition.y
+     Behavior on x {
+         enabled: isHorizontal && animationEnable
+         NumberAnimation { duration: 200; easing.type: collapsed || !DDT.TraySortOrderModel.isCollapsing ? Easing.OutQuad : Easing.InQuad }
+diff -ruN '--exclude=*.orig' '--exclude=*.rej' pre13/panels/dock/tray/package/tray.qml post13/panels/dock/tray/package/tray.qml
+--- a/panels/dock/tray/package/tray.qml	2026-12-10 17:40:24.000000000 +0800
++++ b/panels/dock/tray/package/tray.qml	2026-12-10 21:32:20.186902614 +0800
+@@ -19,6 +19,8 @@
+     readonly property int nextAppletSpacing: 6
+     property bool useColumnLayout: Panel.rootObject.positionForAnimation % 2
+     property int dockOrder: 25
++    // The three-island fashion mode stacks the tray icons above the clock.
++    readonly property bool dockIslandMode: Panel.itemAlignment === 3
+     readonly property string quickpanelTrayItemPluginId: "sound"
+     readonly property var filterTrayPlugins: [quickpanelTrayItemPluginId]
+ 
+@@ -144,6 +146,7 @@
+         Accessible.id: "TrayContainter"
+         id: trayContainter
+         isHorizontal: !tray.useColumnLayout
++        dockIslandMode: tray.dockIslandMode
+         model: DDT.TraySortOrderModel
+         collapsed: DDT.TraySortOrderModel.collapsed
+         trayHeight: Panel.rootObject.dockSize
