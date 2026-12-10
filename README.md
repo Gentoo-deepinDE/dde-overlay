@@ -12,7 +12,7 @@ ship the closed-source Deepin services.
 | Component | Choice |
 |---|---|
 | Release line | Deepin 25 community DDE 6.2.x |
-| Toolkit | Qt 6.11, DTK 6.x |
+| Toolkit | Qt 6.12, DTK 6.x |
 | Compiler | GCC / libstdc++ (userspace only) |
 | X11 session | LightDM + `dde-session` + `dde-shell` + `kwin_x11` |
 | Wayland session | `ddm` + `treeland` + `dde-shell` |
@@ -62,8 +62,8 @@ eix --category dde-base
 ## Requirements
 
 - GCC with libstdc++ for every userspace package; clang is unsupported.
-- Qt 6.11 and the matching Qt WebEngine for the Markdown preview in
-  `deepin-editor`.
+- Qt 6.12 and the matching Qt WebEngine (6.140) for the Markdown preview
+  in `deepin-editor`.
 - `dev-qt/qtwebengine` is a full Chromium build. The first install needs
   significant time, RAM and disk space.
 
