@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake
+inherit cmake udev
 
 DESCRIPTION="Deepin desktop application"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-diskmanager"
@@ -61,10 +61,28 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
-	# Some deepin CMake files hardcode DESTINATION "lib"; Gentoo requires lib64.
-	if [[ -d ${ED}/usr/lib && ! -L ${ED}/usr/lib ]]; then
+	# Gentoo keeps executables in lib64, but systemd and udev only scan
+	# /usr/lib/systemd and /usr/lib/udev.  Move the daemon only and keep the
+	# unit and udev rule where their consumers look for them.
+	if [[ -d ${ED}/usr/lib/deepin-daemon ]]; then
 		mkdir -p "${ED}/usr/lib64" || die
-		cp -a "${ED}"/usr/lib/. "${ED}"/usr/lib64/ || die
-		rm -rf "${ED}/usr/lib" || die
+		mv "${ED}/usr/lib/deepin-daemon" "${ED}/usr/lib64/" || die
 	fi
+
+	# The authentication proxy, the systemd unit and the D-Bus service all
+	# hardcode the Debian libexec path.  Point them at the lib64 copy and
+	# allow systemd to execute it from there.
+	local f
+	for f in \
+		"${ED}/usr/bin/deepin-diskmanager-authenticateProxy" \
+		"${ED}/usr/lib/systemd/system/diskmanager-daemon.service" \
+		"${ED}/usr/share/dbus-1/system-services/com.deepin.diskmanager.service"; do
+		sed -i 's|/usr/lib/deepin-daemon/deepin-diskmanager-service|/usr/lib64/deepin-daemon/deepin-diskmanager-service|g' "${f}" || die
+	done
+	sed -i 's|^ExecPaths=.*|ExecPaths=/usr/bin /usr/sbin /bin /sbin /lib /lib64 /usr/lib /usr/lib64 /proc /sys|' \
+		"${ED}/usr/lib/systemd/system/diskmanager-daemon.service" || die
+}
+
+pkg_postinst() {
+	udev_reload
 }
