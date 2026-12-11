@@ -1,0 +1,35 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Wait for the Wayland socket and bound the start limit
+
+The loader used to abort during login because the session compositor socket
+did not exist yet.  Six such aborts against StartLimitIntervalSec=infinity
+disabled the unit for the rest of the session: manual "systemctl restart"
+was refused and only "reset-failed" helped.
+
+Wait for the socket in an ExecStartPre and give the start limit a bounded
+window so a later start can still succeed.
+
+--- a/systemd/dde-tray-loader@.service.in
++++ b/systemd/dde-tray-loader@.service.in
+@@ -8,12 +8,19 @@
+ PartOf=dde-tray-loader.target
+ After=dde-tray-loader.target
+ # Match the former dock supervisor: one initial start and at most five crash
+-# retries per dock lifetime. dde-shell@DDE.service resets this counter on start.
+-StartLimitIntervalSec=infinity
++# retries in a short window. The window used to be infinite, which meant a
++# compositor that was not ready yet could disable the tray until the next
++# login even after the session was healthy again.
++StartLimitIntervalSec=120s
+ StartLimitBurst=6
+ 
+ [Service]
+ Type=simple
++# dde-shell@DDE.service is Type=simple, so ordering only guarantees that the
++# dock process was exec'd, not that its Wayland socket exists. Starting the
++# loader too early aborts Qt and burned the whole start limit in a few
++# seconds, leaving the tray empty for the rest of the session.
++ExecStartPre=/bin/sh -c 'for i in $(seq 1 300); do [ -S "${XDG_RUNTIME_DIR}/${WAYLAND_DISPLAY:-wayland-0}" ] && exit 0; sleep 0.1; done; echo "Wayland socket ${WAYLAND_DISPLAY:-wayland-0} not ready" >&2; exit 1'
+ # Resolve the group once in the loader; empty groups exit successfully.
+ ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/trayplugin-loader --group %i -platform wayland
+ # Normal exits (including nonzero codes) and explicit TERM/KILL do not restart.
