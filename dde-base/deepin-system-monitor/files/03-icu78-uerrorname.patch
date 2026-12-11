@@ -1,0 +1,17 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: ICU 78: do not undefine the u_errorName entry point
+
+ICU declares u_errorName through U_ICU_ENTRY_POINT_RENAME, which maps it
+to a versioned symbol (u_errorName_78 in ICU 78).  Undefining the macro
+leaves no declaration at all, so the local UERRORNAME macro expands to an
+undeclared name.  Keep the ICU macro.
+
+--- a/deepin-system-monitor-main/common/han_latin.cpp
++++ b/deepin-system-monitor-main/common/han_latin.cpp
+@@ -30,7 +30,6 @@
+ 
+     std::string pre {}, post {};
+-#undef u_errorName
+ #define UERRORNAME u_errorName
+     errbuf = QString(
+                      "Error[%1]: %2 convert %3 to PINYIN failed. [line:%4 offset:%5 "

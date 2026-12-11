@@ -35,13 +35,10 @@ BDEPEND="
 PATCHES=(
 	"${FILESDIR}/01-skip-ts-convert.patch"
 	"${FILESDIR}/02-tray-icon-size.patch"
+	"${FILESDIR}/03-icu78-uerrorname.patch"
 )
 
 src_prepare() {
-	# ICU 78 no longer provides the versioned u_errorName_78 symbol that
-	# this file's local UERRORNAME macro expands to.
-	sed -i 's/^#define UERRORNAME .*/#define UERRORNAME u_errorName/' \
-		deepin-system-monitor-main/common/han_latin.cpp || die
 	cmake_src_prepare
 }
 
