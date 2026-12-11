@@ -22,6 +22,10 @@ BDEPEND="
 	dev-build/ninja
 "
 
+PATCHES=(
+	"${FILESDIR}/01-qt6-only.patch"
+)
+
 src_prepare() {
 	# Only build libimagevisualresult here; libimageviewer has extra
 	# dependencies and is not needed by deepin-camera.

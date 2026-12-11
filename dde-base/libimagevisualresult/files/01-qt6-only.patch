@@ -1,0 +1,21 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Build only one Qt flavour
+
+The top-level CMakeLists includes the Qt 6 fragment when Qt 6 is found but
+then unconditionally includes the Qt 5 fragment as well.  When both Qt
+flavours are installed (as on Ubuntu) this builds and installs two
+libraries with different names, and the Qt 5 one shadows the intended
+Qt 6 package contents.  Pick exactly one flavour.
+
+--- a/libimagevisualresult/CMakeLists.txt
++++ b/libimagevisualresult/CMakeLists.txt
+@@ -1,7 +1,5 @@
+ if(SUPPORT_QT6)
+     include(libimagevisualresult-qt6.cmake)
++else()
++    include(libimagevisualresult-qt5.cmake)
+ endif()
+-
+-
+-include(libimagevisualresult-qt5.cmake)
+-
