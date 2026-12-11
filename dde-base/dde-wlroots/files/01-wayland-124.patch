@@ -1,0 +1,25 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Accept the Wayland stack shipped by Ubuntu 26.04
+
+Ubuntu resolute provides wayland 1.24.0 and wayland-protocols 1.47.  The
+source asks for 1.26.0/1.49, which those packages cannot satisfy.  Lower
+the floors to the versions that are actually available.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -71,12 +71,12 @@
+ include(CheckCSourceCompiles)
+ include(TestBigEndian)
+ 
+-pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server>=1.26.0)
++pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server>=1.24.0)
+ pkg_check_modules(LIBDRM REQUIRED IMPORTED_TARGET libdrm>=2.4.134)
+ pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
+ pkg_check_modules(PIXMAN REQUIRED IMPORTED_TARGET pixman-1>=0.46.4)
+-pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.49)
+-pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client>=1.26.0)
++pkg_check_modules(WAYLAND_PROTOCOLS REQUIRED wayland-protocols>=1.47)
++pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client>=1.24.0)
+ pkg_check_modules(WAYLAND_SCANNER_PC REQUIRED wayland-scanner)
+ 
+ pkg_get_variable(WAYLAND_PROTOCOLS_DATADIR wayland-protocols pkgdatadir)
