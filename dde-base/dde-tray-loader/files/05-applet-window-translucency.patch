@@ -1,0 +1,68 @@
+diff --git a/src/loader/pluginitem.cpp b/src/loader/pluginitem.cpp
+index ee6151b..ffa238f 100644
+--- a/src/loader/pluginitem.cpp
++++ b/src/loader/pluginitem.cpp
+@@ -95,9 +95,7 @@ QWidget *PluginItem::itemPopupApplet()
+ 
+         dock::WidgetPlugin::updateDockContainerState(m_pluginsItemInterface, true);
+ 
+-        popup->setParent(nullptr);
+-        popup->setAttribute(Qt::WA_TranslucentBackground);
+-        popup->winId();
++        dock::WidgetPlugin::prepareAppletWindow(popup);
+ 
+         auto pluginPopup = Plugin::PluginPopup::get(popup->windowHandle());
+         connect(pluginPopup, &Plugin::PluginPopup::eventGeometry, this, &PluginItem::updatePopupSize);
+diff --git a/src/loader/widgetplugin.cpp b/src/loader/widgetplugin.cpp
+index 75a7037..cccfbe9 100644
+--- a/src/loader/widgetplugin.cpp
++++ b/src/loader/widgetplugin.cpp
+@@ -261,6 +261,25 @@ void WidgetPlugin::requestRefreshWindowVisible(PluginsItemInterface * const item
+     Q_UNUSED(itemKey)
+ }
+ 
++void WidgetPlugin::prepareAppletWindow(QWidget *appletWidget)
++{
++    if (!appletWidget)
++        return;
++
++    // Some plugins (for example Bluetooth) return an applet that is still a
++    // child of the plugin's item widget.  Set the attribute before reparenting,
++    // because setParent() may create the native window.  It must also be set
++    // before winId(): WA_TranslucentBackground selects the ARGB surface format
++    // and has no effect on an already-created native window (Qt 6.11).
++    appletWidget->setAttribute(Qt::WA_TranslucentBackground);
++    if (appletWidget->parentWidget())
++        appletWidget->setParent(nullptr);
++
++    // Create the top-level native window only after the surface format has
++    // been selected.
++    appletWidget->winId();
++}
++
+ void WidgetPlugin::requestSetAppletVisible(PluginsItemInterface * const itemInter, const QString &itemKey, const bool visible)
+ {
+     QWidget* appletWidget = itemInter->itemPopupApplet(itemKey);
+@@ -293,9 +312,7 @@ void WidgetPlugin::requestSetAppletVisible(PluginsItemInterface * const itemInte
+             Plugin::PluginPopup::remove(appletWidget->windowHandle());
+         }
+ 
+-        appletWidget->winId();
+-        appletWidget->setParent(nullptr);
+-        appletWidget->setAttribute(Qt::WA_TranslucentBackground);
++        prepareAppletWindow(appletWidget);
+ 
+         bool hasCreated = Plugin::PluginPopup::contains(appletWidget->windowHandle());
+         auto pluginPopup = Plugin::PluginPopup::get(appletWidget->windowHandle());
+diff --git a/src/loader/widgetplugin.h b/src/loader/widgetplugin.h
+index 90fe51a..2c68dcc 100644
+--- a/src/loader/widgetplugin.h
++++ b/src/loader/widgetplugin.h
+@@ -42,6 +42,7 @@ public:
+     static void updateDockContainerState(PluginsItemInterface *itemInter, bool onDock);
+     static QString activeStateMessage(bool isActive);
+     static QString cardOrderMessage(int order);
++    static void prepareAppletWindow(QWidget *appletWidget);
+ public Q_SLOTS:
+     void onDockColorThemeChanged(uint32_t type);
+     void onDockPositionChanged(uint32_t position);

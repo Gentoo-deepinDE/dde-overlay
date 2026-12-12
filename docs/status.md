@@ -55,6 +55,16 @@ do not enable a window-wide blur.
 
 ## Current highlights
 
+- 2026-12-13 Fedora DDE sync: `dtkcore`/`dtkgui`/`dtkwidget`
+  6.7.56 (Fedora 6.7.56), `deepin-service-manager`,
+  `dde-application-manager`, `dde-session`, `dde-network-core` and
+  `dde-tray-loader` 6.3.0 (Fedora 6.3.0-1), plus
+  `dde-file-manager` 6.6.13-r3 (Fedora 6.6.13-3: install
+  `dde-property-dialog` as a program).  The tray loader keeps the
+  local clock, start-limit and system-monitor patches and adds Fedora's
+  applet-window translucency fix.  `dde-network-core` 6.3.0 has its own
+  stock-NetworkManager compat layer, so the old NM `flags` patch is
+  retired.
 - 2026-12-10 Qt 6.12 migration: the overlay now builds against Qt 6.12.1.
   The existing Qt 6.12 patches (dtkdeclarative palette, dtkwidget
   no-qcups-private, dde-launchpad QVariant comparison, dde-file-manager
