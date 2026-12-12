@@ -1,0 +1,24 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Dock the system monitor widget by default
+
+--- a/plugins/dde-dock/configs/org.deepin.dde.dock.plugin.common.json	2026-12-12 20:05:21.952357331 +0800
++++ b/plugins/dde-dock/configs/org.deepin.dde.dock.plugin.common.json	2026-12-12 20:05:21.982536326 +0800
+@@ -8,7 +8,8 @@
+                 "show-desktop",
+                 "battery",
+                 "shutdown",
+-                "datetime"
++                "datetime",
++                "system-monitor"
+             ],
+             "serial": 0,
+             "flags": [],
+@@ -20,7 +21,7 @@
+             "visibility": "public"
+         },
+         "pluginsOrder": {
+-            "value": "{\"2\": [\"dde-tray\", \"network-item-key\", \"dde-quick-panel\", \"AiAssistant\", \"notifications\", \"power\", \"shutdown\"], \"3\": [ \"show-desktop\", \"multitasking\" ], \"7\": [ \"datetime\", \"trash\" ] }",
++            "value": "{\"2\":[\"dde-tray\",\"network-item-key\",\"dde-quick-panel\",\"AiAssistant\",\"notifications\",\"power\",\"shutdown\"],\"3\":[\"show-desktop\",\"multitasking\",\"system-monitor\"],\"7\":[\"datetime\",\"trash\"]}",
+             "serial": 0,
+             "flags": [],
+             "name": "Plguins order",
