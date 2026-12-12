@@ -8,7 +8,7 @@ Subject: Bound the tray loader start limit
  # Match the former dock supervisor: one initial start and at most five crash
  # retries per dock lifetime. dde-shell@DDE.service resets this counter on start.
 -StartLimitIntervalSec=infinity
-+StartLimitIntervalSec=120s
- StartLimitBurst=6
++StartLimitIntervalSec=0
+ StartLimitBurst=0
  
  [Service]
