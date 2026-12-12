@@ -1,6 +1,6 @@
 # Status
 
-This overlay tracks the Deepin 25 community DDE 6.2.x stack on Gentoo for
+This overlay tracks the Deepin 25 community DDE 6.3.x stack on Gentoo for
 X11 and Wayland sessions.
 
 ## Session model

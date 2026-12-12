@@ -1,23 +1,54 @@
 # dde-overlay
 
-Gentoo overlay for the **Deepin 25 community DDE 6.2.x** desktop on X11 and
+Gentoo overlay for the **Deepin 25 community DDE 6.3.x** desktop on X11 and
 Wayland.
 
-The overlay packages the community DDE 6.2.x stack and the Qt 6 / DTK 6
+The overlay packages the community DDE 6.3.x stack and the Qt 6 / DTK 6
 libraries it depends on. It targets the community edition only and does not
-ship the closed-source Deepin services.
+ship the closed-source Deepin services.  The current snapshot follows the
+2026-12-13 Fedora DDE Remix update.
 
 ## Target stack
 
 | Component | Choice |
 |---|---|
-| Release line | Deepin 25 community DDE 6.2.x |
-| Toolkit | Qt 6.12, DTK 6.x |
+| Release line | Deepin 25 community DDE 6.3.x |
+| Toolkit | Qt 6.12, DTK 6.7.56 |
 | Compiler | GCC / libstdc++ (userspace only) |
 | X11 session | LightDM + `dde-session` + `dde-shell` + `kwin_x11` |
 | Wayland session | `ddm` + `treeland` + `dde-shell` |
 
 The kernel is outside this overlay and may still be built with LLVM/clang.
+
+## Upstreams
+
+The overlay receives changes through two paths: directly from Deepin
+official, and through the Fedora DDE Remix port.
+
+```text
+Deepin official
+  https://github.com/linuxdeepin
+        │
+        ├──────────────────────────────┐
+        │ original source              │ original source
+        ▼                              │
+Fedora DDE Remix                       │
+  https://github.com/Fedora-Remix-DDE  │
+        │ Qt 6 port, Fedora fixes      │
+        ▼                              ▼
+Gentoo-deepinDE/dde-overlay  (this repository)
+  https://github.com/Gentoo-deepinDE/dde-overlay
+        │ versions, snapshots, patches and build decisions
+        ▼
+Gentoo-deepinDE/ubuntu-dde
+  https://github.com/Gentoo-deepinDE/ubuntu-dde
+        Debian/Ubuntu packaging + Ubuntu archive Qt 6
+```
+
+Versions, source snapshots, patches and build decisions are made in this
+overlay first.  `ubuntu-dde` consumes the same snapshots and adds the
+Debian/Ubuntu packaging; it does not pull from the upstream projects
+independently.
 
 ## Installation
 
