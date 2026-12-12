@@ -1,14 +1,16 @@
 From: Up-Inhalchu <wang2020aa@outlook.com>
-Subject: Bound the tray loader start limit
+Subject: Never disable the tray with a start limit
 
---- a/systemd/dde-tray-loader@.service.in	2026-12-12 14:26:04.009914843 +0800
-+++ b/systemd/dde-tray-loader@.service.in	2026-12-12 14:26:04.012060417 +0800
-@@ -9,7 +9,7 @@
+--- a/systemd/dde-tray-loader@.service.in	2026-12-12 16:37:10.432778025 +0800
++++ b/systemd/dde-tray-loader@.service.in	2026-12-12 16:37:10.433883118 +0800
+@@ -9,8 +9,8 @@
  After=dde-tray-loader.target
  # Match the former dock supervisor: one initial start and at most five crash
  # retries per dock lifetime. dde-shell@DDE.service resets this counter on start.
 -StartLimitIntervalSec=infinity
+-StartLimitBurst=6
 +StartLimitIntervalSec=0
- StartLimitBurst=0
++StartLimitBurst=0
  
  [Service]
+ Type=simple
