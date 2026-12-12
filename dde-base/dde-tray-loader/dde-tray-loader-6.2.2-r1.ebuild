@@ -51,7 +51,8 @@ BDEPEND="
 "
 
 PATCHES=(
-	"${FILESDIR}/02-wait-for-wayland-socket.patch"
+	"${FILESDIR}/02-bound-start-limit.patch"
+	"${FILESDIR}/03-datetime-single-line.patch"
 )
 
 src_configure() {

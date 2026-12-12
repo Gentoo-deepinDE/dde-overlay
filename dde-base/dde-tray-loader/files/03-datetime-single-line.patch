@@ -1,0 +1,30 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Show the clock on one line on horizontal docks
+
+The single-line layout (time then date) was gated on the fashion-mode
+message, but dde-shell never sends MSG_DOCK_FASHION_MODE, so the clock
+always stacked the time above the date.  Horizontal docks have enough
+width for one line, so allow it there regardless of fashion mode.
+
+--- a/plugins/dde-dock/datetime/datetimewidget.cpp
++++ b/plugins/dde-dock/datetime/datetimewidget.cpp
+@@ -548,20 +548,14 @@
+ bool DatetimeWidget::shouldUseSingleLine() const
+ {
+-    // 一行显示只在时尚模式下生效
+-    if (!m_fashionMode) {
+-        return false;
+-    }
+-
+     const auto position = qApp->property(PROP_POSITION).value<Dock::Position>();
+     // 左/右任务栏受限的是宽度，并排显示只会把任务栏撑宽，因此只在上/下任务栏生效
+     if (position != Dock::Top && position != Dock::Bottom) {
+         return false;
+     }
+ 
+-    return availableHeight() <= SINGLE_LINE_MAX_AVAILABLE_HEIGHT;
++    return true;
+ }
+ 
+ /**
+  * @brief DatetimeWidget::adjustLayout 按可用高度在两行（时间在上、日期在下）

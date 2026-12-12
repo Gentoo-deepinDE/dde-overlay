@@ -1,0 +1,57 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Build when the Vulkan renderer is disabled
+
+Treeland disables the Vulkan renderer on Qt < 6.11, which leaves
+WLR_HAVE_VULKAN_RENDERER undefined for the compilation units.  wlr_all.h
+then stops including wlr/render/vulkan.h, but several call sites still use
+wlr_renderer_is_vk(), and rendererGetRenderFormats() is defined inside the
+ENABLE_VULKAN_RENDER block while being used outside of it.  Include the
+header unconditionally (dde-wlroots installs it in every configuration) and
+keep the format helper available.
+
+--- a/waylib/src/server/kernel/wlr_all.h
++++ b/waylib/src/server/kernel/wlr_all.h
+@@ -72,9 +72,7 @@
+ #include <wlr/render/interface.h>
+ #include <wlr/render/pixman.h>
+ #include <wlr/render/swapchain.h>
+-#if defined(WLR_HAVE_VULKAN_RENDERER)
+ #include <wlr/render/vulkan.h>
+-#endif
+ #include <wlr/render/wlr_renderer.h>
+ #include <wlr/render/wlr_texture.h>
+ #include <wlr/types/wlr_alpha_modifier_v1.h>
+--- a/waylib/src/server/qtquick/wrenderhelper.cpp
++++ b/waylib/src/server/qtquick/wrenderhelper.cpp
+@@ -2406,6 +2406,15 @@
+     return software;
+ }
+ 
++// Same private-renderer access as WOutput::createSwapchain(); the public
++// wlr_renderer_get_render_formats() declaration is not part of wlr_all.h.
++static const wlr_drm_format_set *rendererGetRenderFormats(wlr_renderer *renderer)
++{
++    if (!renderer || !renderer->impl || !renderer->impl->get_render_formats)
++        return nullptr;
++    return renderer->impl->get_render_formats(renderer);
++}
++
+ #ifdef ENABLE_VULKAN_RENDER
+ 
+ static bool vulkanDeviceHasExtension(VkPhysicalDevice phdev, const char *name)
+@@ -2428,15 +2437,6 @@
+     return false;
+ }
+ 
+-// Same private-renderer access as WOutput::createSwapchain(); the public
+-// wlr_renderer_get_render_formats() declaration is not part of wlr_all.h.
+-static const wlr_drm_format_set *rendererGetRenderFormats(wlr_renderer *renderer)
+-{
+-    if (!renderer || !renderer->impl || !renderer->impl->get_render_formats)
+-        return nullptr;
+-    return renderer->impl->get_render_formats(renderer);
+-}
+-
+ static bool probeVulkanDevice(wlr_renderer *renderer, WRenderHelper::RendererBackendInfo *info)
+ {
+     Q_ASSERT(renderer && wlr_renderer_is_vk(renderer));

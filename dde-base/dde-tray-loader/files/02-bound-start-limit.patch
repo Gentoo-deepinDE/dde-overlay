@@ -1,0 +1,26 @@
+From: Up-Inhalchu <wang2020aa@outlook.com>
+Subject: Bound the tray loader start limit
+
+The unit used StartLimitIntervalSec=infinity, so six aborts during login
+(the compositor socket may not exist yet) disabled the tray and its clock
+applet until the next login; even "systemctl restart" was refused and only
+"reset-failed" helped.  Give the limit a bounded window so systemd keeps
+retrying until the dock is ready.  Do not wait in ExecStartPre: the needed
+socket differs between X11 and Wayland sessions.
+
+--- a/systemd/dde-tray-loader@.service.in
++++ b/systemd/dde-tray-loader@.service.in
+@@ -8,11 +8,13 @@
+ PartOf=dde-tray-loader.target
+ After=dde-tray-loader.target
+ # Match the former dock supervisor: one initial start and at most five crash
+-# retries per dock lifetime. dde-shell@DDE.service resets this counter on start.
+-StartLimitIntervalSec=infinity
++# retries in a bounded window.  An infinite window meant an early crash loop
++# disabled the tray and the clock applet for the rest of the session.
++StartLimitIntervalSec=120s
+ StartLimitBurst=6
+ 
+ [Service]
+ Type=simple
+ # Resolve the group once in the loader; empty groups exit successfully.
