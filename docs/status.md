@@ -55,6 +55,11 @@ do not enable a window-wide blur.
 
 ## Current highlights
 
+- 2026-12-13 Qt 6.12 dock right-click fix: `dde-shell` 6.3.0-r2 makes
+  `MenuHelper` accept the platform menu object without a typed `Menu`
+  parameter, and loads the dock/app context-menu Loaders eagerly with a
+  pending-open fallback.  Under Qt 6.12 the typed parameter coerced the
+  valid `QPlatformMenu` to null, so right-clicking dock icons did nothing.
 - 2026-12-13 Fedora DDE sync: `dtkcore`/`dtkgui`/`dtkwidget`
   6.7.56 (Fedora 6.7.56), `deepin-service-manager`,
   `dde-application-manager`, `dde-session`, `dde-network-core` and

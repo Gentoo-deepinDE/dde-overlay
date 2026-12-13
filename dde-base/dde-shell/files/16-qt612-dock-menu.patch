@@ -1,0 +1,100 @@
+diff --git a/panels/dock/MenuHelper.qml b/panels/dock/MenuHelper.qml
+index 4bacac4..06b6269 100644
+--- a/panels/dock/MenuHelper.qml
++++ b/panels/dock/MenuHelper.qml
+@@ -7,7 +7,7 @@ import QtQuick
+ import Qt.labs.platform
+ 
+ Item {
+-    property Menu activeMenu: null
++    property var activeMenu: null
+     
+     signal menuClosed()
+     Connections {
+@@ -17,14 +17,14 @@ Item {
+             menuClosed()
+         }
+     }
+-    function openMenu(menu: Menu) {
++    function openMenu(menu) {
+         if (activeMenu) {
+             activeMenu.close()
+         }
+         activeMenu = menu
+         menu.open()
+     }
+-    function closeMenu(menu: Menu) {
++    function closeMenu(menu) {
+         menu.close()
+     }
+     function closeCurrent() {
+diff --git a/panels/dock/package/main.qml b/panels/dock/package/main.qml
+index d402293..ca4a5e1 100644
+--- a/panels/dock/package/main.qml
++++ b/panels/dock/package/main.qml
+@@ -218,7 +218,12 @@ Window {
+         Panel.requestClosePopup()
+         viewDeactivated()
+         hideTimer.stop()
+-        MenuHelper.openMenu(dockMenuLoader.item)
++        if (dockMenuLoader.status === Loader.Ready && dockMenuLoader.item) {
++            MenuHelper.openMenu(dockMenuLoader.item)
++        } else {
++            dockMenuLoader.pendingOpen = true
++            dockMenuLoader.active = true
++        }
+     }
+ 
+     DLayerShellWindow.anchors: (fashionDock.enabled || modeTransition.transitionActive) && !useFullWidthWindow
+@@ -550,7 +555,14 @@ Window {
+ 
+     Loader {
+         id: dockMenuLoader
+-        active: false
++        active: true
++        property bool pendingOpen: false
++        onLoaded: {
++            if (pendingOpen && item) {
++                pendingOpen = false
++                MenuHelper.openMenu(item)
++            }
++        }
+         sourceComponent: LP.Menu {
+             id: dockMenu
+             MutuallyExclusiveMenu {
+diff --git a/panels/dock/taskmanager/package/AppItem.qml b/panels/dock/taskmanager/package/AppItem.qml
+index 9e453c1..40dbbe8 100644
+--- a/panels/dock/taskmanager/package/AppItem.qml
++++ b/panels/dock/taskmanager/package/AppItem.qml
+@@ -502,8 +502,15 @@ Item {
+ 
+     Loader {
+         id: contextMenuLoader
+-        active: false
++        active: true
+         property bool trashEmpty: true
++        property bool pendingOpen: false
++        onLoaded: {
++            if (pendingOpen && item) {
++                pendingOpen = false
++                MenuHelper.openMenu(item)
++            }
++        }
+         sourceComponent: LP.Menu {
+             id: contextMenu
+             onAboutToHide: Qt.callLater(function() {
+@@ -612,8 +619,12 @@ Item {
+             return
+         }
+         contextMenuLoader.trashEmpty = TaskManager.isTrashEmpty()
+-        contextMenuLoader.active = true
+-        MenuHelper.openMenu(contextMenuLoader.item)
++        if (contextMenuLoader.status === Loader.Ready && contextMenuLoader.item) {
++            MenuHelper.openMenu(contextMenuLoader.item)
++        } else {
++            contextMenuLoader.pendingOpen = true
++            contextMenuLoader.active = true
++        }
+     }
+ 
+     MouseArea {
