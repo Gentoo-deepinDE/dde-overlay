@@ -1,0 +1,10 @@
+--- a/panels/dock/frame/CMakeLists.txt
++++ b/panels/dock/frame/CMakeLists.txt
+@@ -42,7 +42,6 @@
+ 
+ target_compile_definitions(dde-shell-dock PRIVATE
+     DDE_SHELL_PLUGIN_INSTALL_DIR="${CMAKE_INSTALL_PREFIX}/${DDE_SHELL_PLUGIN_INSTALL_DIR}"
+-    DS_LIB
+ )
+ 
+ install(TARGETS dde-shell-dock EXPORT DDEShellDockTargets DESTINATION "${LIB_INSTALL_DIR}" PUBLIC_HEADER DESTINATION "${INCLUDE_INSTALL_DIR}/dock")

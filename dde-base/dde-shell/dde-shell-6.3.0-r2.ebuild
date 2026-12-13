@@ -11,7 +11,10 @@ SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/${PV}/${PN}-${PV}.tar.
 
 S="${WORKDIR}/${PN}-${PV}"
 
-PATCHES=( "${FILESDIR}/16-qt612-dock-menu.patch" )
+PATCHES=(
+	"${FILESDIR}/16-qt612-dock-menu.patch"
+	"${FILESDIR}/17-dock-frame-drop-ds-lib.patch"
+)
 
 # Source snapshot with all overlay patches merged:
 # https://github.com/Gentoo-deepinDE/dde-shell/tree/6.3.0
