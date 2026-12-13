@@ -7,14 +7,9 @@ inherit cmake
 
 DESCRIPTION="Deepin DDE shell (X11 and Wayland panels)"
 HOMEPAGE="https://github.com/linuxdeepin/dde-shell"
-SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${PN}-${PV}.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/6.3.0-r2/${PN}-6.3.0-r2.tar.gz -> ${PN}-6.3.0-r2.tar.gz"
 
-S="${WORKDIR}/${PN}-${PV}"
-
-PATCHES=(
-	"${FILESDIR}/16-qt612-dock-menu.patch"
-	"${FILESDIR}/17-dock-frame-drop-ds-lib.patch"
-)
+S="${WORKDIR}/${PN}-6.3.0-r2"
 
 # Source snapshot with all overlay patches merged:
 # https://github.com/Gentoo-deepinDE/dde-shell/tree/6.3.0
