@@ -7,16 +7,22 @@ inherit cmake
 
 DESCRIPTION="Deepin Control Center"
 HOMEPAGE="https://github.com/linuxdeepin/dde-control-center"
-SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/6.3.0-r2/${PN}-6.3.0-r2.tar.gz -> ${PN}-6.3.0-r2.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/6.3.0/${PN}-6.3.0.tar.gz -> ${PN}-6.3.0.tar.gz"
 
-S="${WORKDIR}/${PN}-6.3.0-r2"
+S="${WORKDIR}/${PN}-6.3.0"
 
 # Source snapshot with Wobbly, fourth dock mode and Qt 6.10 fixes merged:
-# https://github.com/Gentoo-deepinDE/dde-control-center/tree/6.3.0-r2-r2
+# https://github.com/Gentoo-deepinDE/dde-control-center/tree/6.3.0
 
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"
+
+PATCHES=(
+	# Read the Treeland font state from the compositor; only commit font
+	# size/family changes once the page is initialized.
+	"${FILESDIR}/09-treeland-font-state.patch"
+)
 
 RDEPEND="
 	app-crypt/libsecret
