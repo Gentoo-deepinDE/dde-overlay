@@ -3,7 +3,6 @@
 
 EAPI=8
 
-_GOMODULE_GOPROXY_BASEURI="https://proxy.golang.org"
 
 inherit go-module toolchain-funcs udev
 
