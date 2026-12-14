@@ -32,6 +32,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+src_prepare() {
+	# 6.6.1 moved 3rdparty/ to the top level, but src/math still includes
+	# "../3rdparty/..." (one level short).  Make both spellings resolve.
+	ln -s ../3rdparty src/3rdparty || die
+	cmake_src_prepare
+}
+
 src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.
 	export CC="${CHOST}-gcc"

@@ -42,6 +42,10 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+PATCHES=(
+	"${FILESDIR}/02-lowpower-gui-private.patch"
+)
+
 src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.
 	export CC="${CHOST}-gcc"

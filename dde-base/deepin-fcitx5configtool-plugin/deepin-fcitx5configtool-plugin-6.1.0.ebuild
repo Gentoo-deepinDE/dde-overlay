@@ -42,15 +42,11 @@ BDEPEND="
 src_prepare() {
 	# Current fcitx5 headers use std::span/std::ranges/std::string_view
 	# methods, so the whole plugin must be built as C++20.
-	# fcitx-qt 5.1.16's optionwidget.cpp uses stringutils::joinPath but
-	# does not include the header itself.
-	sed -i '/#include "varianthelper.h"/a #include <fcitx-utils/stringutils.h>' \
-		src/lib/configwidgetslib/optionwidget.cpp || die
+	# fcitx5 headers use C++20 facilities.
 	sed -i 's/set(CMAKE_CXX_STANDARD 17)/set(CMAKE_CXX_STANDARD 20)/' \
 		src/CMakeLists.txt \
 		src/fcitx5helper/CMakeLists.txt \
-		src/dcc-fcitx5configtool/CMakeLists.txt \
-		src/dcc-fcitx5configtool-exec/CMakeLists.txt || die
+		src/dcc-fcitx5configtool/CMakeLists.txt || die
 	cmake_src_prepare
 }
 
