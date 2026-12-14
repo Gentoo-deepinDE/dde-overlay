@@ -6,7 +6,30 @@ Wayland.
 The overlay packages the community DDE 6.3.x stack and the Qt 6 / DTK 6
 libraries it depends on. It targets the community edition only and does not
 ship the closed-source Deepin services.  The current snapshot follows the
-2026-12-13 Fedora DDE Remix update.
+2026-12-14 Fedora DDE Remix update.
+
+## Latest update (2026-12-14)
+
+- Fedora DDE Remix 2026-12-13 fixes: `dde-shell` 6.3.0-r4 anchors the
+  taskbar app menu to the panel window, restores menu/tooltip ownership
+  before delegate destruction and hardens tray popups; `dde-file-manager`
+  6.6.13-r5 uses a non-grabbing address-bar completer on Wayland;
+  `dde-control-center` 6.3.0-r2 reads the Treeland font state.
+- Wayland stack moved to `treeland` 0.12.4 (enhanced 49c0ddc) and
+  `dde-wlroots` 0.20.2-r5 (enhanced 9bb37ab).
+- Official releases: `dde-session-shell` 6.3.0, `dde-session-ui` 6.1.0,
+  `dde-services` 6.3.0, `dde-calendar` 6.6.13, `deepin-screensaver` 6.6.0,
+  `deepin-calculator` 6.6.1, `deepin-compressor` 6.5.43,
+  `deepin-pw-check` 6.1.0, `deepin-fcitx5configtool-plugin` 6.1.0,
+  `deepin-image-viewer` 6.1.7, `deepin-icon-theme` 2026.12.10 and
+  `deepin-desktop-theme` 1.2.0.
+- `deepin-wallpapers` 1.7.28-r1 now installs the full 44-image set that
+  Ubuntu ships (Deepin photo collection, Unsplash set and platform
+  defaults); `deepin-wallpapers-classic` 1.0 adds 58 historical images from
+  Deepin 15/20/23 and the UOS Home extras under
+  `/usr/share/wallpapers/deepin-classic`.
+- New `librofd-ffi` 0.4.0 provides the OFD reader ABI; `deepin-reader`
+  links it and gains OFD support.
 
 ## Target stack
 
