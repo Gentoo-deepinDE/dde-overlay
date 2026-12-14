@@ -43,6 +43,11 @@ ship the closed-source Deepin services.  The current snapshot follows the
 
 The kernel is outside this overlay and may still be built with LLVM/clang.
 
+## Wallpapers
+
+See [`docs/wallpapers.md`](docs/wallpapers.md) for the current and
+historical wallpaper sets and their sources.
+
 ## Upstreams
 
 The overlay receives changes through two paths: directly from Deepin
