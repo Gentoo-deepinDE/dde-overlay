@@ -25,9 +25,9 @@ ship the closed-source Deepin services.  The current snapshot follows the
   `deepin-desktop-theme` 1.2.0.
 - `deepin-wallpapers` 1.7.28-r1 now installs the full 44-image set that
   Ubuntu ships (Deepin photo collection, Unsplash set and platform
-  defaults); `deepin-wallpapers-classic` 1.0 adds 58 historical images from
-  Deepin 15/20/23 and the UOS Home extras under
-  `/usr/share/wallpapers/deepin-classic`.
+  defaults); `deepin-wallpapers-classic` 1.0-r1 adds 58 historical images from
+  Deepin 15/20/23 and the UOS Home extras, installed flat with era
+  prefixes so the control center wallpaper picker lists them.
 - New `librofd-ffi` 0.4.0 provides the OFD reader ABI; `deepin-reader`
   links it and gains OFD support.
 
