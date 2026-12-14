@@ -3,7 +3,7 @@
 
 EAPI=8
 
-_GOMODULE_GOPROXY_BASEURI="https://goproxy.cn"
+_GOMODULE_GOPROXY_BASEURI="https://proxy.golang.org"
 
 inherit go-module gnome2-utils
 
