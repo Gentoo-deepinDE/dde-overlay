@@ -55,6 +55,25 @@ do not enable a window-wide blur.
 
 ## Current highlights
 
+- 2026-12-14 official + Fedora DDE Remix update: `dde-shell` 6.3.0-r4
+  (Fedora app-menu panel anchor and tray lifecycle fixes on top of the
+  three-island/Qt 6.12 series), `dde-session-shell` 6.3.0,
+  `dde-session-ui` 6.1.0, `dde-services` 6.3.0, `dde-control-center`
+  6.3.0-r2 (Treeland font state), `dde-file-manager` 6.6.13-r5
+  (non-grabbing Wayland completer), `dde-calendar` 6.6.13,
+  `deepin-screensaver` 6.6.0, `deepin-calculator` 6.6.1,
+  `deepin-compressor` 6.5.43, `deepin-pw-check` 6.1.0,
+  `deepin-fcitx5configtool-plugin` 6.1.0, `deepin-image-viewer` 6.1.7,
+  `deepin-icon-theme` 2026.12.10, `deepin-desktop-theme` 1.2.0,
+  `treeland` 0.12.4 (enhanced 49c0ddc, Fedora release 43) and
+  `dde-wlroots` 0.20.2-r5 (enhanced 9bb37ab).
+- 2026-12-14 wallpapers: `deepin-wallpapers` 1.7.28-r1 now installs the
+  full 44-image set (Deepin photo collection, Unsplash set and platform
+  defaults) matching Ubuntu; `deepin-wallpapers-classic` 1.0 adds 58
+  historical images (Deepin 15/20/23 and UOS Home extras) under
+  `/usr/share/wallpapers/deepin-classic` with hash-based deduplication.
+- 2026-12-14 `librofd-ffi` 0.4.0 is packaged (vendored Rust OFD library);
+  `deepin-reader` now links it and gains OFD support.
 - 2026-12-13 Qt 6.12 dock right-click fix: `dde-shell` 6.3.0-r2 makes
   `MenuHelper` accept the platform menu object without a typed `Menu`
   parameter, and loads the dock/app context-menu Loaders eagerly with a
