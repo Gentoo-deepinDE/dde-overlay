@@ -14,7 +14,8 @@ ship the closed-source Deepin services.  The current snapshot follows the
   taskbar app menu to the panel window, restores menu/tooltip ownership
   before delegate destruction and hardens tray popups; `dde-file-manager`
   6.6.13-r5 uses a non-grabbing address-bar completer on Wayland;
-  `dde-control-center` 6.3.0-r2 reads the Treeland font state.
+  `dde-control-center` 6.3.0-r2 reads the Treeland font state and
+  `dde-appearance` 6.3.0-r2 normalizes stale font ids at startup.
 - Wayland stack moved to `treeland` 0.12.4 (enhanced 49c0ddc) and
   `dde-wlroots` 0.20.2-r5 (enhanced 9bb37ab).
 - Official releases: `dde-session-shell` 6.3.0, `dde-session-ui` 6.1.0,
