@@ -1,0 +1,291 @@
+diff --git a/frame/qml/PanelMenu.qml b/frame/qml/PanelMenu.qml
+index be3973dce..411623dea 100644
+--- a/frame/qml/PanelMenu.qml
++++ b/frame/qml/PanelMenu.qml
+@@ -135,6 +135,12 @@ Item {
+         parent: menuWindow ? menuWindow.contentItem : undefined
+     }
+     Component.onDestruction: {
++        // The menu content is parented into the shared menu window while it
++        // is open.  Move it back to this item before the QML tree is torn
++        // down, otherwise destroying the owning tray delegate would delete
++        // an item that still belongs to another QQuickWindow's scene graph.
++        if (menu.parent !== control)
++            menu.parent = control
+         if (menu.visible)
+             control.close()
+     }
+diff --git a/frame/qml/PanelToolTip.qml b/frame/qml/PanelToolTip.qml
+index 432458b10..53c4c729e 100644
+--- a/frame/qml/PanelToolTip.qml
++++ b/frame/qml/PanelToolTip.qml
+@@ -102,7 +102,11 @@ Item {
+         if (!visible)
+             close()
+     }
+-    Component.onDestruction: close()
++    Component.onDestruction: {
++        if (toolTip.parent !== control)
++            toolTip.parent = control
++        close()
++    }
+ 
+     Timer {
+         id: toolTipShowTimer
+diff --git a/panels/dock/MenuHelper.qml b/panels/dock/MenuHelper.qml
+index 4bacac408..232614aac 100644
+--- a/panels/dock/MenuHelper.qml
++++ b/panels/dock/MenuHelper.qml
+@@ -17,12 +17,18 @@ Item {
+             menuClosed()
+         }
+     }
+-    function openMenu(menu: Menu) {
++    function openMenu(menu: Menu, targetItem) {
+         if (activeMenu) {
+             activeMenu.close()
+         }
+         activeMenu = menu
+-        menu.open()
++        // A Menu created inside a view delegate has no QObject parent chain
++        // leading to the panel window.  Passing the anchor item lets
++        // QQuickLabsPlatformMenu::findWindow() use its window() directly.
++        if (targetItem)
++            menu.open(targetItem)
++        else
++            menu.open()
+     }
+     function closeMenu(menu: Menu) {
+         menu.close()
+diff --git a/panels/dock/taskmanager/package/AppItem.qml b/panels/dock/taskmanager/package/AppItem.qml
+index 864bdfd28..94f32c779 100644
+--- a/panels/dock/taskmanager/package/AppItem.qml
++++ b/panels/dock/taskmanager/package/AppItem.qml
+@@ -527,6 +527,15 @@ Item {
+         }
+     }
+ 
++    // Anchor used only to give the native menu a panel window and a popup
++    // position.  The menu itself lives in contextMenuLoader, outside this item.
++    Item {
++        id: contextMenuAnchor
++        width: 1
++        height: 1
++        visible: false
++    }
++
+     Timer {
+         id: updateWindowIconGeometryTimer
+         interval: 500
+@@ -612,7 +621,10 @@ Item {
+         }
+         contextMenuLoader.trashEmpty = TaskManager.isTrashEmpty()
+         contextMenuLoader.active = true
+-        MenuHelper.openMenu(contextMenuLoader.item)
++        // The menu lives inside this ListView delegate, so its QObject parent
++        // chain does not reach the dock window.  Use the anchor to give the
++        // native menu a valid transient parent and cursor position.
++        MenuHelper.openMenu(contextMenuLoader.item, contextMenuAnchor)
+     }
+ 
+     MouseArea {
+@@ -639,6 +651,8 @@ Item {
+             gesturePolicy: TapHandler.DragThreshold
+             onLongPressed: {
+                 mouseArea.isTouchLongPressed = true
++                contextMenuAnchor.x = root.width / 2
++                contextMenuAnchor.y = root.height / 2
+                 requestAppItemMenu()
+             }
+         }
+@@ -664,6 +678,8 @@ Item {
+ 
+             let index = root.modelIndex;
+             if (mouse.button === Qt.RightButton) {
++                contextMenuAnchor.x = mouse.x
++                contextMenuAnchor.y = mouse.y
+                 requestAppItemMenu()
+             } else {
+                 if (root.isFolder) {
+diff --git a/panels/dock/tray/SurfaceSubPopup.qml b/panels/dock/tray/SurfaceSubPopup.qml
+index 1e768d117..559118590 100644
+--- a/panels/dock/tray/SurfaceSubPopup.qml
++++ b/panels/dock/tray/SurfaceSubPopup.qml
+@@ -35,9 +35,13 @@ Item {
+ 
+                 let bounding = Qt.rect(menuWindow.screen.virtualX + margins, menuWindow.screen.virtualY + margins,
+                                        menuWindow.screen.width - margins * 2, menuWindow.screen.height - margins * 2)
+-                let pos = Qt.point(xOffset, yOffset)
+-                let newX = selectValue(pos.x, bounding.left, bounding.right - menuWindow.requestedWidth)
+-                let newY = selectValue(pos.y, bounding.top, bounding.bottom - menuWindow.requestedHeight)
++                let leftOfParent = xOffset - menuWindow.transientParent.width - menuWindow.requestedWidth
++                let preferredX = xOffset
++                if (xOffset + menuWindow.requestedWidth > bounding.right && leftOfParent >= bounding.left)
++                    preferredX = leftOfParent
++
++                let newX = selectValue(preferredX, bounding.left, bounding.right - menuWindow.requestedWidth)
++                let newY = selectValue(yOffset, bounding.top, bounding.bottom - menuWindow.requestedHeight)
+                 menuWindow.setWindowGeometry(newX, newY, menuWindow.requestedWidth, menuWindow.requestedHeight)
+             }
+             onUpdateGeometryFinished: function () {
+diff --git a/panels/dock/tray/TrayItemSurfacePopup.qml b/panels/dock/tray/TrayItemSurfacePopup.qml
+index 64f69ce9b..4f0ed2da8 100644
+--- a/panels/dock/tray/TrayItemSurfacePopup.qml
++++ b/panels/dock/tray/TrayItemSurfacePopup.qml
+@@ -20,6 +20,13 @@ Item {
+         return false
+     }
+     readonly property bool isOpened: popup.popupVisible
++
++    function close() {
++        popup.close()
++        popupMenu.close()
++        toolTip.close()
++    }
++
+     function closeTooltip() {
+         if (toolTip.toolTipVisible) {
+             toolTip.close()
+@@ -186,4 +193,6 @@ Item {
+             }
+         }
+     }
++
++    Component.onDestruction: close()
+ }
+diff --git a/panels/dock/tray/package/ActionLegacyTrayPluginDelegate.qml b/panels/dock/tray/package/ActionLegacyTrayPluginDelegate.qml
+index 62e7e6542..ecddf7220 100644
+--- a/panels/dock/tray/package/ActionLegacyTrayPluginDelegate.qml
++++ b/panels/dock/tray/package/ActionLegacyTrayPluginDelegate.qml
+@@ -179,8 +179,11 @@ AppletItemButton {
+             DDT.TraySortOrderModel.actionsAlwaysVisible = Drag.active
+         }
+ 
+-        if (Qt.platform.pluginName !== "xcb") {
++        if (Qt.platform.pluginName !== "xcb" && Drag.active
++                && width > 1 && height > 1 && visible) {
+             root.grabToImage(function(result) {
++                if (!result || !result.url)
++                    return
+                 root.Drag.imageSource = result.url;
+             })
+         }
+@@ -195,13 +198,35 @@ AppletItemButton {
+     }
+ 
+     onWidthChanged: {
+-        if (Qt.platform.pluginName !== "xcb") {
++        if (Qt.platform.pluginName !== "xcb" && Drag.active
++                && width > 1 && height > 1 && visible) {
+             root.grabToImage(function(result) {
++                if (!result || !result.url)
++                    return
+                 root.Drag.imageSource = result.url;
+             })
+         }
+     }
+ 
++    Connections {
++        target: surfaceItem
++        function onSurfaceDestroyed() {
++            // The tray client is gone (for example after "Quit"). Close the
++            // popup before the delegate itself is removed from the model.
++            surfacePopup.close()
++        }
++    }
++
++    Connections {
++        target: DDT.TraySortOrderModel
++        function onSurfacesRemoved(surfaceIds) {
++            if (surfaceIds.indexOf(model.surfaceId) >= 0)
++                surfacePopup.close()
++        }
++    }
++
++    Component.onDestruction: surfacePopup.close()
++
+     DragHandler {
+         id: dragHandler
+         enabled: dragable
+diff --git a/panels/dock/tray/traysortordermodel.cpp b/panels/dock/tray/traysortordermodel.cpp
+index 371e6853b..b1fdef5f2 100644
+--- a/panels/dock/tray/traysortordermodel.cpp
++++ b/panels/dock/tray/traysortordermodel.cpp
+@@ -6,9 +6,10 @@
+ #include "constants.h"
+ #include "trayitempositionmanager.h"
+ 
+-#include <QDebug>
+-#include <QDBusMessage>
+ #include <QDBusConnection>
++#include <QDBusMessage>
++#include <QDebug>
++#include <QTimer>
+ 
+ #include <DConfig>
+ 
+@@ -592,13 +593,45 @@ void TraySortOrderModel::onAvailableSurfacesChanged()
+         availableSurfaceIds << surfaceId;
+     }
+ 
+-    // check if there are tray items no longer availabled, and remove them.
++    // Check if there are tray items no longer available.  Tell the QML
++    // delegates first so they can close their popup/menu windows, then
++    // remove the rows after the current event loop turn.  Deleting a
++    // delegate synchronously here while its menu content is parented into
++    // the shared menu window can destroy QQuickItems from another window
++    // while the scene graph is still rendering.
++    QStringList removedSurfaceIds;
+     for (int i = rowCount() - 1; i >= 0; i--) {
+         const QString surfaceId(data(index(i, 0), TraySortOrderModel::SurfaceIdRole).toString());
+-        if (availableSurfaceIds.contains(surfaceId)) continue;
+-        if (surfaceId.startsWith("internal/")) continue;
+-        removeRow(i);
++        if (availableSurfaceIds.contains(surfaceId))
++            continue;
++        if (surfaceId.startsWith("internal/"))
++            continue;
++        removedSurfaceIds << surfaceId;
++    }
++
++    if (!removedSurfaceIds.isEmpty()) {
++        Q_EMIT surfacesRemoved(removedSurfaceIds);
++        QTimer::singleShot(0, this, [this, removedSurfaceIds, availableSurfaceIds]() {
++            for (const QString &surfaceId : removedSurfaceIds) {
++                // The surface may have reappeared before this deferred removal;
++                // keep its row in that case.
++                if (availableSurfaceIds.contains(surfaceId))
++                    continue;
++                const QList<QStandardItem *> items = findItems(surfaceId);
++                if (!items.isEmpty())
++                    removeRow(items.first()->row());
++            }
++            updateVisualIndexes();
++            // Save only the data that onAvailableSurfacesChanged may have modified:
++            // - section lists (via registerSurfaceId → findSection → registerToSection)
++            // - hiddenIds (via findSection's default-hide logic)
++            // Do NOT save dockHiddenSurfaceIds here to avoid race conditions with other processes.
++            saveSortOrderToDConfig();
++            saveHiddenIdsToDConfig();
++        });
++        return;
+     }
++
+     // finally, update visual index
+     updateVisualIndexes();
+     // Save only the data that onAvailableSurfacesChanged may have modified:
+diff --git a/panels/dock/tray/traysortordermodel.h b/panels/dock/tray/traysortordermodel.h
+index 4f3165f79..83e3c0a86 100644
+--- a/panels/dock/tray/traysortordermodel.h
++++ b/panels/dock/tray/traysortordermodel.h
+@@ -82,6 +82,10 @@ class TraySortOrderModel : public QStandardItemModel
+     void isUpdatingChanged(bool);
+     void visualItemCountChanged(int);
+     void availableSurfacesChanged(const QList<QVariantMap> &);
++    // Emitted before rows for disappeared tray surfaces are removed.  QML
++    // delegates use this to close their popup windows before the delegate
++    // itself is destroyed.
++    void surfacesRemoved(const QStringList &surfaceIds);
+     void stagedDropChanged();
+ 
+ private:
