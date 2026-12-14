@@ -23,6 +23,7 @@ RDEPEND="
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
 	dev-qt/qtsvg:6
 	dde-base/deepin-pdfium
+	dde-base/librofd-ffi
 	dde-base/dtkcore
 	dde-base/dtkgui
 	dde-base/dtkwidget
