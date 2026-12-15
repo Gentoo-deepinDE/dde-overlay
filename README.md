@@ -10,6 +10,15 @@ ship the closed-source Deepin services.  The current snapshot follows the
 
 ## Latest update (2026-12-15)
 
+- `treeland` 0.12.4-r4 adds `11-round-xwayland-undecorated-windows.patch`
+  and `12-round-undecorated-wayland-toplevels.patch`: managed X-Wayland
+  windows that request no server-side border (frameless or
+  client-decorated X11 windows such as QQ) keep the compositor corner
+  radius when no Decoration.qml item is created, and undecorated Wayland
+  xdg-toplevels whose content geometry fills the whole surface (no CSD
+  shadow margins, such as Clash Verge with decorations disabled) are
+  rounded too.  Override-redirect X11 menus/tooltips, client-side
+  decorated Wayland windows and Wayland popups stay square.
 - `treeland` 0.12.4-r1 raises `MaxBackgroundBlurRects` in waylib from 64
   to 512 so the three rounded fashion dock islands keep their exact blur
   region instead of falling back to a bounding rectangle that blurred the
