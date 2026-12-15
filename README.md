@@ -44,14 +44,6 @@ ship the closed-source Deepin services.  The current snapshot follows the
   effect for close shatter; translations are included for zh_CN, zh_TW
   and zh_HK.  The high effect-level preset in Treeland now contains 35
   switches.
-- New `dde-ai-port` 0.1.0: a local OpenAI-compatible HTTP API port on a
-  configurable TCP port (`listenPort`, default 17890, DConfig
-  `org.deepin.dde.ai`), with configurable upstream endpoint, `openai` or
-  `anthropic` protocol, API key and model, pluggable
-  `ProtocolAdapter`/`AdapterRegistry`, `DDE_AI_PORT_*` environment
-  overrides and `/health`, `/v1/models`, `/v1/chat/completions`
-  endpoints.  Source snapshot:
-  https://github.com/Gentoo-deepinDE/dde-ai-port tag `0.1.0`.
 
 ## Latest update (2026-12-15)
 
