@@ -1,0 +1,18 @@
+diff -ruN a/deepin-system-monitor-main/common/han_latin.cpp b/deepin-system-monitor-main/common/han_latin.cpp
+--- a/deepin-system-monitor-main/common/han_latin.cpp	2026-12-15 21:10:40.000000000 +0800
++++ b/deepin-system-monitor-main/common/han_latin.cpp	2026-12-16 05:47:20.594552220 +0800
+@@ -31,13 +31,11 @@
+     QString errbuf {};
+ 
+     std::string pre {}, post {};
+-#undef u_errorName
+-#define UERRORNAME U_DEF2_ICU_ENTRY_POINT_RENAME(u_errorName, U_ICU_VERSION_SUFFIX)
+     errbuf = QString(
+                      "Error[%1]: %2 convert %3 to PINYIN failed. [line:%4 offset:%5 "
+                      "preContext: %6 postContext: %7]")
+                      .arg(ec)
+-                     .arg(UERRORNAME(ec))
++                     .arg(u_errorName(ec))
+                      .arg(words)
+                      .arg(pe.line)
+                      .arg(pe.offset)

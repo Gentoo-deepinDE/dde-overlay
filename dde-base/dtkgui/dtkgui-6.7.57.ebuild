@@ -10,7 +10,7 @@ HOMEPAGE="https://github.com/linuxdeepin/dtkgui"
 COMMIT="0a1836cb2556fd9d97320374d0981d58ea1c409d"
 SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${COMMIT}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
-S="${WORKDIR}/${PN}-${COMMIT:0:7}"
+S="${WORKDIR}/${PN}-${COMMIT}"
 
 LICENSE="LGPL-3.0-or-later"
 SLOT="6"

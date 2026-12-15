@@ -10,7 +10,7 @@ HOMEPAGE="https://github.com/linuxdeepin/dtkwidget"
 COMMIT="de583dd3c2867ce116b965ce3545eaed997c6b11"
 SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${COMMIT}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
 
-S="${WORKDIR}/${PN}-${COMMIT:0:7}"
+S="${WORKDIR}/${PN}-${COMMIT}"
 
 LICENSE="LGPL-3.0-or-later"
 SLOT="6"

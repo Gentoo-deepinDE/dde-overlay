@@ -34,6 +34,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/01-skip-ts-convert.patch"
+	"${FILESDIR}/02-fix-icu-error-name.patch"
 )
 
 src_prepare() {

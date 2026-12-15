@@ -19,11 +19,14 @@ ship the closed-source Deepin services.  The current snapshot follows the
   made the old system-monitor tray-size and image-viewer raw-plugin null
   device patches obsolete.
 - `deepin-camera` 6.5.52 carries `01-cmake-minimum-version.patch` through
-  `05-ffmpeg8-channel-layout.patch`: CMake 4 compatibility, FFmpeg 8/9
+  `06-ffmpeg9-codec-fields.patch`: CMake 4 compatibility, FFmpeg 8/9
   removed symbol compat wrappers, C23 prototype fixes, the legacy
-  `FF_PROFILE_*` aliases and `AVChannelLayout`/`va_x11.h` updates (the
-  functions are called through the existing `dlopen` loader, not linked
-  directly).
+  `FF_PROFILE_*` aliases, `AVChannelLayout`/`va_x11.h` updates and an
+  FFmpeg 9 guard for the removed `AVCodec.sample_fmts` and
+  `supported_samplerates` fields (the functions are called through the
+  existing `dlopen` loader, not linked directly).  `deepin-system-monitor`
+  6.5.53 carries `02-fix-icu-error-name.patch` for ICU 78 headers that no
+  longer declare the versioned `u_errorName_78` spelling.
 - `treeland` 0.12.4-r5 updates `13-window-effects-and-gxde-portal.patch`
   with per-window drag translucency, Wobbly Windows, window-close shatter
   and the GXDE AI See portal (`org.gxde.Portal`): `treeland-sd` registers

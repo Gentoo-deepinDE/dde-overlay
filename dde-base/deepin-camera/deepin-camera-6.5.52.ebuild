@@ -58,6 +58,8 @@ src_prepare() {
 	# FFmpeg 8 removed the old audio channels/channel_layout fields; use
 	# AVChannelLayout, and pull vaGetDisplay from va/va_x11.h.
 	eapply "${FILESDIR}/05-ffmpeg8-channel-layout.patch"
+	# FFmpeg 9 removed AVCodec.sample_fmts/supported_samplerates.
+	eapply "${FILESDIR}/06-ffmpeg9-codec-fields.patch"
 	cmake_src_prepare
 }
 

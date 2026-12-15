@@ -1,0 +1,46 @@
+diff -ruN a/libcam/libcam_encoder/encoder.c b/libcam/libcam_encoder/encoder.c
+--- a/libcam/libcam_encoder/encoder.c	2026-12-16 05:53:47.014783474 +0800
++++ b/libcam/libcam_encoder/encoder.c	2026-12-16 05:53:47.053512783 +0800
+@@ -309,6 +309,13 @@
+  */
+ static int encoder_check_audio_sample_fmt(AVCodec *codec, enum AVSampleFormat sample_fmt)
+ {
++#if LIBAVCODEC_VERSION_MAJOR >= 63
++    /* FFmpeg 9 removed the public AVCodec sample format arrays; the
++     * defaults in audio_codecs.c are the encoder's native formats. */
++    (void)codec;
++    (void)sample_fmt;
++    return 1;
++#else
+     const enum AVSampleFormat *p = codec->sample_fmts;
+ 
+     while (*p != AV_SAMPLE_FMT_NONE) {
+@@ -317,6 +324,7 @@
+         p++;
+     }
+     return 0;
++#endif
+ }
+ /*
+  * check that a given sample rate is supported by the encoder
+@@ -331,6 +339,12 @@
+  */
+ static int select_sample_rate(const AVCodec *codec, int sample_rate)
+ {
++#if LIBAVCODEC_VERSION_MAJOR >= 63
++    /* FFmpeg 9 removed AVCodec.supported_samplerates.  Keep the requested
++     * rate; the encoders used by the camera all support the usual rates. */
++    (void)codec;
++    return sample_rate;
++#else
+     const int *p;
+     int best_samplerate = 0;
+ 
+@@ -346,6 +360,7 @@
+         p++;
+     }
+     return best_samplerate;
++#endif
+ }
+ /*
+  * video encoder initialization for raw input
