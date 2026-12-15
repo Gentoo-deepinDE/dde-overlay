@@ -6,7 +6,49 @@ Wayland.
 The overlay packages the community DDE 6.3.x stack and the Qt 6 / DTK 6
 libraries it depends on. It targets the community edition only and does not
 ship the closed-source Deepin services.  The current snapshot follows the
-2026-12-14 Fedora DDE Remix update.
+2026-12-14 Fedora DDE Remix update, with the official 2026-12-15/16 Deepin updates and local window-effect/portal/API additions below.
+
+## Latest update (2026-12-16)
+
+- Official Deepin/DTK sync: `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`,
+  `dtkwidget` and `dtkdeclarative` 6.7.57, `dde-qtplatform-plugins` and
+  `deepin-qt6integration` 6.7.57, `deepin-desktop-base` 2026.12.10,
+  `dde-file-manager` 6.6.15, `deepin-camera` 6.5.52,
+  `deepin-system-monitor` 6.5.53, `deepin-album` 6.0.72,
+  `deepin-reader` 6.6.7 and `deepin-image-viewer` 6.1.8.  Upstream fixes
+  made the old system-monitor tray-size and image-viewer raw-plugin null
+  device patches obsolete.
+- `deepin-camera` 6.5.52 carries `01-cmake-minimum-version.patch` through
+  `05-ffmpeg8-channel-layout.patch`: CMake 4 compatibility, FFmpeg 8/9
+  removed symbol compat wrappers, C23 prototype fixes, the legacy
+  `FF_PROFILE_*` aliases and `AVChannelLayout`/`va_x11.h` updates (the
+  functions are called through the existing `dlopen` loader, not linked
+  directly).
+- `treeland` 0.12.4-r5 updates `13-window-effects-and-gxde-portal.patch`
+  with per-window drag translucency, Wobbly Windows, window-close shatter
+  and the GXDE AI See portal (`org.gxde.Portal`): `treeland-sd` registers
+  the service on the desktop session bus and proxies it to
+  `org.deepin.Compositor1` on the system bus, exposing
+  `DragStarted`/`DragEnded`/`PortalDropped`/`PortalClosed`/
+  `FullscreenChanged`, `BeginPortal`/`CancelPortal`/`ListWindows`/
+  `GetLayout`, an exploded window overview and native drop redirection.
+  Synthesized Qt Quick hover-leave events are filtered while the portal
+  is active so they cannot clear the redirected drag focus.
+- `dde-control-center` 6.3.0-r4 merges the Treeland effect switches
+  (`effectWindowDragTranslucency`, `effectWindowWobble`,
+  `effectWindowCloseShatter`) into its snapshot, shows the switches in
+  Personalization -> Window effects and loads/unloads the X11 `fallapart`
+  effect for close shatter; translations are included for zh_CN, zh_TW
+  and zh_HK.  The high effect-level preset in Treeland now contains 35
+  switches.
+- New `dde-ai-port` 0.1.0: a local OpenAI-compatible HTTP API port on a
+  configurable TCP port (`listenPort`, default 17890, DConfig
+  `org.deepin.dde.ai`), with configurable upstream endpoint, `openai` or
+  `anthropic` protocol, API key and model, pluggable
+  `ProtocolAdapter`/`AdapterRegistry`, `DDE_AI_PORT_*` environment
+  overrides and `/health`, `/v1/models`, `/v1/chat/completions`
+  endpoints.  Source snapshot:
+  https://github.com/Gentoo-deepinDE/dde-ai-port tag `0.1.0`.
 
 ## Latest update (2026-12-15)
 
