@@ -8,6 +8,21 @@ libraries it depends on. It targets the community edition only and does not
 ship the closed-source Deepin services.  The current snapshot follows the
 2026-12-14 Fedora DDE Remix update.
 
+## Latest update (2026-12-15)
+
+- `treeland` 0.12.4-r1 raises `MaxBackgroundBlurRects` in waylib from 64
+  to 512 so the three rounded fashion dock islands keep their exact blur
+  region instead of falling back to a bounding rectangle that blurred the
+  gaps between islands.
+- `dde-wlroots` 0.20.2-r6 adds `03-dmabuf-allow-compressed-size.patch`:
+  the wlroots `lseek` stride * height bound now only applies to linear or
+  implicit DMA-BUFs.  With Intel Xe compressed modifiers (for example
+  `4_TILED_MTL_RC_CCS` on small buffers) the GEM allocation can be smaller
+  than stride * height, so wlroots rejected a valid Xwayland buffer with a
+  Wayland protocol error, Xwayland exited and all X11 clients such as QQ
+  crashed with it.  `treeland` 0.12.4-r2 is rebuilt against the patched
+  static libdde-wlroots.a.
+
 ## Latest update (2026-12-14)
 
 - Fedora DDE Remix 2026-12-13 fixes: `dde-shell` 6.3.0-r4 anchors the
