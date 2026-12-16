@@ -232,6 +232,9 @@ src_prepare() {
 
 	patch -p1 --forward < "${FILESDIR}/03-config-manager-optional.patch" || die
 
+	# Do not wipe the configured timezone when /etc/timezone is missing (systemd keeps it in /etc/localtime).
+	patch -p1 --forward < "${FILESDIR}/04-timedate-missing-etc-timezone.patch" || die
+
 	# The system daemon must create /var/cache/wallpapers/{custom,solid}
 	# wallpaper dirs on demand, and surface mkdir failures loudly, or
 	# third-party wallpaper setting silently stores an error string as

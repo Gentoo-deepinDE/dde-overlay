@@ -10,6 +10,63 @@ ship the closed-source Deepin services.  The current snapshot follows the
 
 ## Latest update (2026-12-16)
 
+- `deepin-kwin` 6.1.61-r1 and `treeland` 0.12.4-r6 add window avoidance
+  and slide effects for normal windows on the same output.  **Tiling-like
+  avoidance** (not window tiling: it changes no tiling/maximize state and
+  saves no layout) is built on *collision push*: collision push pushes
+  overlapping windows during interactive move/resize (clamped to the work
+  area, stopped at pinned edges, restored when the dragged window moves away,
+  and kept in place when the drag is committed); *stacked window avoidance*
+  depends on collision push and slides only the windows that were stacked
+  above a raised window aside with a fast critically damped spring and leaves
+  them there, while the foreground window stays still.  The two switches are
+  listed with collision push first and can be enabled together.  A separate
+  **Slide Effects** section provides mutually exclusive *slide front*
+  (back-to-front: the raised window slides out from under covering windows
+  and back to its original place) and *slide back* (front-to-back: covering
+  windows slide aside and back behind the raised window) modes using KWin
+  Slide Back geometry (20px gap, nearest side) with a quick continuous
+  out-and-back animation.  Slide front/back and stacked avoidance choose
+  among all four sides using the output work area and other normal windows
+  as obstacles, so windows stay on screen (if a window cannot fit, its top
+  edge never goes above the screen) and avoid landing on each other.  Slide
+  effects are mutually exclusive with both avoidance switches; Treeland uses
+  the DConfig keys
+  `effectWindowStackedAvoidance`, `effectWindowCollisionPush`,
+  `effectWindowSlideFront` and `effectWindowSlideBack`, and deepin-kwin uses
+  the `kwinrc` `[Windows]` keys `WindowStackedAvoidance`,
+  `WindowCollisionPush`, `WindowSlideFront` and `WindowSlideBack`.
+  Treeland matches the active workspace by workspace ID rather than list
+  index.  Its `15-disable-blur-during-close-shatter.patch` stops the
+  full-size blurred backdrop from lingering behind the shards during a
+  close-shatter animation.  The displayed `--version` output of both
+  binaries is suffixed with `-halcyon_rain` (`5.27.2-halcyon_rain` and
+  `0.12.4-halcyon_rain`); `treeland` also accepts `--version` now.
+- `dde-control-center` 6.3.0-r5 exposes the tiling-like avoidance subpage
+  (master switch plus the two independent sub-switches) and the Slide
+  Effects section with mutually exclusive slide front/back switches, and
+  updates translations for every shipped locale.
+- `dde-daemon` 6.3.0 carries a timezone fix: a missing or empty
+  `/etc/timezone` (normal on systemd/Gentoo systems, which keep the zone in
+  `/etc/localtime`) no longer overwrites the configured timezone with an
+  empty string; the systemd timezone and `/etc/localtime` are used and the
+  first valid timezone is persisted to DConfig.
+- New `gxde-ai-core` 1.0.3_beta2 and `gxde-ai-see` 1.0.8_beta3-r1 package
+  GXDE AI Core and the DTK 6 port of GXDE AI See (portal, staging area,
+  content factory, todo, chat/tray).  GXDE AI See's QML/C++ UI was ported
+  from GXTK 7 / GxdeBerneseQt6 / dtk2widget to DTK 6 (`org.deepin.dtk`,
+  `D.DialogWindow`, `D.ApplicationWindow`, `D.TitleBar`, `dtk6widget`,
+  `DPlatformHandle`) in the
+  [Gentoo-deepinDE/gxde-ai-see](https://github.com/Gentoo-deepinDE/gxde-ai-see)
+  fork (tag `1.0.8-beta3-dtk6`).
+  `gxde-ai-see`'s Java memory manager is built in `runtime` mode with
+  `dev-java/openjdk-bin:21` in `BDEPEND` instead of downloading GraalVM;
+  both ebuilds build without network access using checksum-pinned npm and
+  Gradle caches attached to the `distfiles-2026-12-16` release of this
+  repository (split into parts below GitHub's file-size limit and
+  reassembled in `src_unpack`).  Many thanks to the GXDE OS Team, whose
+  GXDE desktop is a community Qt 6 implementation of the classic
+  Deepin 15 (DDE 15) experience.
 - Official Deepin/DTK sync: `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`,
   `dtkwidget` and `dtkdeclarative` 6.7.57, `dde-qtplatform-plugins` and
   `deepin-qt6integration` 6.7.57, `deepin-desktop-base` 2026.12.10,
@@ -304,6 +361,11 @@ https://github.com/Gentoo-deepinDE/ubuntu-dde consumes the same snapshots.
 
 - [Deepin / UnionTech](https://github.com/linuxdeepin) — DDE, DTK and the
   application sources.
+- [GXDE OS Team](https://github.com/GXDE-OS) — GXDE AI See and GXDE AI
+  Core, the drag-and-drop AI hub and its backend ported here to DTK 6 /
+  DDE 6.3.  GXDE is a community Qt 6 implementation of the classic
+  Deepin 15 (DDE 15) desktop; many thanks for both the applications and
+  their work preserving that experience.
 - [Fedora DDE Remix](https://github.com/Fedora-Remix-DDE) — many
   treeland/ddm/dde-seatd/portal fixes tracked here originate from their
   specs and patches, which is also what this overlay's GPL-3+ wording
