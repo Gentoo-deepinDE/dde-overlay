@@ -128,6 +128,16 @@ plus the Java memory manager (`gxde-ai-core`).
   npm/Gradle caches attached to the `distfiles-2026-12-16` release of
   `Gentoo-deepinDE/gxde-ai-see` (no network at build time).
 
+### Deepin Voice Notes
+
+`deepin-voice-note` 6.6.10 is the Qt 6 / DTK 6 port of Deepin Voice Notes, a
+lightweight notes and voice-recording application. It uses the Qt 6
+Multimedia capture stack for recording and the `libdmr` audio engine from
+`deepin-movie-reborn` for playback on both X11 and Wayland/Treeland, loads
+its editor and UI from bundled QML/WebEngine resources, and installs the
+`org.deepin.voicenote` D-Bus service, desktop entry, translations and manual
+assets. Start it from the application menu or with `deepin-voice-note`.
+
 ### Dock modes, notification and tray behaviour
 
 The fourth dock mode, `DeepinV23Beta2 Fashion Mode` (`DockFashionAlignment`
@@ -238,6 +248,21 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Deepin Voice Notes Qt 6 / DTK 6 port
+
+- New `deepin-voice-note` 6.6.10 package: ported upstream 6.6.10 to the
+  Qt 6 / DTK 6 stack and built against `libdmr` (from
+  `deepin-movie-reborn`) as the audio backend instead of VLC 3.  The
+  `SUPPROT_DMR` CMake path now finds and links `libdmr` through pkg-config,
+  and the VLC headers/function-pointer code is compiled out under
+  `MPV_PLAYENGINE`.  Builds on both Qt 6.10 (Ubuntu 26.04) and Qt 6.12
+  (Gentoo), including the missing `QJsonDocument`/JSON includes for newer
+  Qt releases.
+- The build-ready tree is published as the
+  `Gentoo-deepinDE/deepin-voice-note` tag `6.6.10` release asset
+  `deepin-voice-note-6.6.10.tar.xz` and consumed without build-time patches
+  by both `dde-overlay` and `ubuntu-dde`.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
