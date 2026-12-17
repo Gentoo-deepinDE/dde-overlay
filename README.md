@@ -10,6 +10,20 @@ ship the closed-source Deepin services.  The current snapshot follows the
 
 ## Latest update (2026-12-17)
 
+- `dde-control-center` 6.3.0-r6 fixes the X11 window-effect page: Qt reports
+  the X11 platform as `xcb` (not `x11`), which hid the tiling-like avoidance
+  and slide sections.  The avoidance switches no longer echo QML binding
+  updates into sibling switches, and X11 `kwinrc` writes ask KWin to
+  reconfigure immediately.  The same independent-toggle fix applies under
+  Treeland.
+- `deepin-kwin` 6.1.69-r1 adds `07-fallapart-over-scale-close.patch` so the
+  loaded Fall Apart effect takes the close animation instead of
+  `kwin4_effect_scale` grabbing `WindowClosedGrabRole` first.
+- New `gxde-k9` 2.0.0 package provides the user-space service watchdog.
+  `gxde-ai-see` 1.0.8_beta3-r2 depends on it so the built-in autostart and
+  keep-alive switch works, and its `02-x11-portal-fixes.patch` keeps the X11
+  portal fallback available even with no open windows and excludes the
+  dde-shell desktop/dock surfaces from the window grid.
 - `dde-tray-loader` 6.3.0-r1 fixes tray application submenus (QQ, nm-applet,
   Clash and similar SNI items): request complete recursive DBusMenu layouts
   and reuse existing actions/submenus by position or label when exporters
