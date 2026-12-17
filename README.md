@@ -8,6 +8,17 @@ libraries it depends on. It targets the community edition only and does not
 ship the closed-source Deepin services.  The current snapshot follows the
 2026-12-14 Fedora DDE Remix update, with the official 2026-12-15/16 Deepin updates and local window-effect/portal/API additions below.
 
+## Latest update (2026-12-17)
+
+- `dde-tray-loader` 6.3.0-r1 fixes tray application submenus (QQ, nm-applet,
+  Clash and similar SNI items): request complete recursive DBusMenu layouts
+  and reuse existing actions/submenus by position or label when exporters
+  regenerate action ids on refresh, align submenus with the active menu item,
+  and retract them cleanly through the plugin popup close path.
+- `dde-shell` 6.3.0-r7 retracts tray submenus when the pointer leaves the
+  menu windows and keeps popup plugin geometry synchronized with window moves
+  so submenus stay aligned with the active menu item.
+
 ## Latest update (2026-12-16)
 
 - `deepin-kwin` 6.1.61-r1 and `treeland` 0.12.4-r6 add window avoidance
