@@ -74,7 +74,7 @@ Scale. On Treeland the close-shatter effect is controlled by
 backdrop while the shards animate.
 
 **Drag translucency and wobble on Treeland** are implemented in
-`treeland-0.12.4-r7` by `13-window-effects-and-gxde-portal.patch`, which
+`treeland` 0.12.5 by `13-window-effects-and-gxde-portal.patch`, which
 also carries the AI See portal described below.
 
 ### GXDE AI See portal (“大爆炸” / big bang)
@@ -84,7 +84,7 @@ zone of GXDE AI See (`gxde-ai-see`). Hovering a window tile and releasing
 performs a native drop into that window, not a clipboard paste. It is
 implemented for **both** compositors:
 
-- **Wayland / Treeland:** `treeland` 0.12.4-r7 carries the portal in
+- **Wayland / Treeland:** `treeland` 0.12.5 carries the portal in
   `13-window-effects-and-gxde-portal.patch`. `treeland-sd` registers
   `org.gxde.Portal` on the desktop session bus and proxies it to
   `org.deepin.Compositor1` on the system bus, exposing
@@ -263,6 +263,17 @@ significant time, RAM and disk space.
   `Gentoo-deepinDE/deepin-voice-note` tag `6.6.10` release asset
   `deepin-voice-note-6.6.10.tar.xz` and consumed without build-time patches
   by both `dde-overlay` and `ubuntu-dde`.
+- `treeland` 0.12.5 syncs upstream 0.12.5 (move cursor during interactive
+  moves, DTK font tiers, mirror-output exclusion and copy-mode fixes,
+  cross-output xdg popup constraints, multitaskview output-hotplug survival
+  and workspace/multitask fixes) on top of the Fedora DDE Remix enhanced
+  base with the overlay window-effect, GXDE portal, close-shatter and
+  avoidance/slide-planner patches merged.  Published as the
+  `Gentoo-deepinDE/treeland` tag `0.12.5` release asset.
+- `xdg-desktop-portal-dde` 1.1.12-r3 updates to Fedora DDE enhanced
+  `9deff600`: upstream 6.3.1 appearance sync, hardened Wayland screenshot
+  and PipeWire screencast/consent fixes, native DDE appearance preference
+  that preserves GTK settings, and the persisted global-shortcuts fix.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
@@ -287,7 +298,7 @@ significant time, RAM and disk space.
   Wayland/Treeland, X11 portal fixes, larger window grid, Gradle test skip,
   and the new rounded logo for the app, portal/tray and Web UI.
 - The AI See big-bang portal is available in both compositors: Treeland
-  0.12.4-r7 (`13-window-effects-and-gxde-portal.patch`, `treeland-sd`
+  0.12.5 (`13-window-effects-and-gxde-portal.patch`, `treeland-sd`
   proxying `org.gxde.Portal`) and deepin-kwin 6.1.69-r6
   (`08-multitask-portal.patch`, `07-fallapart-over-scale-close.patch` for
   X11 sessions).
