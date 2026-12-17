@@ -17,7 +17,16 @@ ship the closed-source Deepin services.  The current snapshot follows the
   and retract them cleanly through the plugin popup close path.
 - `dde-shell` 6.3.0-r7 retracts tray submenus when the pointer leaves the
   menu windows and keeps popup plugin geometry synchronized with window moves
-  so submenus stay aligned with the active menu item.
+  so submenus stay aligned with the active menu item.  `dde-shell` 6.3.0-r8
+  adds the post-6.3.0 upstream fixes (Wayland display-mode OSD over
+  wlr-output-management/Treeland output-group protocols, scoped EGL
+  workaround, hover-edge activation and XIO teardown guard).
+- `dde-tray-loader` 6.3.0-r2 adds the post-6.3.0 tray fixes (media card
+  layout/font caps, remote-session switch-user hiding and mail card metrics).
+- Upstream release sync: `deepin-kwin` 6.1.69 (rebased avoidance/slide
+  planner patches), `deepin-image-viewer` 6.1.9, and `wlr-protocols`
+  0.0.1-r1 shipping the wlroots v4 wlr-output-management protocol with
+  release and adaptive_sync events.
 
 ## Latest update (2026-12-16)
 
