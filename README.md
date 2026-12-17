@@ -274,6 +274,10 @@ significant time, RAM and disk space.
   `9deff600`: upstream 6.3.1 appearance sync, hardened Wayland screenshot
   and PipeWire screencast/consent fixes, native DDE appearance preference
   that preserves GTK settings, and the persisted global-shortcuts fix.
+- `dde-session-shell` 6.3.1 syncs upstream 6.3.1 (security-question
+  password reset in the session shell, auth-type switching after password
+  expiry) with the LightDM Qt 6 visibility and greeter PAM fallback fixes
+  merged into the shared snapshot.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
