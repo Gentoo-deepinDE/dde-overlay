@@ -18,9 +18,15 @@ ship the closed-source Deepin services.  The current snapshot follows the
   (enabling stacked avoidance enables collision push and disabling collision
   push disables stacked avoidance, but not the reverse).  The same toggle
   behavior applies under Treeland.
-- `deepin-kwin` 6.1.69-r1 adds `07-fallapart-over-scale-close.patch` so the
+- `deepin-kwin` 6.1.69-r6 adds `07-fallapart-over-scale-close.patch` so the
   loaded Fall Apart effect takes the close animation instead of
-  `kwin4_effect_scale` grabbing `WindowClosedGrabRole` first.
+  `kwin4_effect_scale` grabbing `WindowClosedGrabRole` first, and
+  `08-multitask-portal.patch` exposes the multitask view as
+  `org.gxde.Portal` for AI See on X11: the view stays open while dragging,
+  highlights the hovered window, forwards Xdnd enter/position/drop with
+  mapped coordinates, keeps the drag icon visible, and switches to the
+  target only when the mouse button is released (the release fallback grid
+  remains for other environments).
 - New `gxde-k9` 2.0.0 package provides the user-space service watchdog.
   `gxde-ai-see` 1.0.8_beta3-r4 depends on it so the built-in autostart and
   keep-alive switch works, its `02-x11-portal-fixes.patch` keeps the X11
