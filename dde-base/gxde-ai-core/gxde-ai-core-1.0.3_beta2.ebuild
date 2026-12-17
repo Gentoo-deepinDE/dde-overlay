@@ -8,13 +8,13 @@ HOMEPAGE="https://github.com/GXDE-OS/gxde-ai-core"
 SRC_URI="
 	https://github.com/GXDE-OS/gxde-ai-core/archive/refs/tags/1.0.3-beta2.tar.gz -> ${P}.tar.gz
 	https://nodejs.org/dist/v20.19.0/node-v20.19.0-linux-x64.tar.xz -> node-v20.19.0-linux-x64.tar.xz
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-00 -> gxde-ai-npm-cache-20261216.tar.xz.part-00
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-01 -> gxde-ai-npm-cache-20261216.tar.xz.part-01
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-02 -> gxde-ai-npm-cache-20261216.tar.xz.part-02
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-03 -> gxde-ai-npm-cache-20261216.tar.xz.part-03
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-04 -> gxde-ai-npm-cache-20261216.tar.xz.part-04
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-05 -> gxde-ai-npm-cache-20261216.tar.xz.part-05
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-postject-20261216.tar.xz -> gxde-ai-npm-cache-postject-20261216.tar.xz
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-00 -> gxde-ai-npm-cache-20261216.tar.xz.part-00
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-01 -> gxde-ai-npm-cache-20261216.tar.xz.part-01
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-02 -> gxde-ai-npm-cache-20261216.tar.xz.part-02
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-03 -> gxde-ai-npm-cache-20261216.tar.xz.part-03
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-04 -> gxde-ai-npm-cache-20261216.tar.xz.part-04
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-05 -> gxde-ai-npm-cache-20261216.tar.xz.part-05
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-postject-20261216.tar.xz -> gxde-ai-npm-cache-postject-20261216.tar.xz
 "
 
 S="${WORKDIR}/gxde-ai-core-1.0.3-beta2"

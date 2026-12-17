@@ -9,23 +9,23 @@ DESCRIPTION="GXDE AI See - 小埃同学, ported from GXTK7 to DTK 6"
 HOMEPAGE="https://github.com/Gentoo-deepinDE/gxde-ai-see"
 # Tagged DTK 6 port of GXDE-OS/gxde-ai-see v1.0.8-beta3.
 # The npm and Gradle caches are checksum-pinned build inputs hosted on the
-# dde-overlay release so the ebuild builds with no network access.
+# gxde-ai-see release so the ebuild builds with no network access.
 SRC_URI="
 	https://github.com/Gentoo-deepinDE/gxde-ai-see/archive/refs/tags/1.0.8-beta3-dtk6.tar.gz -> ${P}.tar.gz
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-00 -> gxde-ai-npm-cache-20261216.tar.xz.part-00
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-01 -> gxde-ai-npm-cache-20261216.tar.xz.part-01
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-02 -> gxde-ai-npm-cache-20261216.tar.xz.part-02
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-03 -> gxde-ai-npm-cache-20261216.tar.xz.part-03
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-04 -> gxde-ai-npm-cache-20261216.tar.xz.part-04
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-05 -> gxde-ai-npm-cache-20261216.tar.xz.part-05
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-00 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-00
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-01 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-01
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-02 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-02
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-03 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-03
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-04 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-04
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-05 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-05
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-06 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-06
-	https://github.com/Gentoo-deepinDE/dde-overlay/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-postject-20261216.tar.xz -> gxde-ai-npm-cache-postject-20261216.tar.xz
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-00 -> gxde-ai-npm-cache-20261216.tar.xz.part-00
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-01 -> gxde-ai-npm-cache-20261216.tar.xz.part-01
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-02 -> gxde-ai-npm-cache-20261216.tar.xz.part-02
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-03 -> gxde-ai-npm-cache-20261216.tar.xz.part-03
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-04 -> gxde-ai-npm-cache-20261216.tar.xz.part-04
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-20261216.tar.xz.part-05 -> gxde-ai-npm-cache-20261216.tar.xz.part-05
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-00 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-00
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-01 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-01
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-02 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-02
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-03 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-03
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-04 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-04
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-05 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-05
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-06 -> gxde-ai-see-gradle-cache-1.0.8-beta3-dtk6.tar.xz.part-06
+	https://github.com/Gentoo-deepinDE/gxde-ai-see/releases/download/distfiles-2026-12-16/gxde-ai-npm-cache-postject-20261216.tar.xz -> gxde-ai-npm-cache-postject-20261216.tar.xz
 "
 
 S="${WORKDIR}/gxde-ai-see-1.0.8-beta3-dtk6"

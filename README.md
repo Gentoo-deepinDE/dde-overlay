@@ -10,20 +10,25 @@ ship the closed-source Deepin services.  The current snapshot follows the
 
 ## Latest update (2026-12-17)
 
-- `dde-control-center` 6.3.0-r6 fixes the X11 window-effect page: Qt reports
+- `dde-control-center` 6.3.0-r7 fixes the X11 window-effect page: Qt reports
   the X11 platform as `xcb` (not `x11`), which hid the tiling-like avoidance
   and slide sections.  The avoidance switches no longer echo QML binding
-  updates into sibling switches, and X11 `kwinrc` writes ask KWin to
-  reconfigure immediately.  The same independent-toggle fix applies under
-  Treeland.
+  updates into sibling switches, X11 `kwinrc` writes ask KWin to reconfigure
+  immediately, and Stacked window avoidance depends on Collision push
+  (enabling stacked avoidance enables collision push and disabling collision
+  push disables stacked avoidance, but not the reverse).  The same toggle
+  behavior applies under Treeland.
 - `deepin-kwin` 6.1.69-r1 adds `07-fallapart-over-scale-close.patch` so the
   loaded Fall Apart effect takes the close animation instead of
   `kwin4_effect_scale` grabbing `WindowClosedGrabRole` first.
 - New `gxde-k9` 2.0.0 package provides the user-space service watchdog.
-  `gxde-ai-see` 1.0.8_beta3-r2 depends on it so the built-in autostart and
-  keep-alive switch works, and its `02-x11-portal-fixes.patch` keeps the X11
+  `gxde-ai-see` 1.0.8_beta3-r4 depends on it so the built-in autostart and
+  keep-alive switch works, its `02-x11-portal-fixes.patch` keeps the X11
   portal fallback available even with no open windows and excludes the
-  dde-shell desktop/dock surfaces from the window grid.
+  dde-shell desktop/dock surfaces from the window grid, and
+  `03-disable-x11-portal-blur.patch` turns off the glitchy WM blur mask on
+  X11 while keeping blur on Wayland/Treeland, and `04-larger-window-grid.patch`
+  enlarges the portal window-grid tiles and constrains/elides long titles.
 - `dde-tray-loader` 6.3.0-r1 fixes tray application submenus (QQ, nm-applet,
   Clash and similar SNI items): request complete recursive DBusMenu layouts
   and reuse existing actions/submenus by position or label when exporters
@@ -96,9 +101,9 @@ ship the closed-source Deepin services.  The current snapshot follows the
   `gxde-ai-see`'s Java memory manager is built in `runtime` mode with
   `dev-java/openjdk-bin:21` in `BDEPEND` instead of downloading GraalVM;
   both ebuilds build without network access using checksum-pinned npm and
-  Gradle caches attached to the `distfiles-2026-12-16` release of this
-  repository (split into parts below GitHub's file-size limit and
-  reassembled in `src_unpack`).  Many thanks to the GXDE OS Team, whose
+  Gradle caches attached to the `distfiles-2026-12-16` release of the
+  Gentoo-deepinDE/gxde-ai-see repository (split into parts below GitHub's
+  file-size limit and reassembled in `src_unpack`).  Many thanks to the GXDE OS Team, whose
   GXDE desktop is a community Qt 6 implementation of the classic
   Deepin 15 (DDE 15) experience.
 - Official Deepin/DTK sync: `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`,
