@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,7 +2,7 @@
+ 
+ project(
+   linyaps-box
+-  VERSION 2.3.5
++  VERSION 2.3.6
+   DESCRIPTION "A simple OCI runtime for desktop applications"
+   HOMEPAGE_URL "https://github.com/OpenAtom-Linyaps/linyaps-box"
+   LANGUAGES CXX)

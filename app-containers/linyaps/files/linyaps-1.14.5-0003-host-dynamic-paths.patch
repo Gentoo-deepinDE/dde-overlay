@@ -1,0 +1,23 @@
+--- a/libs/oci-cfg-generators/src/linglong/oci-cfg-generators/container_cfg_builder.cpp
++++ b/libs/oci-cfg-generators/src/linglong/oci-cfg-generators/container_cfg_builder.cpp
+@@ -604,12 +604,20 @@
+         "/usr/share/icons",
+         "/usr/share/themes",
+         "/var/cache/fontconfig",
++        "/usr/local/share/fonts",
++        "/usr/share/wallpapers",
++        "/usr/share/music",
++        "/usr/share/extensions-from-app-store",
++        "/usr/share/dsg",
++        "/usr/share/deepin/distribution.info",
+     };
+ 
+     hostStaticsMount = std::vector<Mount>{};
+     for (const auto &loc : statics) {
+         bindIfExist(*hostStaticsMount, loc);
+     }
++    // UOS/Deepin user data partition; keep read-write when present.
++    bindIfExist(*hostStaticsMount, "/persistent", "", false);
+ 
+     return *this;
+ }

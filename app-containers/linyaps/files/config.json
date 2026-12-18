@@ -1,0 +1,8 @@
+{
+    "device_mode": [
+        "passthru"
+    ],
+    "disable_xdp": true,
+    "enable_pipewire": true,
+    "enable_atspi": true
+}

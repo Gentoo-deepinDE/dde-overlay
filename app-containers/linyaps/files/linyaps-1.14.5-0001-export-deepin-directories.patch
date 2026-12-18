@@ -1,0 +1,14 @@
+--- a/misc/share/linglong/export-dirs.json
++++ b/misc/share/linglong/export-dirs.json
+@@ -8,6 +8,10 @@
+         "share/appdata",
+         "share/metainfo",
+         "share/plugins",
+-        "share/templates"
++        "share/templates",
++        "share/deepin-manual",
++        "share/deepin-elf-verify",
++        "share/deepin",
++        "share/dsg"
+     ]
+ }

@@ -1,0 +1,23 @@
+--- a/libs/linglong/src/linglong/cli/cli.cpp
++++ b/libs/linglong/src/linglong/cli/cli.cpp
+@@ -3191,8 +3191,18 @@
+     if (homeStr.back() != '/') {
+         homeStr.push_back('/');
+     }
+-    if (auto tmp = target.string(); tmp.rfind(homeStr, 0) == 0) {
+-        return target;
++    // Do not mapping files in the following directories, which have been mounted into the container
++    std::vector<std::string> skipMappingPaths{ homeStr,
++                                               "/persistent",
++                                               "/media/",
++                                               "/usr/share/icons/",
++                                               "/usr/share/fonts/",
++                                               "/usr/share/wallpapers/",
++                                               "/usr/share/themes/" };
++    for (const auto &path : skipMappingPaths) {
++        if (auto tmp = target.string(); tmp.rfind(path, 0) == 0) {
++            return target;
++        }
+     }
+ 
+     return std::filesystem::path{ "/run/host/rootfs" }

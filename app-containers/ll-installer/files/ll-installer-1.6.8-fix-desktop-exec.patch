@@ -1,0 +1,15 @@
+Fix the desktop entry to pass the og:// URI as the first positional
+argument.  main.cpp only parses positional arguments, and the extra -u
+option makes the application ID empty.
+
+--- a/ll-installer/space.linglong.Installer.desktop
++++ b/ll-installer/space.linglong.Installer.desktop
+@@ -5,7 +5,7 @@
+ Type=Application
+ X-Created-By=Linglong
+ Icon=linyaps
+-Exec=/usr/bin/ll-installer -u %u
++Exec=/usr/bin/ll-installer %u
+ NoDisplay=true
+ Name=Linglong Store Installer
+ Name[zh_CN]=Linglong Store Installer
