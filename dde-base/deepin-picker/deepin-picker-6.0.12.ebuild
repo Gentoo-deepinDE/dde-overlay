@@ -7,7 +7,10 @@ inherit qmake-utils xdg-utils
 
 DESCRIPTION="Color picker tool for Deepin"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-picker"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/releases/download/${PV}/${PN}-${PV}.tar.xz -> ${P}.tar.xz"
+
+# Shared build-ready snapshot (upstream 6.0.12, Debian packaging removed):
+# https://github.com/Gentoo-deepinDE/deepin-picker/tree/${PV}
 
 S="${WORKDIR}/${PN}-${PV}"
 

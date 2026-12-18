@@ -239,8 +239,13 @@ entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
 
 | Package | Version | Description |
 |---|---|---|
-| `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service |
-| `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built with the pinned CrispASR and ggml submodules; the Fcitx5 addon is compiled as C++20 to match the Gentoo Fcitx5 headers |
+| `dde-base/deepin-network-displays` | 0.90.5 | Miracast / Wi-Fi Display daemon and the `com.deepin.Cooperation.NetworkDisplay` D-Bus backend for the wireless-casting quick-panel plugin. Built from its shared snapshot with the install-path and NetworkManager cast fixes merged |
+| `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service. Built from its shared snapshot |
+| `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built from its shared snapshot with the pinned CrispASR and ggml submodules vendored and the Fcitx5 C++20, systemd working-directory and Treeland capsule patches merged |
+
+These three packages consume the shared `Gentoo-deepinDE/<package>` release
+snapshots (tags `6.0.12`, `0.90.5`, `0.2.12`); the overlay `files/` patches
+remain the source of truth and are already applied in the snapshots.
 
 Installation is automatic: `pkg_postinst` walks active local graphical
 sessions (`loginctl`), runs `systemctl --user daemon-reload`, enables and
@@ -332,6 +337,20 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Shared snapshots for Deepin applications
+
+- `deepin-picker` 6.0.12, `deepin-network-displays` 0.90.5 and
+  `deepin-echoflow` 0.2.12 now build from the shared
+  `Gentoo-deepinDE/<package>` release snapshots (tags `6.0.12`, `0.90.5`,
+  `0.2.12`). EchoFlow's CrispASR and ggml submodules are vendored in its
+  snapshot (no build-time downloads) and the Fcitx5 C++20, systemd
+  working-directory and Treeland/Wayland capsule patches are merged. The
+  same snapshots are consumed by the Ubuntu packaging; no Debian or Gentoo
+  build-time patch series is applied.
+- `deepin-picker` installs its D-Bus service, desktop entry, icon,
+  translations and manuals; all three packages were rebuilt and verified on
+  Gentoo with Qt 6.12 / DTK 6.
 
 ### 2026-12-18 — Metapackage coverage
 
@@ -556,9 +575,10 @@ directory and no longer require build-time patch series.
 ## Not packaged
 
 Closed-source or otherwise unavailable components are intentionally excluded,
-including Deepin ID / cloud sync, the lastore update backend and
-`deepin-authenticate`. Qt 5-only applications that have not been ported to
-the current stack are also out of scope.
+including Deepin ID / cloud sync, the lastore update backend,
+`deepin-authenticate` and the proprietary Deepin Browser (which additionally
+requires vendor authorization). Qt 5-only applications that have not been
+ported to the current stack are also out of scope.
 
 ## Repository layout
 

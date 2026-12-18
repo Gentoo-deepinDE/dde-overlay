@@ -5,13 +5,14 @@ EAPI=8
 
 inherit meson xdg-utils
 
-COMMIT="7005dba64ab562b3a87d79d321cc3a057390f55c"
-
 DESCRIPTION="Miracast / Wi-Fi Display daemon and D-Bus backend for DDE wireless casting"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-network-displays"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${COMMIT}.tar.gz -> ${P}-7005dba.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/releases/download/${PV}/${PN}-${PV}.tar.xz -> ${P}.tar.xz"
 
-S="${WORKDIR}/${PN}-${COMMIT}"
+# Shared build-ready snapshot (upstream commit ${COMMIT} with the overlay
+# install-paths and NetworkManager cast patches merged):
+# https://github.com/Gentoo-deepinDE/deepin-network-displays/tree/${PV}
+S="${WORKDIR}/${PN}-${PV}"
 
 LICENSE="GPL-3+"
 SLOT="0"
@@ -36,11 +37,6 @@ BDEPEND="
 	sys-devel/gettext
 	virtual/pkgconfig
 "
-
-PATCHES=(
-	"${FILESDIR}/${P}-install-paths.patch"
-	"${FILESDIR}/${P}-nm-setting-cast.patch"
-)
 
 src_configure() {
 	local emesonargs=(

@@ -5,21 +5,17 @@ EAPI=8
 
 inherit cmake desktop xdg-utils
 
-CRISPASR_COMMIT="5d7d8dd00c533213376fa7f910852ffc48762393"
-GGML_COMMIT="c36dab89b662838f0f5d4826c399198c0b90bbfc"
-
 DESCRIPTION="EchoFlow offline voice input method for Fcitx5"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-echoflow"
-SRC_URI="
-	https://github.com/linuxdeepin/${PN}/archive/refs/tags/v${PV}.tar.gz
-		-> ${P}.tar.gz
-	https://github.com/hualet/CrispASR/archive/${CRISPASR_COMMIT}.tar.gz
-		-> CrispASR-${CRISPASR_COMMIT}.tar.gz
-	https://github.com/CrispStrobe/ggml/archive/${GGML_COMMIT}.tar.gz
-		-> ggml-${GGML_COMMIT}.tar.gz
-"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/releases/download/${PV}/${PN}-${PV}.tar.xz -> ${P}.tar.xz"
 
-S="${WORKDIR}/deepin-echoflow-${PV}"
+S="${WORKDIR}/${PN}-${PV}"
+
+# Shared build-ready snapshot: upstream 0.2.12 with the CrispASR
+# (5d7d8dd00c533213376fa7f910852ffc48762393) and ggml
+# (c36dab89b662838f0f5d4826c399198c0b90bbfc) submodules vendored and the
+# Fcitx5 C++20, systemd WorkingDirectory and Treeland capsule patches merged:
+# https://github.com/Gentoo-deepinDE/deepin-echoflow/tree/${PV}
 
 LICENSE="GPL-3+ MIT"
 SLOT="0"
@@ -49,22 +45,6 @@ BDEPEND="
 	dev-util/wayland-scanner
 	virtual/pkgconfig
 "
-
-PATCHES=(
-	"${FILESDIR}/${P}-fcitx5-cxx20.patch"
-	"${FILESDIR}/${P}-systemd-workingdir.patch"
-	# Treeland/Wayland capsule window policy: regular toplevel + DDE shell
-	# surface role/position hint so recording UI is visible and cannot steal focus.
-	"${FILESDIR}/${P}-wayland-capsule-display.patch"
-)
-
-src_unpack() {
-	default
-	rm -rf "${S}/third_party/crispasr" || die
-	mv "${WORKDIR}/CrispASR-${CRISPASR_COMMIT}" "${S}/third_party/crispasr" || die
-	rm -rf "${S}/third_party/crispasr/ggml" || die
-	mv "${WORKDIR}/ggml-${GGML_COMMIT}" "${S}/third_party/crispasr/ggml" || die
-}
 
 src_configure() {
 	# This overlay builds with GCC only; clang is unsupported.
