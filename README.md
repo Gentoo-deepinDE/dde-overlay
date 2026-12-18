@@ -203,6 +203,7 @@ The overlay follows the GitHub upstream sources (`OpenAtom-Linyaps/linyaps`,
 | `app-containers/linyaps-box` | 2.3.6 | `ll-box` OCI runtime, offline build (`-Dlinyaps-box_OFFLINE_BUILD=ON`) |
 | `app-containers/ll-installer` | 1.6.8 | `og://` URI handler; the desktop entry is patched to pass `%u` positionally so `main.cpp` reads the app id |
 | `acct-user/deepin-linglong`, `acct-group/deepin-linglong` | — | Service account (UID/GID 392) owning `/var/lib/linglong` and the polkit policy |
+| `app-containers/linglong-store` | 3.7.0 | Linyaps Store Community Edition (`HanHan666666/flutter-linglong-store`) built from source with Flutter 3.50.3; installs `/opt/linglong-store`, `/usr/bin/linglong-store`, `.desktop` entries, icon and AppStream metadata |
 
 Linyaps patches add Deepin export directories, skip mapping already mounted
 host paths, bind host font/wallpaper/theme/DSG paths into the container, and
@@ -210,12 +211,23 @@ default `/etc/linglong/config.json` to `device_mode: passthru` with
 `disable_xdp`, `enable_pipewire` and `enable_atspi` enabled.
 
 ```bash
-emerge --ask app-containers/linyaps app-containers/linyaps-box app-containers/ll-installer
+emerge --ask app-containers/linyaps app-containers/linyaps-box \
+    app-containers/ll-installer app-containers/linglong-store
 ll-cli --version
 ll-builder --version
 ll-box --version
 xdg-mime default space.linglong.Installer.desktop x-scheme-handler/og
 ```
+
+`linglong-store` is built from the upstream GitHub release source archive
+(`HanHan666666/flutter-linglong-store` v3.7.0) using the `dev-lang/flutter-bin`
+3.50.3-r1 SDK shipped by this overlay.  Its Dart pub dependencies are
+pre-vendored in the `distfiles-2026-12-18` release of `dde-overlay`, so
+`flutter pub get --offline` and `flutter build linux --release --no-pub` work
+without network access during the ebuild build.  The package installs the
+main desktop entry `com.dongpl.linglong-store.v2.desktop`, the hidden compat
+entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
+`linglong-store.appdata.xml`.
 
 ### Power mode backend
 
@@ -296,6 +308,19 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Linyaps Store Community Edition from source
+
+- New `app-containers/linglong-store` 3.7.0: builds
+  `HanHan666666/flutter-linglong-store` v3.7.0 from the official GitHub
+  release source archive with the Flutter 3.50.3 SDK instead of repacking a
+  prebuilt AppImage/deb.  The Dart pub cache is attached as an offline
+  distfile (`distfiles-2026-12-18`); the bundle installs under
+  `/opt/linglong-store`, with `linglong-store` wrapper, main and compat
+  `.desktop` files, hicolor icon and AppStream metadata.
+- `dde-overlay` now carries `dev-lang/flutter-bin` 3.50.3-r1 (vendored from
+  `arrans-overlay` with a pub-cache permission fix) so the Flutter SDK is
+  available without enabling a second overlay.
 
 ### 2026-12-18 — Treeland quick settings and Linyaps runtime
 
