@@ -229,6 +229,18 @@ main desktop entry `com.dongpl.linglong-store.v2.desktop`, the hidden compat
 entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
 `linglong-store.appdata.xml`.
 
+### Additional Deepin ecosystem applications
+
+| Package | Version | Description |
+|---|---|---|
+| `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service |
+| `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built with the pinned CrispASR and ggml submodules; the Fcitx5 addon is compiled as C++20 to match the Gentoo Fcitx5 headers |
+
+After installing `deepin-echoflow`, enable its per-user units with
+`systemctl --user daemon-reload && systemctl --user enable --now echoflow.service echoflow-ui.service`
+and reload Fcitx5 (`fcitx5 -rd`).  Speech models are downloaded from the
+EchoFlow settings window.
+
 ### Power mode backend
 
 `dde-services` applies power modes by executing `/usr/sbin/deepin-power-control`,
@@ -308,6 +320,14 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Deepin Picker and EchoFlow
+
+- New `deepin-picker` 6.0.12 color picker built with Qt 6 / DTK 6, including
+  its D-Bus activation service, desktop entry and scalable icon.
+- New `deepin-echoflow` 0.2.12 offline Fcitx5 voice input packaged with its
+  pinned CrispASR and ggml submodule snapshots; the Fcitx5 addon needed a
+  C++20 build flag for current Gentoo Fcitx5 headers.
 
 ### 2026-12-18 — Linyaps Store Community Edition from source
 

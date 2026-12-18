@@ -1,0 +1,11 @@
+--- a/fcitx-addon/CMakeLists.txt	2026-10-17 15:59:29.000000000 +0800
++++ b/fcitx-addon/CMakeLists.txt	2026-12-18 16:23:12.643084995 +0800
+@@ -6,7 +6,7 @@
+     project(echoflow-fcitx-addon LANGUAGES CXX)
+ endif()
+ 
+-set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+ 
