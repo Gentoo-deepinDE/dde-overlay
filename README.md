@@ -93,7 +93,7 @@ implemented for **both** compositors:
   `GetLayout`. Treeland renders the exploded window overview, redirects
   native drops to the hovered window, and filters synthesized Qt Quick
   hover-leave events while the portal is active.
-- **X11 (deepin-kwin):** `deepin-kwin` 6.1.69-r6 adds
+- **X11 (deepin-kwin):** `deepin-kwin` 6.1.70-r1 adds
   `08-multitask-portal.patch`. It reuses KWin's multitask view and exposes
   it as `org.gxde.Portal` on the session bus. While dragging, a full-screen
   `InputOnly`/`XdndAware` overlay forwards `XdndEnter`/`XdndPosition`/
@@ -248,6 +248,11 @@ restarts `echoflow.service` and `echoflow-ui.service`, and reloads Fcitx5
 (`fcitx5-remote -r`) so `libechoflow.so` is picked up immediately. Speech
 models are still downloaded from the EchoFlow settings window.
 
+EchoFlow records through PipeWire's `pw-record`, so the ebuild requires
+`media-video/pipewire[extra]`. Without `extra`, holding Right Ctrl reaches
+Fcitx5 and logs `START`, but recording fails with
+`posix_spawnp pw-record failed: No such file or directory`.
+
 ### Power mode backend
 
 `dde-services` applies power modes by executing `/usr/sbin/deepin-power-control`,
@@ -328,6 +333,15 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-18 — deepin-kwin 6.1.70
+
+- Updated `deepin-kwin` 6.1.69-r6 to `deepin-kwin` 6.1.70-r1: upstream
+  adds the `showdamage` effect, tracks selection lifetime during
+  verification, fixes invalid X11 resize when frame extents change, and
+  updates blur downsample descriptions.  The overlay patch series
+  (`04-remove-kwin-wayland-6.1.69`, window avoidance, planner, close
+  animation and multitask portal) rebased on 6.1.70 cleanly.
+
 ### 2026-12-18 — Linyaps ecosystem tools
 
 - New `app-containers/linglong-dbus-proxy` 1.3.3.10: `ll-dbus-proxy` D-Bus
@@ -352,7 +366,10 @@ significant time, RAM and disk space.
   its D-Bus activation service, desktop entry and scalable icon.
 - New `deepin-echoflow` 0.2.12 offline Fcitx5 voice input packaged with its
   pinned CrispASR and ggml submodule snapshots; the Fcitx5 addon needed a
-  C++20 build flag for current Gentoo Fcitx5 headers.
+  C++20 build flag for current Gentoo Fcitx5 headers.  Install enables and
+  starts the user services for active sessions and reloads Fcitx5; the
+  ebuild requires `media-video/pipewire[extra]` for `pw-record` so holding
+  Right Ctrl actually starts microphone capture.
 
 ### 2026-12-18 — Linyaps Store Community Edition from source
 
@@ -442,7 +459,7 @@ significant time, RAM and disk space.
   and the new rounded logo for the app, portal/tray and Web UI.
 - The AI See big-bang portal is available in both compositors: Treeland
   0.12.5 (`13-window-effects-and-gxde-portal.patch`, `treeland-sd`
-  proxying `org.gxde.Portal`) and deepin-kwin 6.1.69-r6
+  proxying `org.gxde.Portal`) and deepin-kwin 6.1.70-r1
   (`08-multitask-portal.patch`, `07-fallapart-over-scale-close.patch` for
   X11 sessions).
 - Window-effect persistence: the avoidance/slide switches respect their
