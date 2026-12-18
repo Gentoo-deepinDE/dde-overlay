@@ -169,6 +169,54 @@ value 3; the three-island layout), is built into `dde-shell`:
   post-6.3.0 display-mode OSD over wlr-output-management/Treeland
   output-group protocols.
 
+### Treeland quick settings
+
+On the Wayland/Treeland session DDE now exports the session
+`org.deepin.dde.Display1` service through `dde-treeland-display`, a small
+bridge shipped in `dde-session` 6.3.1-r1.  It binds Treeland's
+`treeland_output_manager_v2`, `treeland_output_picture_control_v2` and
+`treeland_output_uuid_v1` protocols and exposes monitors, primary output,
+brightness and color temperature over D-Bus.
+
+| Quick-panel item | Package / change | How it works |
+|---|---|---|
+| `dde-brightness` | `dde-control-center` 6.3.1-r1 | Reads and writes brightness through the Display1 bridge, which commits the value to each Treeland output's picture control |
+| `eye-comfort-mode` | `dde-tray-loader` 6.3.1-r1 | The Wayland blacklist was removed; the plugin switches `ColorTemperatureEnabled`, and the bridge applies 3500 K / 6500 K to every output |
+| `wireless-casting` | `dde-control-center` 6.3.1-r1 | Built with `-DENABLE_WIRELESS_CASTING=ON` and the upstream `WIRELESS_CASTING_ENABLED` guard typo fixed so the network-display integration compiles; multi-screen options use Display1 |
+| `network`, `bluetooth`, `airplane-mode`, `dnd-mode`, `clipboard`, `system-monitor`, `sound`, screenshot and media | existing packages | Already provided by the dock plugins; `media` appears while a media player is active by upstream design |
+
+The `dde-treeland-display` unit is enabled through
+`dde-session-core.target.wants` and only runs with
+`DDE_CURRENT_COMPOSITOR=TreeLand`; X11 keeps the original Display1 service
+from `dde-daemon`.
+
+### Linyaps runtime (Gentoo)
+
+The Linyaps (如意玲珑) runtime is packaged under `app-containers/` and is
+available on Gentoo only; the Ubuntu repository has its own implementation.
+The overlay follows the GitHub upstream sources (`OpenAtom-Linyaps/linyaps`,
+`OpenAtom-Linyaps/linyaps-box`, `OpenAtom-Linyaps/ll-installer`).
+
+| Package | Version | Notes |
+|---|---|---|
+| `app-containers/linyaps` | 1.14.5 | `ll-cli`, `ll-builder`, `ll-package-manager` and internal libraries, built with `-DBUILD_SHARED_LIBS=OFF` because Gentoo's `cmake.eclass` forces shared libraries while upstream does not install internal `.so` files |
+| `app-containers/linyaps-box` | 2.3.6 | `ll-box` OCI runtime, offline build (`-Dlinyaps-box_OFFLINE_BUILD=ON`) |
+| `app-containers/ll-installer` | 1.6.8 | `og://` URI handler; the desktop entry is patched to pass `%u` positionally so `main.cpp` reads the app id |
+| `acct-user/deepin-linglong`, `acct-group/deepin-linglong` | — | Service account (UID/GID 392) owning `/var/lib/linglong` and the polkit policy |
+
+Linyaps patches add Deepin export directories, skip mapping already mounted
+host paths, bind host font/wallpaper/theme/DSG paths into the container, and
+default `/etc/linglong/config.json` to `device_mode: passthru` with
+`disable_xdp`, `enable_pipewire` and `enable_atspi` enabled.
+
+```bash
+emerge --ask app-containers/linyaps app-containers/linyaps-box app-containers/ll-installer
+ll-cli --version
+ll-builder --version
+ll-box --version
+xdg-mime default space.linglong.Installer.desktop x-scheme-handler/og
+```
+
 ### Power mode backend
 
 `dde-services` applies power modes by executing `/usr/sbin/deepin-power-control`,
@@ -248,6 +296,22 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Treeland quick settings and Linyaps runtime
+
+- `dde-session` 6.3.1-r1 adds `dde-treeland-display`, a Treeland session
+  service that exports `org.deepin.dde.Display1` (monitors, primary output,
+  brightness and color temperature) over D-Bus.  Installed as a user
+  service wanted by `dde-session-core.target`.
+- `dde-tray-loader` 6.3.1-r1 loads `libeye-comfort-mode.so` on Wayland;
+  `dde-control-center` 6.3.1-r1 builds the wireless-casting plugin with
+  `ENABLE_WIRELESS_CASTING=ON` and fixes the `WIRELESS_CASTING_ENABLED` typo.
+- New `app-containers/linyaps` 1.14.5, `app-containers/linyaps-box` 2.3.6
+  and `app-containers/ll-installer` 1.6.8 packages with the Deepin host-path
+  patches and `deepin-linglong` service account.
+- `deepin-voice-note` 6.6.10 now depends on
+  `media-plugins/gst-plugins-pulse` and `media-libs/gst-plugins-good` so
+  the voice-note recorder can open a PulseAudio source.
 
 ### 2026-12-18 — Deepin Voice Notes Qt 6 / DTK 6 port
 
@@ -358,16 +422,6 @@ significant time, RAM and disk space.
   `deepin-wallpapers-classic` 1.0-r1 adds 58 historical Deepin 15/20/23 and
   UOS Home wallpapers; `librofd-ffi` 0.4.0 adds OFD support to
   `deepin-reader`.
-
-### 2026-12-13
-
-- Qt 6.12 dock menu fix in `dde-shell` 6.3.0-r2 (`MenuHelper` accepts the
-  platform menu untyped so a `Loader`-created menu is not coerced to null);
-  dock right-click menus are loaded eagerly with a pending-open fallback.
-- Fedora DDE sync: `dtkcore`/`dtkgui`/`dtkwidget` 6.7.56,
-  `deepin-service-manager`, `dde-application-manager`, `dde-session`,
-  `dde-network-core`, `dde-tray-loader` and `dde-file-manager` 6.6.13-r4
-  (`dde-property-dialog` and `gnome-base/gvfs` runtime dependency).
 
 ## Wallpapers and documentation
 
