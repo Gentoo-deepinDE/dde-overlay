@@ -1,0 +1,10 @@
+--- a/meson.build
++++ b/meson.build
+@@ -28,5 +28,5 @@
+ subdir('po')
+ 
+ meson.add_install_script('build-aux/meson/postinstall.py')
+-install_subdir('misc/lib',install_dir:'/')
++install_subdir('misc/lib', install_dir: get_option('prefix'))
+ install_subdir('misc/usr',install_dir:'/')
+\ 文件末尾没有换行符

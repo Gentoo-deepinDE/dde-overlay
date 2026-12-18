@@ -182,7 +182,8 @@ brightness and color temperature over D-Bus.
 |---|---|---|
 | `dde-brightness` | `dde-control-center` 6.3.1-r1 | Reads and writes brightness through the Display1 bridge, which commits the value to each Treeland output's picture control |
 | `eye-comfort-mode` | `dde-tray-loader` 6.3.1-r1 | The Wayland blacklist was removed; the plugin switches `ColorTemperatureEnabled`, and the bridge applies 3500 K / 6500 K to every output |
-| `wireless-casting` | `dde-control-center` 6.3.1-r1 | Built with `-DENABLE_WIRELESS_CASTING=ON` and the upstream `WIRELESS_CASTING_ENABLED` guard typo fixed so the network-display integration compiles; multi-screen options use Display1 |
+| `wireless-casting` | `dde-control-center` 6.3.1-r1 + `deepin-network-displays` 0.90.5 | Built with `-DENABLE_WIRELESS_CASTING=ON`; the upstream `WIRELESS_CASTING_ENABLED` guard typo is fixed and the `com.deepin.Cooperation.NetworkDisplay` Miracast daemon is packaged so the plugin can activate it through D-Bus. Upstream hides the item when NetworkManager exposes no Wi-Fi P2P interface or no H.264 encoder |
+| `grand-search` | `dde-grand-search` 6.1.5 | Launcher, daemon, dock plugin, search shell plugin and preview plugins built from upstream; D-Bus services are registered and the dock quick-panel item is loaded by `dde-tray-loader` |
 | `network`, `bluetooth`, `airplane-mode`, `dnd-mode`, `clipboard`, `system-monitor`, `sound`, screenshot and media | existing packages | Already provided by the dock plugins; `media` appears while a media player is active by upstream design |
 
 The `dde-treeland-display` unit is enabled through
@@ -320,6 +321,17 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Grand Search and wireless-display backend
+
+- New `dde-grand-search` 6.1.5 package (launcher, daemon, dock plugin,
+  `org.deepin.ds.dock.searchitem` shell plugin, audio/image/pdf/text/video
+  preview plugins, D-Bus services and manuals).  The `grand-search` quick
+  item is loaded by the tray loader.
+- New `deepin-network-displays` 0.90.5 package providing the
+  `com.deepin.Cooperation.NetworkDisplay` D-Bus Miracast backend used by the
+  `wireless-casting` quick-panel plugin; includes a GCC 16 pointer-cast fix
+  and installs its systemd user unit under `/usr/lib/systemd/user`.
 
 ### 2026-12-18 — Deepin Picker and EchoFlow
 
