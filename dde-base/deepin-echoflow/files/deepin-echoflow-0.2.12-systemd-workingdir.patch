@@ -1,0 +1,11 @@
+--- a/systemd/user/echoflow.service.in
++++ b/systemd/user/echoflow.service.in
+@@ -7,7 +7,7 @@
+ 
+ [Service]
+ Type=simple
+-WorkingDirectory=%h/.local/share/echoflow
++ExecStartPre=/bin/mkdir -p %h/.local/share/echoflow
+ Environment=PATH=@CMAKE_INSTALL_FULL_BINDIR@:/usr/bin:/bin
+ ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/echoflow-service
+ Restart=on-failure

@@ -50,6 +50,7 @@ BDEPEND="
 
 PATCHES=(
 	"${FILESDIR}/${P}-fcitx5-cxx20.patch"
+	"${FILESDIR}/${P}-systemd-workingdir.patch"
 )
 
 src_unpack() {
