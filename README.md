@@ -278,6 +278,11 @@ significant time, RAM and disk space.
   password reset in the session shell, auth-type switching after password
   expiry) with the LightDM Qt 6 visibility and greeter PAM fallback fixes
   merged into the shared snapshot.
+- `dde-wlroots` 0.20.2-r7 and `treeland` 0.12.5-r1 fix Wayland → XWayland
+  drag-and-drop under Treeland (for example dragging files onto QQ): stop
+  sending `XdndLeave` or clearing the negotiated action when `wlr_drag`
+  clears its focus after `XdndDrop`, which made X11 targets cancel the drop.
+  Treeland is rebuilt so its statically linked wlroots carries the fix.
 
 ### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
 
