@@ -13,7 +13,7 @@ and does not ship the closed-source Deepin services.
 
 | Component | Choice |
 |---|---|
-| Release line | Deepin 27 community DDE 6.3.1.x |
+| Release line | Deepin 27 community DDE 6.3.x |
 | Toolkit | Qt 6.12, DTK 6.7.57 |
 | Compiler | GCC / libstdc++ (userspace only) |
 | X11 session | LightDM + `dde-session` + `dde-shell` + `kwin_x11` |
