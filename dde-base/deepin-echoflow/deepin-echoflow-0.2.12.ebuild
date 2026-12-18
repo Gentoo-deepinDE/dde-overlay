@@ -74,11 +74,69 @@ src_configure() {
 	cmake_src_configure
 }
 
+# Enable and start EchoFlow for every active local graphical login, and reload
+# its Fcitx5 addon, so a fresh emerge just works for the logged-in desktop user.
+enable_echoflow_sessions() {
+	[[ -z ${ROOT} || ${ROOT} == / ]] || return 0
+	command -v loginctl >/dev/null 2>&1 || return 0
+	command -v su >/dev/null 2>&1 || return 0
+	command -v systemctl >/dev/null 2>&1 || return 0
+
+	local done_uids=" " session session_rest props uid gid runtime home user
+	while read -r session session_rest; do
+		[[ -n ${session} ]] || continue
+		props=$(loginctl show-session "${session}" -p User -p Class \
+			-p Type -p Active -p Remote 2>/dev/null) || continue
+		uid=$(printf '%s\n' "${props}" | awk -F= '
+			{ p[$1] = $2 }
+			END {
+				if (p["Class"] == "user" && p["Active"] == "yes" &&
+				    p["Remote"] == "no" && p["Type"] ~ /^(x11|wayland)$/)
+					print p["User"]
+			}')
+		case "${uid}" in
+			""|*[!0-9]*) continue ;;
+		esac
+		[[ ${uid} -gt 0 ]] || continue
+		[[ ${done_uids} == *" ${uid} "* ]] && continue
+
+		runtime="/run/user/${uid}"
+		[[ -S ${runtime}/bus ]] || continue
+		gid=$(id -g -- "${uid}") || continue
+		home=$(getent passwd "${uid}" | cut -d: -f6) || continue
+		[[ -n ${home} ]] || continue
+
+		install -d -o "${uid}" -g "${gid}" "${home}/.local/share/echoflow" || true
+
+		user=$(id -nu "${uid}") || continue
+		local su_env="XDG_RUNTIME_DIR='${runtime}' DBUS_SESSION_BUS_ADDRESS='unix:path=${runtime}/bus'"
+		if su -s /bin/sh "${user}" -c "${su_env} systemctl --user daemon-reload" >/dev/null 2>&1; then
+			if su -s /bin/sh "${user}" -c "${su_env} systemctl --user enable echoflow.service echoflow-ui.service" >/dev/null 2>&1; then
+				if su -s /bin/sh "${user}" -c "${su_env} systemctl --user restart echoflow.service echoflow-ui.service" >/dev/null 2>&1; then
+					einfo "Started EchoFlow services for user ${user}"
+				else
+					ewarn "Could not start EchoFlow services for user ${user}; they will start at next login."
+				fi
+			else
+				ewarn "Could not enable EchoFlow services for user ${user}."
+			fi
+		fi
+
+		if su -s /bin/sh "${user}" -c "${su_env} fcitx5-remote -r" >/dev/null 2>&1; then
+			einfo "Reloaded Fcitx5 for user ${user}"
+		fi
+
+		done_uids+="${uid} "
+	done < <(loginctl list-sessions --no-legend --no-pager 2>/dev/null)
+}
+
 pkg_postinst() {
 	xdg_desktop_database_update
 	xdg_icon_cache_update
+	enable_echoflow_sessions
 	elog "EchoFlow installs a Fcitx5 addon and per-user systemd services."
-	elog "Enable them for your graphical session with:"
+	elog "The installer tries to enable and start them for active local graphical"
+	elog "sessions automatically. For a session that was not active, run:"
 	elog "  systemctl --user daemon-reload"
 	elog "  systemctl --user enable --now echoflow.service echoflow-ui.service"
 	elog "  fcitx5 -rd"
