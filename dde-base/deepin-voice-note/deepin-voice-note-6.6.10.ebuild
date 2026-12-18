@@ -25,7 +25,9 @@ RDEPEND="
 	dev-qt/qtwebchannel:6
 	dev-qt/qtwebengine:6
 	media-libs/gst-plugins-base
+	media-libs/gst-plugins-good
 	media-libs/gstreamer
+	media-plugins/gst-plugins-pulse
 	dde-base/deepin-movie-reborn
 	dde-base/dtkcore
 	dde-base/dtkdeclarative
