@@ -333,6 +333,14 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-18 — Metapackage coverage
+
+- `dde-base/deepin-desktop-full` now pulls in every Deepin and GXDE
+  application package added to this overlay: `deepin-picker`,
+  `deepin-echoflow`, `deepin-voice-note`, `deepin-network-displays`,
+  `deepin-wallpapers-classic`, `gxde-ai-core`, `gxde-ai-see` and `gxde-k9`
+  in addition to the existing DDE and Deepin apps.
+
 ### 2026-12-18 — deepin-kwin 6.1.70
 
 - Updated `deepin-kwin` 6.1.69-r6 to `deepin-kwin` 6.1.70-r1: upstream

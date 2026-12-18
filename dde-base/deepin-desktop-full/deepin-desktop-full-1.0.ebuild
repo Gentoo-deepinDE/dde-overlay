@@ -67,6 +67,15 @@ RDEPEND="
 
 	dde-base/deepin-fcitx5configtool-plugin
 	dde-base/deepin-ocr-plugin-manager
+	dde-base/deepin-picker
+	dde-base/deepin-echoflow
+	dde-base/deepin-voice-note
+	dde-base/deepin-network-displays
+	dde-base/deepin-wallpapers-classic
+
+	dde-base/gxde-ai-core
+	dde-base/gxde-ai-see
+	dde-base/gxde-k9
 "
 
 pkg_postinst() {
