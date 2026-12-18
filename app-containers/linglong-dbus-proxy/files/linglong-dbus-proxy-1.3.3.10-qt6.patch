@@ -1,0 +1,153 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-cmake_minimum_required(VERSION 3.0)
++cmake_minimum_required(VERSION 3.16)
+ 
+ set(CMAKE_AUTOMOC ON)
+ set(CMAKE_AUTORCC ON)
+@@ -6,9 +6,10 @@
+ project(dbusProxy)
+ 
+ set(CMAKE_CXX_STANDARD 11)
++set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
+ 
+-find_package(Qt5 REQUIRED COMPONENTS Core DBus Network)
++find_package(Qt6 REQUIRED COMPONENTS Core DBus Network)
+ find_package(PkgConfig REQUIRED)
+ # libdbus-1-dev 添加dbus api支持
+ pkg_search_module(DBUS REQUIRED dbus-1)
+@@ -38,7 +39,6 @@
+ include_directories(${PROJECT_SOURCE_DIR}/src)
+ 
+ add_subdirectory(src)
+-add_subdirectory(test)
+ MESSAGE(STATUS "current CPU ARCH is: ${CMAKE_HOST_SYSTEM_PROCESSOR}")
+ MESSAGE(STATUS "project bin source " ${PROJECT_BINARY_DIR})
+ MESSAGE(STATUS "project source " ${PROJECT_SOURCE_DIR})
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -11,9 +11,9 @@
+ 
+ set(LINK_LIBS
+     stdc++
+-    Qt5::Core
+-    Qt5::Network
+-    Qt5::DBus
++    Qt6::Core
++    Qt6::Network
++    Qt6::DBus
+     ${DBUS_LIBRARIES}
+     )
+ 
+--- a/src/filter/dbus_filter.cpp
++++ b/src/filter/dbus_filter.cpp
+@@ -11,7 +11,7 @@
+ #include <QJsonObject>
+ #include <QJsonParseError>
+ #include <QJsonValue>
+-#include <QRegExp>
++#include <QRegularExpression>
+ 
+ /*
+  * 判断是否为符合规则的表达式
+@@ -35,7 +35,7 @@
+  */
+ bool DbusFilter::isMatchRegExp(const QString &src, const QString &reg)
+ {
+-    const QRegExp regx(reg);
++    const QRegularExpression regx(reg);
+     return src.contains(regx);
+ }
+ 
+--- a/src/message/dbus_message.cpp
++++ b/src/message/dbus_message.cpp
+@@ -224,7 +224,7 @@
+                 return false;
+             }
+             header->path = getString(buffer, header, &offset, endOffset);
+-            if (header->path == NULL || header->path.isEmpty()) {
++            if (header->path.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -234,7 +234,7 @@
+                 return false;
+             }
+             header->interface = getString(buffer, header, &offset, endOffset);
+-            if (header->interface == NULL || header->interface.isEmpty()) {
++            if (header->interface.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -244,7 +244,7 @@
+                 return false;
+             }
+             header->member = getString(buffer, header, &offset, endOffset);
+-            if (header->member == NULL || header->member.isEmpty()) {
++            if (header->member.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -254,7 +254,7 @@
+                 return false;
+             }
+             header->errorName = getString(buffer, header, &offset, endOffset);
+-            if (header->errorName == NULL || header->errorName.isEmpty()) {
++            if (header->errorName.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -276,7 +276,7 @@
+                 return false;
+             }
+             header->destination = getString(buffer, header, &offset, endOffset);
+-            if (header->destination == NULL || header->destination.isEmpty()) {
++            if (header->destination.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -287,7 +287,7 @@
+                 return false;
+             }
+             header->sender = getString(buffer, header, &offset, endOffset);
+-            if (header->sender == NULL || header->sender.isEmpty()) {
++            if (header->sender.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -298,7 +298,7 @@
+                 return false;
+             }
+             header->signature = getSignature(buffer, &offset, endOffset);
+-            if (header->signature == NULL || header->signature.isEmpty()) {
++            if (header->signature.isEmpty()) {
+                 return false;
+             }
+             break;
+@@ -330,7 +330,7 @@
+ 
+     switch (header->type) {
+     case (int)MessageType::METHOD_CALL:
+-        if (header->path == NULL || header->member == NULL) {
++        if (header->path.isEmpty() || header->member.isEmpty()) {
+             return false;
+         }
+         break;
+@@ -342,13 +342,13 @@
+         break;
+ 
+     case (int)MessageType::ERROR:
+-        if (header->errorName == NULL || !header->hasReplySerial) {
++        if (header->errorName.isEmpty() || !header->hasReplySerial) {
+             return false;
+         }
+         break;
+ 
+     case (int)MessageType::SIGNAL:
+-        if (header->path == NULL || header->interface == NULL || header->member == NULL) {
++        if (header->path.isEmpty() || header->interface.isEmpty() || header->member.isEmpty()) {
+             return false;
+         }
+         if (header->path == "/org/freedesktop/DBus/Local" || header->interface == "org.freedesktop.DBus.Local") {

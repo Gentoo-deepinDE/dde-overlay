@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -53,8 +53,6 @@
+     DESTINATION share/zsh/site-functions)
+ install(FILES scripts/linglong-build-tool.fish
+     DESTINATION share/fish/vendor_completions.d)
+-install(PROGRAMS scripts/linglong-pack.sh
+-    DESTINATION bin)
+ 
+ # Tests
+ option(BUILD_TESTS "Build tests" ON)

@@ -202,6 +202,8 @@ The overlay follows the GitHub upstream sources (`OpenAtom-Linyaps/linyaps`,
 | `app-containers/linyaps` | 1.14.5 | `ll-cli`, `ll-builder`, `ll-package-manager` and internal libraries, built with `-DBUILD_SHARED_LIBS=OFF` because Gentoo's `cmake.eclass` forces shared libraries while upstream does not install internal `.so` files |
 | `app-containers/linyaps-box` | 2.3.6 | `ll-box` OCI runtime, offline build (`-Dlinyaps-box_OFFLINE_BUILD=ON`) |
 | `app-containers/ll-installer` | 1.6.8 | `og://` URI handler; the desktop entry is patched to pass `%u` positionally so `main.cpp` reads the app id |
+| `app-containers/linglong-dbus-proxy` | 1.3.3.10 | `ll-dbus-proxy` permission proxy, ported from Qt 5 to Qt 6 and installed with `/usr/share/permission/policy/linglong/dbus_map_config` |
+| `app-containers/linglong-cmake-pack` | 1.0.0 (e2b0053) | `linglong-build-tool` helper that generates `linglong.yaml` and invokes `ll-builder`; drops an install rule for a script missing from the repository |
 | `acct-user/deepin-linglong`, `acct-group/deepin-linglong` | — | Service account (UID/GID 392) owning `/var/lib/linglong` and the polkit policy |
 | `app-containers/linglong-store` | 3.7.0 | Linyaps Store Community Edition (`HanHan666666/flutter-linglong-store`) built from source with Flutter 3.50.3; installs `/opt/linglong-store`, `/usr/bin/linglong-store`, `.desktop` entries, icon and AppStream metadata |
 
@@ -212,10 +214,14 @@ default `/etc/linglong/config.json` to `device_mode: passthru` with
 
 ```bash
 emerge --ask app-containers/linyaps app-containers/linyaps-box \
-    app-containers/ll-installer app-containers/linglong-store
+    app-containers/linglong-dbus-proxy \
+    app-containers/ll-installer app-containers/linglong-store \
+    app-containers/linglong-cmake-pack
 ll-cli --version
 ll-builder --version
 ll-box --version
+ll-dbus-proxy 2>&1 | head -1
+linglong-build-tool --help
 xdg-mime default space.linglong.Installer.desktop x-scheme-handler/og
 ```
 
@@ -236,10 +242,11 @@ entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
 | `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service |
 | `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built with the pinned CrispASR and ggml submodules; the Fcitx5 addon is compiled as C++20 to match the Gentoo Fcitx5 headers |
 
-After installing `deepin-echoflow`, enable its per-user units with
-`systemctl --user daemon-reload && systemctl --user enable --now echoflow.service echoflow-ui.service`
-and reload Fcitx5 (`fcitx5 -rd`).  Speech models are downloaded from the
-EchoFlow settings window.
+Installation is automatic: `pkg_postinst` walks active local graphical
+sessions (`loginctl`), runs `systemctl --user daemon-reload`, enables and
+restarts `echoflow.service` and `echoflow-ui.service`, and reloads Fcitx5
+(`fcitx5-remote -r`) so `libechoflow.so` is picked up immediately. Speech
+models are still downloaded from the EchoFlow settings window.
 
 ### Power mode backend
 
@@ -320,6 +327,17 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-18 — Linyaps ecosystem tools
+
+- New `app-containers/linglong-dbus-proxy` 1.3.3.10: `ll-dbus-proxy` D-Bus
+  permission proxy for sandboxed Linyaps applications, ported to Qt 6
+  (`QRegularExpression`, Qt 6 string APIs) and installed alongside
+  `/usr/share/permission/policy/linglong/dbus_map_config`.
+- New `app-containers/linglong-cmake-pack` 1.0.0 (`e2b0053`):
+  `linglong-build-tool` generates `linglong.yaml` for CMake/Meson/Autotools/
+  qmake projects and drives `ll-builder`; a patch drops an install rule for a
+  helper script absent from the upstream tree.
 
 ### 2026-12-18 — Wireless-display backend
 
