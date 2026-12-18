@@ -1,6 +1,6 @@
 # dde-overlay
 
-Gentoo overlay for the **Deepin 27 community DDE 6.3.1.x** desktop on X11 and
+Gentoo overlay for the **Deepin 27 community DDE 6.3.x** desktop on X11 and
 Wayland/Treeland.
 
 This overlay packages the community DDE 6.3.1.x stack, the Qt 6 / DTK 6
