@@ -46,12 +46,16 @@ BDEPEND="
 	dev-build/cmake
 	dev-build/ninja
 	dev-qt/qttools:6[linguist]
+	dev-util/wayland-scanner
 	virtual/pkgconfig
 "
 
 PATCHES=(
 	"${FILESDIR}/${P}-fcitx5-cxx20.patch"
 	"${FILESDIR}/${P}-systemd-workingdir.patch"
+	# Treeland/Wayland capsule window policy: regular toplevel + DDE shell
+	# surface role/position hint so recording UI is visible and cannot steal focus.
+	"${FILESDIR}/${P}-wayland-capsule-display.patch"
 )
 
 src_unpack() {

@@ -1,0 +1,899 @@
+diff --git a/qml/EchoFlowTooltip.qml b/qml/EchoFlowTooltip.qml
+index 117b0d2..85cf6bf 100644
+--- a/qml/EchoFlowTooltip.qml
++++ b/qml/EchoFlowTooltip.qml
+@@ -51,11 +51,17 @@ Window {
+     readonly property bool cancelling: root.phase === "cancelling"
+     readonly property bool hasLiveText: root.recording && tooltipController.hasLiveText
+ 
+-    // (targetX, targetY) is the capsule's bottom-center anchor.
+     width: capsule.width
+     height: capsule.height
+-    x: targetX - width / 2
+-    y: targetY - height
++
++    function updatePosition() {
++        root.x = targetX - Math.ceil(width / 2)
++        root.y = targetY - height
++    }
++
++    // Moving to another screen can update the status label's width limit.
++    onWidthChanged: Qt.callLater(root.updatePosition)
++    onHeightChanged: Qt.callLater(root.updatePosition)
+ 
+     Connections {
+         target: tooltipController
+@@ -65,6 +71,7 @@ Window {
+             if (hasPosition) {
+                 root.targetX = moveX
+                 root.targetY = moveY
++                root.updatePosition()
+             }
+             if (visibility) {
+                 root.visible = true
+diff --git a/ui-host/CMakeLists.txt b/ui-host/CMakeLists.txt
+index 5b50571..400e6d4 100644
+--- a/ui-host/CMakeLists.txt
++++ b/ui-host/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ 
+ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+     cmake_minimum_required(VERSION 3.16)
+-    project(echoflow-ui-host LANGUAGES CXX)
++    project(echoflow-ui-host LANGUAGES C CXX)
+ endif()
+ 
+ set(CMAKE_CXX_STANDARD 17)
+@@ -12,6 +12,7 @@ set(CMAKE_AUTOMOC ON)
+ set(CMAKE_AUTORCC ON)
+ 
+ find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Widgets Network DBus LinguistTools)
++find_package(Qt6 QUIET COMPONENTS WaylandClient GuiPrivate)
+ find_package(Dtk6 COMPONENTS Widget Core Gui REQUIRED)
+ include(GNUInstallDirs)
+ # Long-press checks the active window through the X server directly.
+@@ -24,6 +25,7 @@ endif()
+ add_executable(echoflow-ui
+     main.cpp
+     CapsuleController.cpp
++    CapsuleWindowPolicy.cpp
+     LongPressDetector.cpp
+     ScreenGeometry.cpp
+     X11ActiveWindow.cpp
+@@ -68,6 +70,19 @@ target_link_libraries(echoflow-ui
+         Dtk6::Gui
+ )
+ 
++if(TARGET Qt6::WaylandClient AND TARGET Qt6::GuiPrivate)
++    target_link_libraries(echoflow-ui PRIVATE Qt6::WaylandClient Qt6::GuiPrivate)
++    target_compile_definitions(echoflow-ui PRIVATE ECHOFLOW_HAVE_TREELAND_DDE_SHELL)
++    qt_generate_wayland_protocol_client_sources(echoflow-ui
++        NO_INCLUDE_CORE_ONLY
++        FILES
++            ${CMAKE_CURRENT_SOURCE_DIR}/protocols/treeland-dde-shell-unstable-v2.xml
++    )
++else()
++    message(STATUS "Treeland DDE shell support disabled; using Qt window hints")
++endif()
++
++
+ # lupdate runs on this target's sources (the .qrc pulls in the QML files);
+ # rebuild the update_translations target to refresh the .ts files. The .qm
+ # files are rebuilt on every build and embedded under :/i18n.
+diff --git a/ui-host/CapsuleController.cpp b/ui-host/CapsuleController.cpp
+index a263d83..dc66c9d 100644
+--- a/ui-host/CapsuleController.cpp
++++ b/ui-host/CapsuleController.cpp
+@@ -298,6 +298,9 @@ void CapsuleController::publish() {
+         hasPosition = true;
+         moveX = available.left() + available.width() / 2;
+         moveY = available.bottom() - available.height() / kCapsuleBottomDivisor;
++        if (visible) {
++            emit capsulePlacementChanged(screen, QPoint(moveX, moveY));
++        }
+     }
+ 
+     emit capsuleChanged(visible, phaseName(phase_), message_,
+diff --git a/ui-host/CapsuleController.h b/ui-host/CapsuleController.h
+index 4839c4f..a2fc917 100644
+--- a/ui-host/CapsuleController.h
++++ b/ui-host/CapsuleController.h
+@@ -13,6 +13,8 @@
+ #include <QString>
+ #include <QTimer>
+ 
++class QScreen;
++
+ class CapsuleController final : public QObject {
+     Q_OBJECT
+     // True while the capsule shows streamed partial text rather than a
+@@ -57,6 +59,8 @@ public slots:
+     void requestCancel();
+ 
+ signals:
++    // Delivered before capsuleChanged so Wayland can place the surface on map.
++    void capsulePlacementChanged(QScreen *screen, QPoint anchor);
+     // (moveX, moveY) is the bottom-center anchor at the lower middle of the
+     // primary screen; the capsule never follows the caret.
+     void capsuleChanged(bool visible, QString phase, QString message,
+diff --git a/ui-host/CapsuleWindowPolicy.cpp b/ui-host/CapsuleWindowPolicy.cpp
+new file mode 100644
+index 0000000..6394370
+--- /dev/null
++++ b/ui-host/CapsuleWindowPolicy.cpp
+@@ -0,0 +1,460 @@
++// SPDX-FileCopyrightText: 2026 Hualet Wang
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#include "CapsuleWindowPolicy.h"
++
++#include "CapsuleController.h"
++
++#include <QGuiApplication>
++#include <QPointer>
++#include <QPlatformSurfaceEvent>
++#include <QScreen>
++#include <QWindow>
++#include <qscreen_platform.h>
++
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++#include <QWaylandClientExtension>
++#include <qpa/qplatformwindow_p.h>
++
++#include <memory>
++
++#include "qwayland-treeland-dde-shell-unstable-v2.h"
++
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++#include <QtWaylandClient/private/qwaylandshellintegration_p.h>
++#include <QtWaylandClient/private/qwaylandshellsurface_p.h>
++#include <QtWaylandClient/private/qwaylandwindow_p.h>
++
++#include "qwayland-wlr-layer-shell-unstable-v1.h"
++#endif
++
++namespace {
++
++class TreelandDdeShellManager final
++    : public QWaylandClientExtensionTemplate<TreelandDdeShellManager>
++    , public QtWayland::treeland_dde_shell_manager_v2 {
++public:
++    TreelandDdeShellManager()
++        : QWaylandClientExtensionTemplate<TreelandDdeShellManager>(2) {
++        initialize();
++    }
++};
++
++class TreelandDdeShellSurface final : public QtWayland::treeland_dde_shell_surface_v2 {
++public:
++    explicit TreelandDdeShellSurface(struct ::treeland_dde_shell_surface_v2 *surface)
++        : QtWayland::treeland_dde_shell_surface_v2(surface) {}
++
++    ~TreelandDdeShellSurface() { destroy(); }
++};
++
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++class CapsuleLayerSurface final : public QtWaylandClient::QWaylandShellSurface,
++                                  public QtWayland::zwlr_layer_surface_v1 {
++public:
++    CapsuleLayerSurface(QtWaylandClient::QWaylandWindow *window,
++                        struct ::zwlr_layer_surface_v1 *surface, int bottomMargin)
++        : QWaylandShellSurface(window), zwlr_layer_surface_v1(surface) {
++        set_anchor(anchor_bottom);
++        // The margin already includes any insets from QScreen's work area.
++        set_exclusive_zone(-1);
++        set_margin(0, 0, bottomMargin, 0);
++        set_keyboard_interactivity(keyboard_interactivity_none);
++        size_ = window->window()->size().expandedTo(QSize(1, 1));
++        set_size(size_.width(), size_.height());
++    }
++
++    ~CapsuleLayerSurface() override { destroy(); }
++
++    bool isExposed() const override { return configured_; }
++
++    void setWindowGeometry(const QRect &geometry) override {
++        const QSize size = geometry.size().expandedTo(QSize(1, 1));
++        if (size == size_) {
++            return;
++        }
++        size_ = size;
++        set_size(size_.width(), size_.height());
++        window()->commit();
++    }
++
++private:
++    void zwlr_layer_surface_v1_configure(uint32_t serial, uint32_t, uint32_t) override {
++        ack_configure(serial);
++        if (!configured_) {
++            configured_ = true;
++            applyConfigureWhenPossible();
++        }
++    }
++
++    void zwlr_layer_surface_v1_closed() override {
++        // Hiding destroys this shell surface, so defer it until dispatch ends.
++        QMetaObject::invokeMethod(this, [this] { window()->window()->hide(); },
++                                  Qt::QueuedConnection);
++    }
++
++    QSize size_;
++    bool configured_ = false;
++};
++
++class CapsuleLayerShell final
++    : public QtWaylandClient::QWaylandShellIntegrationTemplate<CapsuleLayerShell>
++    , public QtWayland::zwlr_layer_shell_v1 {
++public:
++    CapsuleLayerShell() : QWaylandShellIntegrationTemplate(3) {
++        initialize(nullptr);
++    }
++
++    ~CapsuleLayerShell() override {
++        if (isInitialized()) {
++            if (QtWayland::zwlr_layer_shell_v1::version() >= 3) {
++                destroy();
++            } else {
++                wl_proxy_destroy(reinterpret_cast<wl_proxy *>(object()));
++            }
++        }
++    }
++
++    void setPlacement(QScreen *screen, int bottomMargin) {
++        screen_ = screen;
++        bottomMargin_ = bottomMargin;
++    }
++
++    QtWaylandClient::QWaylandShellSurface *createShellSurface(
++        QtWaylandClient::QWaylandWindow *window) override {
++        const auto *screen = screen_ ? screen_.data() : QGuiApplication::primaryScreen();
++        auto *waylandScreen = screen ? screen->nativeInterface<QNativeInterface::QWaylandScreen>()
++                                     : nullptr;
++        auto *output = waylandScreen ? waylandScreen->output() : nullptr;
++        // This assigns the surface to the output before its first commit.
++        auto *surface = get_layer_surface(wlSurfaceForWindow(window), output,
++                                          layer_overlay, QStringLiteral("deepin-echoflow"));
++        return new CapsuleLayerSurface(window, surface, bottomMargin_);
++    }
++
++private:
++    QPointer<QScreen> screen_;
++    int bottomMargin_ = 0;
++};
++#endif
++
++class TreelandCapsulePolicy final : public QObject {
++public:
++    TreelandCapsulePolicy(QWindow *window, CapsuleController &controller)
++        : QObject(window), window_(window) {
++        window_->installEventFilter(this);
++        connect(&controller, &CapsuleController::capsulePlacementChanged,
++                this, &TreelandCapsulePolicy::setPlacement);
++        connectPlatformSurface();
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++        if (layerShell_.isActive()) {
++            // Install the per-window integration before Qt assigns a shell role.
++            window_->create();
++            return;
++        }
++#endif
++        connect(&manager_, &QWaylandClientExtension::activeChanged,
++                this, [this] { attachSurface(); });
++    }
++
++    bool eventFilter(QObject *watched, QEvent *event) override {
++        if (watched == window_) {
++            // QtWayland destroys the xdg_toplevel when a window is hidden while
++            // keeping the wl_surface; Treeland drops the DDE shell surface when
++            // that xdg_toplevel goes away.  Destroy our stale role before the
++            // hide and recreate it during Show (before Qt assigns the next
++            // xdg_toplevel role) so the remap keeps accept-keyboard-focus=0 and
++            // the position hint, instead of stealing focus from the text app.
++            if (event->type() == QEvent::Hide) {
++                shellSurface_.reset();
++                positionHintSent_ = false;
++            } else if (event->type() == QEvent::Show) {
++                attachSurface();
++            } else if (event->type() == QEvent::PlatformSurface) {
++                const auto *surfaceEvent = static_cast<QPlatformSurfaceEvent *>(event);
++                if (surfaceEvent->surfaceEventType()
++                    == QPlatformSurfaceEvent::SurfaceCreated) {
++                    connectPlatformSurface();
++                } else if (surfaceEvent->surfaceEventType()
++                           == QPlatformSurfaceEvent::SurfaceAboutToBeDestroyed) {
++                    shellSurface_.reset();
++                }
++            }
++        }
++        return false;
++    }
++
++private:
++    void setPlacement(QScreen *screen, QPoint anchor) {
++        const bool moved = targetScreen_ != screen || targetAnchor_ != anchor;
++        targetScreen_ = screen;
++        targetAnchor_ = anchor;
++
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++        if (layerShellInstalled_) {
++            const int bottomMargin = screen ? qMax(0, screen->geometry().bottom() - anchor.y()) : 0;
++            layerShell_.setPlacement(screen, bottomMargin);
++            if (moved && window_->isVisible()) {
++                // A layer surface's output is fixed for the lifetime of its role.
++                window_->hide();
++            }
++            return;
++        }
++#endif
++
++        if (moved && positionHintSent_ && window_->isVisible()) {
++            // Treeland reads the hint at initial placement. capsuleChanged
++            // will show the window again after updating the QML content.
++            window_->hide();
++        }
++    }
++
++    void connectPlatformSurface() {
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++        if (layerShell_.isActive() && window_->handle()) {
++            auto *waylandWindow = static_cast<QtWaylandClient::QWaylandWindow *>(window_->handle());
++            waylandWindow->setShellIntegration(&layerShell_);
++            layerShellInstalled_ = true;
++            return;
++        }
++#endif
++        auto *waylandWindow =
++            window_->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
++        if (!waylandWindow) {
++            return;
++        }
++        if (connectedPlatformWindow_ == waylandWindow) {
++            if (waylandWindow->surface()) {
++                attachSurface();
++            }
++            return;
++        }
++        connectedPlatformWindow_ = waylandWindow;
++
++        connect(waylandWindow,
++                &QNativeInterface::Private::QWaylandWindow::surfaceCreated,
++                this, [this] { attachSurface(); });
++        connect(waylandWindow,
++                &QNativeInterface::Private::QWaylandWindow::surfaceDestroyed,
++                this, [this] { shellSurface_.reset(); });
++        if (waylandWindow->surface()) {
++            attachSurface();
++        }
++    }
++
++    void attachSurface() {
++        if (!manager_.isActive() || shellSurface_) {
++            return;
++        }
++
++        auto *waylandWindow =
++            window_->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
++        if (!waylandWindow || !waylandWindow->surface()) {
++            return;
++        }
++
++        auto *surface = manager_.get_shell_surface(waylandWindow->surface());
++        if (!surface) {
++            return;
++        }
++
++        shellSurface_ = std::make_unique<TreelandDdeShellSurface>(surface);
++        positionHintSent_ = false;
++        const uint32_t role = shellSurface_->version() >= 2
++            ? QtWayland::treeland_dde_shell_surface_v2::role_always_on_top
++            : QtWayland::treeland_dde_shell_surface_v2::role_overlay;
++        shellSurface_->set_role(role);
++        shellSurface_->set_accept_keyboard_focus(0);
++        updatePositionHint();
++    }
++
++    void updatePositionHint() {
++        if (!shellSurface_ || positionHintSent_ || !targetScreen_) {
++            return;
++        }
++        auto *waylandScreen = targetScreen_->nativeInterface<QNativeInterface::QWaylandScreen>();
++        auto *output = waylandScreen ? waylandScreen->output() : nullptr;
++        // A null output uses the primary output's origin in the protocol.
++        const QScreen *coordinateScreen = output ? targetScreen_.data()
++                                                 : QGuiApplication::primaryScreen();
++        const QPoint origin = coordinateScreen ? coordinateScreen->geometry().topLeft() : QPoint();
++        const QPoint topLeft = targetAnchor_ - origin
++            - QPoint((window_->width() + 1) / 2, window_->height());
++        shellSurface_->set_position_hint(output, topLeft.x(), topLeft.y());
++        positionHintSent_ = true;
++    }
++
++    QWindow *window_;
++    QPointer<QObject> connectedPlatformWindow_;
++    QPointer<QScreen> targetScreen_;
++    QPoint targetAnchor_;
++#ifdef ECHOFLOW_HAVE_LAYER_SHELL
++    CapsuleLayerShell layerShell_;
++    bool layerShellInstalled_ = false;
++#endif
++    TreelandDdeShellManager manager_;
++    std::unique_ptr<TreelandDdeShellSurface> shellSurface_;
++    bool positionHintSent_ = false;
++};
++
++} // namespace
++#endif
++
++void configureCapsuleWindow(QWindow *window, CapsuleController &controller) {
++    if (!window || !QGuiApplication::platformName().startsWith(QStringLiteral("wayland"))) {
++        return;
++    }
++
++    // The DDE shell fallback needs a regular toplevel, not an xdg_popup.
++    window->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint
++                     | Qt::WindowDoesNotAcceptFocus);
++
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++    new TreelandCapsulePolicy(window, controller);
++#else
++    Q_UNUSED(controller);
++#endif
++}
++
++class PromptWindowPlacement::Impl {
++public:
++    explicit Impl(PromptWindowPlacement *owner, QWindow *window)
++        : owner_(owner), window_(window) {
++        window_->installEventFilter(owner_);
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++        QObject::connect(&manager_, &QWaylandClientExtension::activeChanged,
++                         owner_, [this] { attachSurface(); });
++        connectPlatformSurface();
++#endif
++    }
++
++    void setScreen(QScreen *screen) {
++        if (!screen || !window_) return;
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++        if (targetScreen_ && targetScreen_ != screen && shellSurface_) {
++            // The DDE shell reads output and position on surface creation.
++            // Recreate the hidden prompt surface when the next recognition
++            // finishes on a different monitor.
++            window_->destroy();
++            shellSurface_.reset();
++            positionHintSent_ = false;
++        }
++#endif
++        targetScreen_ = screen;
++        window_->setScreen(screen);
++        const QRect area = screen->availableGeometry();
++        const QPoint topLeft(area.center().x() - window_->width() / 2,
++                             area.center().y() - window_->height() / 2);
++        window_->setPosition(topLeft);
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++        if (shellSurface_) updatePositionHint();
++#endif
++    }
++
++    bool eventFilter(QObject *watched, QEvent *event) {
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++        if (watched == window_ && event->type() == QEvent::PlatformSurface) {
++            const auto *surfaceEvent = static_cast<QPlatformSurfaceEvent *>(event);
++            if (surfaceEvent->surfaceEventType() == QPlatformSurfaceEvent::SurfaceCreated) {
++                connectPlatformSurface();
++            } else if (surfaceEvent->surfaceEventType()
++                       == QPlatformSurfaceEvent::SurfaceAboutToBeDestroyed) {
++                shellSurface_.reset();
++                positionHintSent_ = false;
++            }
++        }
++#else
++        Q_UNUSED(watched);
++        Q_UNUSED(event);
++#endif
++        return false;
++    }
++
++private:
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++    void connectPlatformSurface() {
++        auto *waylandWindow =
++            window_->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
++        if (!waylandWindow) return;
++        if (connectedPlatformWindow_ == waylandWindow) {
++            if (waylandWindow->surface()) attachSurface();
++            return;
++        }
++        connectedPlatformWindow_ = waylandWindow;
++        QObject::connect(waylandWindow,
++                         &QNativeInterface::Private::QWaylandWindow::surfaceCreated,
++                         owner_, [this] { attachSurface(); });
++        QObject::connect(waylandWindow,
++                         &QNativeInterface::Private::QWaylandWindow::surfaceDestroyed,
++                         owner_, [this] {
++            shellSurface_.reset();
++            positionHintSent_ = false;
++        });
++        if (waylandWindow->surface()) attachSurface();
++    }
++
++    void attachSurface() {
++        if (!manager_.isActive() || shellSurface_) return;
++        auto *waylandWindow =
++            window_->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
++        if (!waylandWindow || !waylandWindow->surface()) return;
++        auto *surface = manager_.get_shell_surface(waylandWindow->surface());
++        if (!surface) return;
++
++        shellSurface_ = std::make_unique<TreelandDdeShellSurface>(surface);
++        positionHintSent_ = false;
++        const uint32_t role = shellSurface_->version() >= 2
++            ? QtWayland::treeland_dde_shell_surface_v2::role_always_on_top
++            : QtWayland::treeland_dde_shell_surface_v2::role_overlay;
++        shellSurface_->set_role(role);
++        shellSurface_->set_accept_keyboard_focus(1);
++        updatePositionHint();
++    }
++
++    void updatePositionHint() {
++        if (!shellSurface_ || !targetScreen_ || positionHintSent_) return;
++        auto *waylandScreen = targetScreen_->nativeInterface<QNativeInterface::QWaylandScreen>();
++        auto *output = waylandScreen ? waylandScreen->output() : nullptr;
++        const QScreen *coordinateScreen = output ? targetScreen_.data()
++                                                 : QGuiApplication::primaryScreen();
++        const QPoint origin = coordinateScreen ? coordinateScreen->geometry().topLeft() : QPoint();
++        const QRect area = targetScreen_->availableGeometry();
++        const QPoint topLeft(area.center().x() - window_->width() / 2,
++                             area.center().y() - window_->height() / 2);
++        const QPoint localTopLeft = topLeft - origin;
++        shellSurface_->set_position_hint(output, localTopLeft.x(), localTopLeft.y());
++        positionHintSent_ = true;
++    }
++#endif
++
++    PromptWindowPlacement *owner_;
++    QWindow *window_;
++    QPointer<QScreen> targetScreen_;
++#ifdef ECHOFLOW_HAVE_TREELAND_DDE_SHELL
++    QPointer<QObject> connectedPlatformWindow_;
++    TreelandDdeShellManager manager_;
++    std::unique_ptr<TreelandDdeShellSurface> shellSurface_;
++    bool positionHintSent_ = false;
++#endif
++};
++
++PromptWindowPlacement::PromptWindowPlacement(QWindow *window)
++    : QObject(window), impl_(std::make_unique<Impl>(this, window)) {}
++
++PromptWindowPlacement::~PromptWindowPlacement() = default;
++
++void PromptWindowPlacement::setScreen(QScreen *screen) {
++    impl_->setScreen(screen);
++}
++
++bool PromptWindowPlacement::eventFilter(QObject *watched, QEvent *event) {
++    return impl_->eventFilter(watched, event);
++}
++
++PromptWindowPlacement *configurePromptWindow(QWindow *window) {
++    if (!window) return nullptr;
++    // Use a regular top-level surface so Treeland's DDE shell position hint is
++    // accepted; keep focus enabled because this is an interactive modal dialog.
++    window->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
++    return new PromptWindowPlacement(window);
++}
+diff --git a/ui-host/CapsuleWindowPolicy.h b/ui-host/CapsuleWindowPolicy.h
+new file mode 100644
+index 0000000..e33828a
+--- /dev/null
++++ b/ui-host/CapsuleWindowPolicy.h
+@@ -0,0 +1,34 @@
++// SPDX-FileCopyrightText: 2026 Hualet Wang
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++#pragma once
++
++#include <QObject>
++#include <memory>
++
++class CapsuleController;
++class QEvent;
++class QScreen;
++class QWindow;
++
++void configureCapsuleWindow(QWindow *window, CapsuleController &controller);
++class PromptWindowPlacement;
++PromptWindowPlacement *configurePromptWindow(QWindow *window);
++
++// Positions the interactive polish prompt on the selected output. On Treeland,
++// use the DDE shell position hint just like the capsule; other compositors get
++// the standard Qt screen/position hints and may choose the final placement.
++class PromptWindowPlacement final : public QObject {
++public:
++    explicit PromptWindowPlacement(QWindow *window);
++    ~PromptWindowPlacement() override;
++
++    void setScreen(QScreen *screen);
++
++protected:
++    bool eventFilter(QObject *watched, QEvent *event) override;
++
++private:
++    class Impl;
++    std::unique_ptr<Impl> impl_;
++};
+diff --git a/ui-host/main.cpp b/ui-host/main.cpp
+index ca8bd2a..9f989c2 100644
+--- a/ui-host/main.cpp
++++ b/ui-host/main.cpp
+@@ -45,6 +45,7 @@
+ #include <DPalette>
+ 
+ #include "CapsuleController.h"
++#include "CapsuleWindowPolicy.h"
+ #include "EchoFlowSettings.h"
+ #include "LongPressDetector.h"
+ #include "ModelDownloadCoordinator.h"
+@@ -409,6 +410,9 @@ int main(int argc, char **argv) {
+     if (engine.rootObjects().isEmpty()) {
+         return 2;
+     }
++    if (auto *capsuleWindow = qobject_cast<QWindow *>(engine.rootObjects().first())) {
++        configureCapsuleWindow(capsuleWindow, controller);
++    }
+     engine.load(QUrl(QStringLiteral("qrc:/qml/EchoFlowHint.qml")));
+     if (engine.rootObjects().size() < 2) {
+         qCritical("failed to load EchoFlowHint.qml");
+diff --git a/ui-host/protocols/treeland-dde-shell-unstable-v2.xml b/ui-host/protocols/treeland-dde-shell-unstable-v2.xml
+new file mode 100644
+index 0000000..97f76dd
+--- /dev/null
++++ b/ui-host/protocols/treeland-dde-shell-unstable-v2.xml
+@@ -0,0 +1,247 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!-- Synced from linuxdeepin/treeland-protocols commit 5d28a8ac78a6f78f70ed46146159c8e8a06780cf. -->
++<protocol name="treeland_dde_shell_unstable_v2">
++    <copyright><![CDATA[
++SPDX-FileCopyrightText: 2024 - 2026 UnionTech Software Technology Co., Ltd.
++SPDX-License-Identifier: MIT
++]]></copyright>
++
++    <description summary="DDE shell surface role for treeland">
++        Warning! The protocol described in this file is not fully
++        stable. Backward-incompatible changes should be avoided but
++        are not guaranteed; any backward-incompatible change must bump
++        the version number in the protocol and interface names and
++        reset the interface version.
++
++        This protocol lets a DDE client turn a wl_surface
++        into a shell surface that renders below the wlr-layer-shell
++        layer stack, at the overlay level of the workspace, and position
++        it at coordinates relative to an output or auto-place it below
++        the cursor.
++
++        The terms "must", "must not", "should", and "may" in this document
++        are to be interpreted as described in RFC 2119.
++    </description>
++
++    <interface name="treeland_dde_shell_manager_v2" version="2">
++        <description summary="factory for DDE shell surfaces">
++            A global that creates treeland_dde_shell_surface_v2 objects for
++            DDE clients implementing parts of the shell user
++            interface.
++        </description>
++
++        <enum name="error">
++            <description summary="factory errors">
++                Errors raised by the treeland_dde_shell_manager_v2
++                interface.
++            </description>
++            <entry name="already_shell_surface" value="0" summary="the wl_surface already has a shell surface object" />
++        </enum>
++
++        <request name="destroy" type="destructor">
++            <description summary="destroy the manager">
++                Destroy the treeland_dde_shell_manager_v2 object.
++                Shell surfaces created through this manager are not
++                affected.
++            </description>
++        </request>
++
++        <request name="get_shell_surface">
++            <description summary="create a shell surface from a surface">
++                Create a new treeland_dde_shell_surface_v2 object for the
++                given surface, turning it into a shell surface. Only one
++                shell surface object can be associated with a given
++                wl_surface; the compositor raises already_shell_surface
++                for a second attempt.
++
++                The shell surface object must be created before the
++                wl_surface is assigned its rendering role (for example,
++                before the xdg_toplevel for the wl_surface). Requests that
++                affect initial mapping state — the role, the skip flags, and
++                keyboard-focus acceptance — only take effect when the surface
++                is mapped, so sending them after the surface is mapped is too
++                late: the window may briefly appear in the dock preview or
++                task switcher, or briefly receive keyboard focus, until the
++                surface is remapped.
++
++                Recommended for use with xdg_surface.
++            </description>
++            <arg name="id" type="new_id" interface="treeland_dde_shell_surface_v2" summary="the new shell surface object" />
++            <arg name="surface" type="object" interface="wl_surface" summary="the surface to create a shell surface for" />
++        </request>
++    </interface>
++
++    <interface name="treeland_dde_shell_surface_v2" version="2">
++        <description summary="shell surface role">
++            A shell surface object assigns the DDE shell surface role to a
++            wl_surface. The set_role request selects normal window
++            stacking, always-on-top stacking, or workspace overlay
++            stacking. Always-on-top surfaces render above normal windows
++            and below workspace overlay surfaces. Workspace overlay
++            surfaces render below layer-shell top and overlay surfaces.
++            The compositor chooses the initial effective role and reports
++            it through the role event; clients must not assume a specific
++            role until that event is received.
++
++            The role carries no requests that map, commit, or configure
++            buffer state; the client commits buffers with wl_surface
++            semantics as usual.
++
++            On the server side the object is automatically destroyed when
++            the related wl_surface is destroyed. On the client side,
++            treeland_dde_shell_surface_v2.destroy() must be called before
++            destroying the wl_surface object.
++
++            Positioning requests are mutually exclusive: set_position_hint
++            suggests fixed coordinates relative to an output, while
++            set_cursor_placement_hint asks the compositor to place the
++            surface relative to the cursor. The most recently sent
++            request determines the placement mode. Both requests are
++            hints for the initial placement of the surface: the
++            compositor decides the final position and may adjust it to
++            keep the surface accessible, for example to keep its
++            titlebar area within the output. Clients must not assume the
++            requested position is honored exactly.
++        </description>
++
++        <enum name="role">
++            <description summary="rendering layer for a shell surface">
++                The layer a shell surface renders in. Layers are ordered by
++                z depth. Multiple surfaces can share a single role, and
++                ordering within a single role is undefined.
++            </description>
++            <entry name="normal" value="0" summary="normal window layer, below the overlay layer and participating in regular toplevel stacking" />
++            <entry name="overlay" value="1" summary="workspace overlay layer, above normal toplevels and below layer-shell surfaces" />
++            <entry name="always_on_top" value="2" since="2"
++                summary="above normal windows and below workspace overlay surfaces" />
++        </enum>
++
++        <enum name="skip_flag" bitfield="true">
++            <description summary="window-listing preferences">
++                Flags indicating that the surface prefers not to be listed
++                in specific shell views. Used by the set_skip_flags
++                request. Compositors should honor these preferences but
++                may ignore them, for example for windows the user must
++                always be able to reach.
++            </description>
++            <entry name="switcher" value="0x1" summary="do not list the window in the task switcher" />
++            <entry name="dock_preview" value="0x2" summary="do not show the window in dock window previews" />
++            <entry name="multitask_view" value="0x4" summary="do not list the window in the multitask view" />
++        </enum>
++
++        <request name="destroy" type="destructor">
++            <description summary="destroy the shell surface object">
++                The treeland_dde_shell_surface_v2 interface is removed from
++                the wl_surface object that was turned into a shell surface
++                with the treeland_dde_shell_manager_v2.get_shell_surface
++                request.
++
++                The shell surface role is lost and the wl_surface is
++                unmapped.
++            </description>
++        </request>
++
++        <request name="set_role">
++            <description summary="assign a rendering layer to this surface">
++                Assign the role identified by the role enum to this shell
++                surface, selecting the layer it renders in. The initial
++                effective role is reported through the role event.
++
++                Assigning the normal role returns the surface to the
++                regular window layer, participating in normal toplevel
++                stacking again.
++
++                The always_on_top role enables window always-on-top;
++                selecting normal or overlay clears it. User changes to
++                always-on-top switch between normal and always_on_top.
++                Since version 2, effective role changes are reported
++                through role.
++            </description>
++            <arg name="role" type="uint" enum="role" summary="the rendering layer for this surface" />
++        </request>
++
++        <request name="set_position_hint">
++            <description summary="suggest a fixed position relative to an output">
++                Suggest a position for the surface. The coordinates are
++                relative to the origin of the given output; for example
++                50,50 suggests placing the surface 50 units right of and
++                50 units below the output's top-left corner, wherever
++                that output currently sits in the global space spanning
++                all outputs.
++
++                The output argument may be null, in which case the
++                compositor uses the primary output as the anchor.
++                Otherwise the output must be a valid, current wl_output.
++                The position is resolved at request time; the compositor
++                does not keep the output associated with this surface
++                afterwards, and the client may release the wl_output
++                proxy once the request has been sent. If the output is
++                later destroyed, the already-applied position is not
++                affected.
++
++                This request is a hint for the initial placement of the
++                surface: the compositor decides the final position and
++                may adjust it to keep the surface accessible. Clients
++                must not assume the requested position is honored
++                exactly.
++            </description>
++            <arg name="output" type="object" interface="wl_output" allow-null="true" summary="the output whose origin anchors the coordinates, or null for the primary output" />
++            <arg name="x" type="int" summary="x coordinate relative to the output origin" />
++            <arg name="y" type="int" summary="y coordinate relative to the output origin" />
++        </request>
++
++        <request name="set_cursor_placement_hint">
++            <description summary="suggest placing the surface relative to the cursor">
++                Suggest placing the surface relative to the current cursor
++                position: horizontally offset by x_offset from the cursor
++                center and vertically offset by y_offset from the bottom
++                of the cursor.
++
++                This request is a hint for the initial placement of the
++                surface: the compositor decides the final position and
++                may adjust it to keep the surface accessible. Clients
++                must not assume the requested position is honored
++                exactly.
++
++                Sending this request switches the placement mode to
++                cursor-relative; see the interface description for the
++                interaction with set_position_hint.
++            </description>
++            <arg name="x_offset" type="int" summary="horizontal offset of the surface center from the cursor center, positive to the right" />
++            <arg name="y_offset" type="int" summary="distance from the bottom of the cursor to the top of the surface" />
++        </request>
++
++        <request name="set_skip_flags">
++            <description summary="set window-listing preferences">
++                Set the shell views that should not list this surface. The
++                flags argument is a bitfield of skip_flag values; setting
++                a flag asks the shell view not to include the surface,
++                clearing it restores default listing. This request
++                replaces any previously set flags.
++            </description>
++            <arg name="flags" type="uint" enum="skip_flag" summary="bitfield of views that should not list this surface" />
++        </request>
++
++        <request name="set_accept_keyboard_focus">
++            <description summary="control whether the surface accepts keyboard focus">
++                Set whether this surface can receive keyboard focus. When
++                set to 0, the surface will not receive keyboard focus even
++                when clicked or activated. When set to 1 (the default), the
++                surface receives keyboard focus normally.
++            </description>
++            <arg name="accept" type="uint" summary="0 to refuse keyboard focus, 1 to accept it" />
++        </request>
++
++        <event name="role" since="2">
++            <description summary="effective stacking role of this surface">
++                Sent after object creation to report the initial effective
++                role, and subsequently after each effective role change
++                caused by a client request, user action, or compositor
++                policy. The compositor need not send this event if the
++                effective role has not changed since the last notification.
++            </description>
++            <arg name="role" type="uint" enum="role"
++                summary="the effective stacking role" />
++        </event>
++    </interface>
++</protocol>

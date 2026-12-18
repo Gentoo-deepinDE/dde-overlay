@@ -370,6 +370,13 @@ significant time, RAM and disk space.
   starts the user services for active sessions and reloads Fcitx5; the
   ebuild requires `media-video/pipewire[extra]` for `pw-record` so holding
   Right Ctrl actually starts microphone capture.
+- `ui-host` now creates the recording capsule as a regular toplevel with a
+  Treeland DDE shell surface role (`always_on_top`, keyboard focus refused,
+  output position hint) instead of a `Qt.ToolTip` popup.  QtWayland rejected
+  the popup (`Failed to create popup ... transientParent`) so nothing was
+  shown while speaking; the DDE shell surface is also recreated on Show/Hide
+  so remapping the capsule never steals focus from the text field (which
+  previously made the service receive `BLUR` and discard the recording).
 
 ### 2026-12-18 — Linyaps Store Community Edition from source
 
