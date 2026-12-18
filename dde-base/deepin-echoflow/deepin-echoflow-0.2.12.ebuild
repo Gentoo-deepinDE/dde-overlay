@@ -25,13 +25,14 @@ LICENSE="GPL-3+ MIT"
 SLOT="0"
 KEYWORDS="~amd64"
 
+# EchoFlow records through pw-record, which Gentoo ships only with USE=extra.
 RDEPEND="
 	app-i18n/fcitx
 	dev-qt/qtbase:6[dbus,gui,network,widgets]
 	dev-qt/qtdeclarative:6
 	dev-qt/qtwayland:6
 	media-libs/libpulse
-	media-video/pipewire
+	media-video/pipewire[extra]
 	sci-libs/openblas
 	x11-libs/libxcb
 	dde-base/dtkcore
