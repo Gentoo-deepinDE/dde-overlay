@@ -117,8 +117,9 @@ plus the Java memory manager (`gxde-ai-core`).
   on both X11 and Wayland/Treeland: the WM blur mask is disabled in
   `PortalPanel::updateBlur()` on both platforms because it caused display
   glitches on both.
-- The application, tray, portal desktop entry and Web UI use the new
-  rounded AI See logo (snapshot `1.0.8-beta3-dtk6-r2`).
+- The AI See application, tray and Web UI use the character-in-box logo,
+  while the 传送门 desktop entry uses its own dedicated portrait icon
+  (snapshot `1.0.8-beta3-dtk6-r4`).
 - The X11 portal fallback works even with no other open windows and excludes
   `dde-shell` desktop/dock surfaces from the window grid; the portal window
   grid uses larger tiles and elides long titles.
@@ -380,6 +381,14 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — GXDE AI See portal icon
+
+- `gxde-ai-see` 1.0.8_beta3-r8 uses snapshot `1.0.8-beta3-dtk6-r4`: the
+  AI See application, tray and Web UI icons use the character-in-box logo
+  (`67e9c0aad2d080588687b027442fb3b0.png`), while the 传送门
+  (`gxde-ai-see-portal.desktop`) entry keeps its dedicated
+  `gxde-ai-see-portal` hicolor icon set generated from the portrait image.
+
 ### 2026-12-19 — Deepin Terminal displays Kitty and Sixel images
 
 - `deepin-terminal` 6.5.43-r4 builds from the shared snapshot tag
@@ -605,22 +614,6 @@ significant time, RAM and disk space.
   `dde-file-manager` 6.6.15, `deepin-camera` 6.5.52,
   `deepin-system-monitor` 6.5.53, `deepin-album` 6.0.72,
   `deepin-reader` 6.6.7 and `deepin-image-viewer` 6.1.8.
-
-### 2026-12-15
-
-- `treeland` 0.12.4-r4 adds `11-round-xwayland-undecorated-windows.patch`
-  and `12-round-undecorated-wayland-toplevels.patch` so frameless XWayland
-  and undecorated Wayland windows get compositor corner rounding.
-- `treeland` 0.12.4-r1 raises `MaxBackgroundBlurRects` from 64 to 512 so the
-  three rounded dock islands keep their exact blur silhouette; `dde-wlroots`
-  0.20.2-r6 allows compressed-size DMA-BUFs for Intel Xe modifiers.
-- Official releases: `dde-session-shell` 6.3.0, `dde-session-ui` 6.1.0,
-  `dde-services` 6.3.0, `dde-calendar` 6.6.13,
-  `deepin-screensaver` 6.6.0, `deepin-calculator` 6.6.1,
-  `deepin-compressor` 6.5.43, `deepin-pw-check` 6.1.0,
-  `deepin-fcitx5configtool-plugin` 6.1.0, `deepin-image-viewer` 6.1.7,
-  `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
-
 ## Wallpapers and documentation
 
 - [`docs/wallpapers.md`](docs/wallpapers.md) — current and historical
