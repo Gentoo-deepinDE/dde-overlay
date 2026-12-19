@@ -182,13 +182,32 @@ brightness and color temperature over D-Bus.
 |---|---|---|
 | `dde-brightness` | `dde-control-center` 6.3.1-r1 | Reads and writes brightness through the Display1 bridge, which commits the value to each Treeland output's picture control |
 | `eye-comfort-mode` | `dde-tray-loader` 6.3.1-r1 | The Wayland blacklist was removed; the plugin switches `ColorTemperatureEnabled`, and the bridge applies 3500 K / 6500 K to every output |
-| `wireless-casting` | `dde-control-center` 6.3.1-r1 + `deepin-network-displays` 0.90.5 | Built with `-DENABLE_WIRELESS_CASTING=ON`; the upstream `WIRELESS_CASTING_ENABLED` guard typo is fixed and the `com.deepin.Cooperation.NetworkDisplay` Miracast daemon is packaged so the plugin can activate it through D-Bus. Upstream hides the item when NetworkManager exposes no Wi-Fi P2P interface or no H.264 encoder |
+| `wireless-casting` | `dde-control-center` 6.3.1-r2 + `deepin-network-displays` 0.90.5 | Built with `-DENABLE_WIRELESS_CASTING=ON`; the upstream `WIRELESS_CASTING_ENABLED` guard typo is fixed and the `com.deepin.Cooperation.NetworkDisplay` Miracast daemon is packaged so the plugin can activate it through D-Bus. Upstream hides the item when NetworkManager exposes no Wi-Fi P2P interface or no H.264 encoder |
 | `network`, `bluetooth`, `airplane-mode`, `dnd-mode`, `clipboard`, `system-monitor`, `sound`, screenshot and media | existing packages | Already provided by the dock plugins; `media` appears while a media player is active by upstream design |
 
 The `dde-treeland-display` unit is enabled through
 `dde-session-core.target.wants` and only runs with
 `DDE_CURRENT_COMPOSITOR=TreeLand`; X11 keeps the original Display1 service
 from `dde-daemon`.
+
+### Language and region switching
+
+`dde-control-center` 6.3.1-r2 keeps the display language and regional format
+in sync when a language is selected under **Control Center → Time and date →
+Language and region**:
+
+| Setting | Storage | Behavior |
+|---|---|---|
+| Display language | `LANG` / `LANGUAGE` in `~/.config/locale.conf` and the Accounts user `Locale` property | Changes UI translations after the next login |
+| Regional format | DConfig `org.deepin.region-format` (`localeName`, `languageRegion`, `country`, date/time/numeric/currency formats, first day of week) | Read by the tray datetime plugin, calendar and Control Center |
+| `LC_*` categories | `~/.config/locale.conf` | Rewritten by `genLocale()` together with the regional format |
+| System default | `/etc/locale.conf` | Installer-wide default for system services and the greeter; per-user language changes do not overwrite it |
+
+Changing the display language now resets the default regional format, area
+and `LC_*` entries to the new language's region (for example US English sets
+`M/d/yy`, `h:mm Ap` 12-hour formats and `en_US`) instead of leaving the
+previous language's formats active.  The regional format can still be changed
+independently afterwards from the same page.
 
 ### Linyaps runtime (Gentoo)
 
@@ -337,6 +356,16 @@ significant time, RAM and disk space.
   `GXDE Todo`.
 
 ## Recent updates (last five days)
+
+### 2026-12-19 — Display language syncs regional format
+
+- `dde-control-center` 6.3.1-r2 (snapshot tag `6.3.1-r2`) updates the
+  default regional format, area, numeric/date/time/currency formats and
+  `LC_*` entries in `~/.config/locale.conf` whenever the display language
+  is changed in Control Center → Time and date → Language and region.
+  Previously only `LANG`/`LANGUAGE` changed, leaving the dock datetime and
+  other regional formats in the previous language (for example Chinese
+  `上午 h:mm`/`yyyy/M/d` formats under a US English session).
 
 ### 2026-12-18 — Shared snapshots for Deepin applications
 
@@ -533,16 +562,6 @@ significant time, RAM and disk space.
   `deepin-compressor` 6.5.43, `deepin-pw-check` 6.1.0,
   `deepin-fcitx5configtool-plugin` 6.1.0, `deepin-image-viewer` 6.1.7,
   `deepin-icon-theme` 2026.12.10 and `deepin-desktop-theme` 1.2.0.
-
-### 2026-12-14
-
-- Fedora DDE Remix sync and official Deepin updates: `dde-shell` 6.3.0-r4,
-  `dde-file-manager` 6.6.13-r5, `dde-control-center` 6.3.0-r2,
-  `dde-appearance` 6.3.0-r2, `treeland` 0.12.4 and `dde-wlroots` 0.20.2-r5.
-- `deepin-wallpapers` 1.7.28-r1 installs the full 44-image set;
-  `deepin-wallpapers-classic` 1.0-r1 adds 58 historical Deepin 15/20/23 and
-  UOS Home wallpapers; `librofd-ffi` 0.4.0 adds OFD support to
-  `deepin-reader`.
 
 ## Wallpapers and documentation
 
