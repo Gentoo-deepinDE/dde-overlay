@@ -1,0 +1,34 @@
+diff --git a/3rdparty/terminalwidget/lib/Screen.cpp b/3rdparty/terminalwidget/lib/Screen.cpp
+index 760b288..f397774 100644
+--- a/3rdparty/terminalwidget/lib/Screen.cpp
++++ b/3rdparty/terminalwidget/lib/Screen.cpp
+@@ -354,8 +354,6 @@ void Screen::resizeImage(int new_lines, int new_columns)
+         return;
+     }
+ 
+-    const bool columnsChanged = (new_columns != _columns);
+-    const bool reflowEnabled = _enableReflowLines && columnsChanged;
+ 
+     // Helper lambdas keeping image placements anchored while resizing/reflowing.
+     auto shiftAllPlacements = [this](int delta) {
+@@ -381,20 +379,6 @@ void Screen::resizeImage(int new_lines, int new_columns)
+         }
+     };
+ 
+-    // Reflowing history lines changes their numbering abruptly; drop placements
+-    // anchored purely in scrollback for column reflows. Screen placements are
+-    // tracked below.
+-    if (reflowEnabled && _hasGraphics) {
+-        auto it = _graphicsPlacements.begin();
+-        while (it != _graphicsPlacements.end()) {
+-            if (it->get()->row < 0)
+-                it = _graphicsPlacements.erase(it);
+-            else
+-                ++it;
+-        }
+-        _hasGraphics = !_graphicsPlacements.empty();
+-    }
+-
+     // Adjust scroll position, and fix glitches
+     _oldTotalLines = getLines() + getHistLines();
+     _isResize = true;
