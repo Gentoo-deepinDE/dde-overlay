@@ -7,13 +7,13 @@ inherit cmake
 
 DESCRIPTION="Deepin Terminal"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-terminal"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/releases/download/6.5.43-r1/${PN}-6.5.43-r1.tar.xz -> ${PN}-6.5.43-r1.tar.xz"
 
-S="${WORKDIR}/${PN}-${PV}"
+S="${WORKDIR}/${PN}-6.5.43"
 
-PATCHES=(
-	"${FILESDIR}/01-no-chardet.patch"
-)
+# Shared build-ready snapshot (upstream 6.5.43 with optional libchardet and
+# Kitty graphics + Sixel support merged, no Debian packaging):
+# https://github.com/Gentoo-deepinDE/deepin-terminal/tree/6.5.43-r1
 
 LICENSE="GPL-3+"
 SLOT="0"
