@@ -1,0 +1,205 @@
+diff --git a/3rdparty/terminalwidget/lib/Screen.cpp b/3rdparty/terminalwidget/lib/Screen.cpp
+index c441ae1..760b288 100644
+--- a/3rdparty/terminalwidget/lib/Screen.cpp
++++ b/3rdparty/terminalwidget/lib/Screen.cpp
+@@ -354,6 +354,47 @@ void Screen::resizeImage(int new_lines, int new_columns)
+         return;
+     }
+ 
++    const bool columnsChanged = (new_columns != _columns);
++    const bool reflowEnabled = _enableReflowLines && columnsChanged;
++
++    // Helper lambdas keeping image placements anchored while resizing/reflowing.
++    auto shiftAllPlacements = [this](int delta) {
++        if (!_hasGraphics || delta == 0)
++            return;
++        for (auto &p : _graphicsPlacements)
++            p->row += delta;
++    };
++    auto shiftScreenPlacementsDownFrom = [this](int fromRow) {
++        if (!_hasGraphics)
++            return;
++        for (auto &p : _graphicsPlacements) {
++            if (p->row >= fromRow)
++                p->row += 1;
++        }
++    };
++    auto shiftScreenPlacementsUpFrom = [this](int fromRow) {
++        if (!_hasGraphics)
++            return;
++        for (auto &p : _graphicsPlacements) {
++            if (p->row >= fromRow)
++                p->row -= 1;
++        }
++    };
++
++    // Reflowing history lines changes their numbering abruptly; drop placements
++    // anchored purely in scrollback for column reflows. Screen placements are
++    // tracked below.
++    if (reflowEnabled && _hasGraphics) {
++        auto it = _graphicsPlacements.begin();
++        while (it != _graphicsPlacements.end()) {
++            if (it->get()->row < 0)
++                it = _graphicsPlacements.erase(it);
++            else
++                ++it;
++        }
++        _hasGraphics = !_graphicsPlacements.empty();
++    }
++
+     // Adjust scroll position, and fix glitches
+     _oldTotalLines = getLines() + getHistLines();
+     _isResize = true;
+@@ -366,6 +407,7 @@ void Screen::resizeImage(int new_lines, int new_columns)
+         // Join next line from _screenLine to _history
+         while (_history->isWrappedLine(_history->getLines() - 1)) {
+             fastAddHistLine();
++            shiftAllPlacements(-1);
+             cursorLine--;
+         }
+         auto removedLines = _history->reflowLines(new_columns);
+@@ -401,6 +443,7 @@ void Screen::resizeImage(int new_lines, int new_columns)
+                 _screenLines[currentPos].append(std::move(_screenLines[currentPos + 1]));
+                 _screenLines.remove(currentPos + 1);
+                 _lineProperties.remove(currentPos);
++                shiftScreenPlacementsUpFrom(currentPos + 1);
+                 cursorLine--;
+                 continue;
+             }
+@@ -418,6 +461,7 @@ void Screen::resizeImage(int new_lines, int new_columns)
+                 _lineProperties.insert(currentPos + 1, _lineProperties[currentPos]);
+                 _screenLines.insert(currentPos + 1, std::move(values));
+                 _lineProperties[currentPos] |= LINE_WRAPPED;
++                shiftScreenPlacementsDownFrom(currentPos + 1);
+                 cursorLine++;
+             }
+             currentPos += 1;
+@@ -427,6 +471,7 @@ void Screen::resizeImage(int new_lines, int new_columns)
+     // Check if it need to move from _screenLine to _history
+     while (cursorLine > new_lines - 1) {
+         fastAddHistLine();
++        shiftAllPlacements(-1);
+         cursorLine--;
+     }
+ 
+@@ -443,6 +488,7 @@ void Screen::resizeImage(int new_lines, int new_columns)
+             _screenLines.insert(0, histLine);
+             _lineProperties.insert(_lineProperties.begin(), lineProperty);
+             _history->removeCells();
++            shiftAllPlacements(1);
+             cursorLine++;
+         }
+     }
+@@ -464,6 +510,18 @@ void Screen::resizeImage(int new_lines, int new_columns)
+     setDefaultMargins();
+     initTabStops();
+     clearSelection();
++
++    if (_hasGraphics) {
++        const int histMaxLines = _history->getMaxLines();
++        auto it = _graphicsPlacements.begin();
++        while (it != _graphicsPlacements.end()) {
++            if (it->get()->row + it->get()->rows < -histMaxLines)
++                it = _graphicsPlacements.erase(it);
++            else
++                ++it;
++        }
++        _hasGraphics = !_graphicsPlacements.empty();
++    }
+ }
+ 
+ void Screen::setDefaultMargins()
+@@ -900,10 +958,11 @@ void Screen::scrollUp(int n)
+     if (n < 1) {
+         n = 1; // Default
+     }
+-    if (_topMargin == 0) {
++    const bool anchorAdvance = (_topMargin == 0);
++    if (anchorAdvance) {
+         addHistLine(); // history.history
+     }
+-    scrollUp(_topMargin, n);
++    scrollUp(_topMargin, n, anchorAdvance);
+ }
+ 
+ QRect Screen::lastScrolledRegion() const
+@@ -911,7 +970,7 @@ QRect Screen::lastScrolledRegion() const
+     return _lastScrolledRegion;
+ }
+ 
+-void Screen::scrollUp(int from, int n)
++void Screen::scrollUp(int from, int n, bool anchorAdvance)
+ {
+     if (n <= 0)
+         return;
+@@ -923,8 +982,16 @@ void Screen::scrollUp(int from, int n)
+     _scrolledLines -= n;
+     _lastScrolledRegion = QRect(0, _topMargin, _columns - 1,(_bottomMargin - _topMargin));
+ 
+-    if (_hasGraphics)
+-        scrollPlacements(n);
++    if (_hasGraphics) {
++        if (anchorAdvance) {
++            if (_bottomMargin == _lines - 1)
++                scrollPlacements(n);
++            else
++                scrollPlacements(n, INT64_MIN, _bottomMargin);
++        } else {
++            scrollPlacements(n, from, _bottomMargin);
++        }
++    }
+ 
+     //FIXME: make sure `topMargin', `bottomMargin', `from', `n' is in bounds.
+     moveImage(loc(0, from), loc(0,from + n), loc(_columns, _bottomMargin));
+@@ -948,8 +1015,10 @@ void Screen::scrollDown(int from, int n)
+         return;
+     if (from + n > _bottomMargin)
+         n = _bottomMargin - from;
++    if (n <= 0)
++        return;
+     if (_hasGraphics)
+-        scrollPlacements(-n);
++        scrollPlacements(-n, from, _bottomMargin);
+     moveImage(loc(0,from+n),loc(0,from),loc(_columns - 1,_bottomMargin - n));
+     clearImage(loc(0,from),loc(_columns - 1,from+n-1),' ');
+ }
+@@ -1867,13 +1936,15 @@ TerminalGraphicsPlacement_t *Screen::getGraphicsPlacement(unsigned int i)
+     return _graphicsPlacements[i].get();
+ }
+ 
+-void Screen::scrollPlacements(int n, qint64 below, qint64 above)
++void Screen::scrollPlacements(int n, qint64 minRow, qint64 maxRow)
+ {
+     const int histMaxLines = _history->getMaxLines();
++    const bool allRows = (minRow == INT64_MAX);
+     auto i = _graphicsPlacements.begin();
+     while (i != _graphicsPlacements.end()) {
+         TerminalGraphicsPlacement_t *placement = i->get();
+-        if ((placement->scrolling && below == INT64_MAX) || (placement->row > below && placement->row < above)) {
++        if (placement->scrolling
++            && (allRows || (placement->row >= minRow && placement->row <= maxRow))) {
+             placement->row -= n;
+             if (placement->row + placement->rows < -histMaxLines) {
+                 i = _graphicsPlacements.erase(i);
+diff --git a/3rdparty/terminalwidget/lib/Screen.h b/3rdparty/terminalwidget/lib/Screen.h
+index b0b8dfe..0bf8b1f 100644
+--- a/3rdparty/terminalwidget/lib/Screen.h
++++ b/3rdparty/terminalwidget/lib/Screen.h
+@@ -697,7 +697,7 @@ private:
+     void clearImage(int loca, int loce, char c, bool resetLineRendition = true);
+     void eraseBlock(int y, int x, int height, int width);
+     void addPlacement(std::unique_ptr<TerminalGraphicsPlacement_t> &placement);
+-    void scrollPlacements(int n, qint64 below = INT64_MAX, qint64 above = INT64_MAX);
++    void scrollPlacements(int n, qint64 minRow = INT64_MAX, qint64 maxRow = INT64_MAX);
+ 
+     //move screen image between 'sourceBegin' and 'sourceEnd' to 'dest'.
+     //the parameters are specified as offsets from the start of the screen image.
+@@ -706,7 +706,7 @@ private:
+     //NOTE: moveImage() can only move whole lines
+     void moveImage(int dest, int sourceBegin, int sourceEnd);
+     // scroll up 'i' lines in current region, clearing the bottom 'i' lines
+-    void scrollUp(int from, int i);
++    void scrollUp(int from, int i, bool anchorAdvance = false);
+     // scroll down 'i' lines in current region, clearing the top 'i' lines
+     void scrollDown(int from, int i);
+ 
