@@ -1,0 +1,218 @@
+diff --git a/3rdparty/terminalwidget/lib/Screen.cpp b/3rdparty/terminalwidget/lib/Screen.cpp
+index f397774..0afd6e1 100644
+--- a/3rdparty/terminalwidget/lib/Screen.cpp
++++ b/3rdparty/terminalwidget/lib/Screen.cpp
+@@ -394,8 +394,52 @@ void Screen::resizeImage(int new_lines, int new_columns)
+             shiftAllPlacements(-1);
+             cursorLine--;
+         }
++        // History line numbers change when wrapped lines are reflowed. Map
++        // placement anchors through the reflow so images in scrollback stay
++        // attached to the same logical line.
++        const int oldHistLines = _history->getLines();
++        const bool mapPlacements = _hasGraphics && oldHistLines > 0;
++        QVector<int> historyLineMap;
++        if (mapPlacements) {
++            historyLineMap.resize(oldHistLines);
++            const int reflowStart = qMax(0, oldHistLines - _history->maxReflowLines());
++            for (int i = 0; i < reflowStart; ++i)
++                historyLineMap[i] = i;
++            int currentPos = reflowStart;
++            int newLineStart = reflowStart;
++            while (currentPos < oldHistLines) {
++                int groupStart = currentPos;
++                int groupEnd = currentPos;
++                int totalLength = _history->getLineLen(currentPos);
++                while (groupEnd < oldHistLines - 1 && _history->isWrappedLine(groupEnd)) {
++                    ++groupEnd;
++                    totalLength += _history->getLineLen(groupEnd);
++                }
++                const int newLineCount = qMax(1, (totalLength + new_columns - 1) / new_columns);
++                int offset = 0;
++                for (int line = groupStart; line <= groupEnd; ++line) {
++                    const int clampedOffset = totalLength > 0 ? qMin(offset, totalLength - 1) : 0;
++                    historyLineMap[line] = newLineStart + qMin(newLineCount - 1, clampedOffset / new_columns);
++                    offset += _history->getLineLen(line);
++                }
++                newLineStart += newLineCount;
++                currentPos = groupEnd + 1;
++            }
++        }
++
+         auto removedLines = _history->reflowLines(new_columns);
+ 
++        if (mapPlacements) {
++            const int newHistLines = _history->getLines();
++            for (auto &placement : _graphicsPlacements) {
++                if (placement->row >= 0)
++                    continue;
++                const int oldIndex = oldHistLines + placement->row;
++                if (oldIndex >= 0 && oldIndex < historyLineMap.size())
++                    placement->row = historyLineMap[oldIndex] - newHistLines;
++            }
++        }
++
+         // If _history size > max _history size it will drop a line from _history.
+         // We need to verify if we need to remove a URL.
+         if (removedLines) {
+@@ -1871,18 +1915,22 @@ void Screen::addPlacement(QPixmap pixmap,
+     if (!leaveText)
+         eraseBlock(row, col, rows, cols);
+     addPlacement(p);
+-    int needScroll = qBound(0, row + rows - _lines, rows);
+-    if (moveCursor && scrolling && needScroll > 0) {
+-        while (needScroll > 0) {
+-            scrollUp(qMin(needScroll, _lines));
+-            if (!leaveText)
+-                eraseBlock(qMax(0, _lines - needScroll - 1), col, needScroll + 1, cols);
+-            needScroll -= _lines;
+-        }
++    const int needScroll = qBound(0, row + rows - _lines, rows);
++    const bool scrollToFit = moveCursor && scrolling && needScroll > 0;
++    if (scrollToFit) {
++        // Scroll one line at a time: each line must enter scrollback so
++        // placement rows and history line numbers stay in sync.
++        for (int i = 0; i < needScroll; ++i)
++            scrollUp(1);
++        if (!leaveText)
++            eraseBlock(qMax(0, _lines - needScroll), col, needScroll, cols);
+     }
+     if (moveCursor) {
+-        if (rows - needScroll - 1 > 0)
+-            cursorDown(rows - needScroll - 1);
++        // Kitty/iTerm leave the cursor on the last row of the placement (or
++        // the bottom row after scrolling the image into view), while Sixel
++        // with scrolling moves to the beginning of the following line.
++        const int finalRow = row - (scrollToFit ? needScroll : 0) + rows - 1;
++        _cuY = qBound(0, finalRow, _lines - 1);
+         if (moveCursor == 2 || _cuX + cols >= _columns) {
+             toStartOfLine();
+             newLine();
+@@ -1920,6 +1968,18 @@ TerminalGraphicsPlacement_t *Screen::getGraphicsPlacement(unsigned int i)
+     return _graphicsPlacements[i].get();
+ }
+ 
++void Screen::scaleGraphicsPlacements(qreal factorX, qreal factorY)
++{
++    if (!_hasGraphics || factorX <= 0.0 || factorY <= 0.0)
++        return;
++    if (qFuzzyCompare(factorX, 1.0) && qFuzzyCompare(factorY, 1.0))
++        return;
++    for (auto &placement : _graphicsPlacements) {
++        placement->scaleX *= factorX;
++        placement->scaleY *= factorY;
++    }
++}
++
+ void Screen::scrollPlacements(int n, qint64 minRow, qint64 maxRow)
+ {
+     const int histMaxLines = _history->getMaxLines();
+diff --git a/3rdparty/terminalwidget/lib/Screen.h b/3rdparty/terminalwidget/lib/Screen.h
+index 0bf8b1f..230aae4 100644
+--- a/3rdparty/terminalwidget/lib/Screen.h
++++ b/3rdparty/terminalwidget/lib/Screen.h
+@@ -62,6 +62,8 @@ struct TerminalGraphicsPlacement_t {
+     int cols = 0;
+     int rows = 0;
+     qreal opacity = 1.0;
++    qreal scaleX = 1.0;
++    qreal scaleY = 1.0;
+     bool scrolling = true;
+     enum source { Sixel, iTerm, Kitty } source = Sixel;
+ };
+@@ -633,6 +635,7 @@ public:
+                       int X = 0,
+                       int Y = 0);
+     TerminalGraphicsPlacement_t *getGraphicsPlacement(unsigned int i);
++    void scaleGraphicsPlacements(qreal factorX, qreal factorY);
+     void delPlacements(int del = 'a', qint64 id = 0, qint64 pid = -1, int x = 0, int y = 0, int z = 0);
+     bool hasGraphics() const
+     {
+diff --git a/3rdparty/terminalwidget/lib/TerminalDisplay.cpp b/3rdparty/terminalwidget/lib/TerminalDisplay.cpp
+index e0c8e40..35a5903 100644
+--- a/3rdparty/terminalwidget/lib/TerminalDisplay.cpp
++++ b/3rdparty/terminalwidget/lib/TerminalDisplay.cpp
+@@ -269,6 +269,9 @@ unsigned short Konsole::vt100_graphics[32] =
+ 
+ void TerminalDisplay::fontChange(const QFont&)
+ {
++    const int oldFontWidth = _fontWidth;
++    const int oldFontHeight = _fontHeight;
++
+     QFontMetrics fm(font());
+     _fontHeight = fm.height() + _lineSpacing;
+ 
+@@ -302,6 +305,14 @@ void TerminalDisplay::fontChange(const QFont&)
+ 
+     _fontAscent = fm.ascent();
+ 
++    if (_screenWindow && _screenWindow->screen()
++        && oldFontWidth > 0 && oldFontHeight > 0
++        && (oldFontWidth != _fontWidth || oldFontHeight != _fontHeight)) {
++        _screenWindow->screen()->scaleGraphicsPlacements(
++            static_cast<qreal>(_fontWidth) / static_cast<qreal>(oldFontWidth),
++            static_cast<qreal>(_fontHeight) / static_cast<qreal>(oldFontHeight));
++    }
++
+     emit changedFontMetricSignal( _fontHeight, _fontWidth );
+     propagateSize();
+ 
+@@ -1722,10 +1733,14 @@ void TerminalDisplay::drawGraphics(QPainter &paint, const QRect &rect, bool abov
+     const int leftPadding = contentsRect().left() * 2;
+     const int topPadding = contentsRect().top() * 2;
+     const int scrollDelta = _fontHeight * (_screenWindow->currentLine() - screen->getHistLines());
+-    const QRect clipRect = imageToWidget(rect).adjusted(-2, -2, 2, 2);
++    const QRect gridRect(leftPadding, topPadding, _columns * _fontWidth, _lines * _fontHeight);
++    const QRect clipRect = imageToWidget(rect).adjusted(-2, -2, 2, 2).intersected(gridRect);
++    if (clipRect.isEmpty())
++        return;
+ 
+     paint.save();
+     paint.setClipRect(clipRect);
++    paint.setRenderHint(QPainter::SmoothPixmapTransform, true);
+     const qreal savedOpacity = paint.opacity();
+     for (unsigned int i = 0;; ++i) {
+         TerminalGraphicsPlacement_t *p = screen->getGraphicsPlacement(i);
+@@ -1735,13 +1750,24 @@ void TerminalDisplay::drawGraphics(QPainter &paint, const QRect &rect, bool abov
+             continue;
+         if (p->pixmap.isNull())
+             continue;
+-        const int x = leftPadding + p->col * _fontWidth + p->X;
+-        const int y = topPadding + p->row * _fontHeight - scrollDelta + p->Y;
+-        const QRectF dst(x, y, p->pixmap.width(), p->pixmap.height());
++        const int x = leftPadding + p->col * _fontWidth + qRound(static_cast<qreal>(p->X) * p->scaleX);
++        const int y = topPadding + p->row * _fontHeight - scrollDelta + qRound(static_cast<qreal>(p->Y) * p->scaleY);
++        const QRectF dst(x, y,
++                         p->pixmap.width() * p->scaleX,
++                         p->pixmap.height() * p->scaleY);
+         if (!dst.intersects(clipRect))
+             continue;
++        const QRect placementRect(x, y,
++                                  qMax(1, p->cols * _fontWidth),
++                                  qMax(1, p->rows * _fontHeight));
++        const QRect placementClip = clipRect.intersected(placementRect);
++        if (placementClip.isEmpty())
++            continue;
++        paint.save();
++        paint.setClipRect(placementClip);
+         paint.setOpacity(savedOpacity * p->opacity);
+         paint.drawPixmap(dst, p->pixmap, QRectF(0, 0, p->pixmap.width(), p->pixmap.height()));
++        paint.restore();
+     }
+     paint.setOpacity(savedOpacity);
+     paint.restore();
+diff --git a/3rdparty/terminalwidget/lib/history/HistoryScroll.h b/3rdparty/terminalwidget/lib/history/HistoryScroll.h
+index e049577..0e5949f 100644
+--- a/3rdparty/terminalwidget/lib/history/HistoryScroll.h
++++ b/3rdparty/terminalwidget/lib/history/HistoryScroll.h
+@@ -64,6 +64,10 @@ public:
+     // modify history
+     virtual void removeCells() = 0;
+     virtual int reflowLines(int columns) = 0;
++    int maxReflowLines() const
++    {
++        return MAX_REFLOW_LINES;
++    }
+     //
+     // FIXME:  Passing around constant references to HistoryType instances
+     // is very unsafe, because those references will no longer

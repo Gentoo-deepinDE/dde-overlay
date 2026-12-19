@@ -261,10 +261,10 @@ entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
 | `dde-base/deepin-network-displays` | 0.90.5 | Miracast / Wi-Fi Display daemon and the `com.deepin.Cooperation.NetworkDisplay` D-Bus backend for the wireless-casting quick-panel plugin. Built from its shared snapshot with the install-path and NetworkManager cast fixes merged |
 | `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service. Built from its shared snapshot |
 | `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built from its shared snapshot with the pinned CrispASR and ggml submodules vendored and the Fcitx5 C++20, systemd working-directory and Treeland capsule patches merged |
-| `dde-base/deepin-terminal` | 6.5.43-r3 | Deepin terminal emulator with Kitty graphics protocol and Sixel image display in the vendored `terminalwidget`, PTY pixel-size reporting and no `libchardet` dependency. Built from its shared snapshot |
+| `dde-base/deepin-terminal` | 6.5.43-r4 | Deepin terminal emulator with Kitty graphics protocol and Sixel image display in the vendored `terminalwidget`, PTY pixel-size reporting and no `libchardet` dependency. Built from its shared snapshot |
 
 These packages consume the shared `Gentoo-deepinDE/<package>` release
-snapshots (tags `6.0.12`, `0.90.5`, `0.2.12` and `6.5.43-r3`); the overlay
+snapshots (tags `6.0.12`, `0.90.5`, `0.2.12` and `6.5.43-r4`); the overlay
 `files/` patches remain the source of truth and are already applied in the
 snapshots.
 
@@ -281,16 +281,16 @@ Fcitx5 and logs `START`, but recording fails with
 
 ### Deepin Terminal image display
 
-`deepin-terminal` 6.5.43-r3 (shared snapshot tag `6.5.43-r3`) adds image
+`deepin-terminal` 6.5.43-r4 (shared snapshot tag `6.5.43-r4`) adds image
 display to the vendored `terminalwidget` library:
 
 | Capability | Behavior |
 |---|---|
 | Kitty graphics protocol (primary) | APC `G` transmit/display/place/delete/query; chunked uploads (`m=1`/`m=0`), direct stream (`t=d`), temporary file (`t=t`) and regular file (`t=f`) media for RGB/RGBA/PNG (`f=24/32/100`), optional zlib (`o=z`), source rectangles and scaling (`x/y/w/h/c/r`), pixel offsets (`X/Y`), z-order (`z`, drawn below or above text), opacity (`A`), placement/image ids (`p/i/I`) and cursor policy (`C`) |
 | Sixel | DCS `q` parser with raster attributes, palette colors, `!` repeats and `$`/`-` movement; text written over a Sixel area clears it and Sixel placements scroll with the screen |
-| Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow, and only move with the active scroll region (DECSTBM, insert/delete lines); clipped to dirty cells and redrawn below or above text |
+| Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow and its scrollback history, and only move with the active scroll region (DECSTBM, insert/delete lines); drawings are clipped to their placement cell rectangle and the terminal grid, can be redrawn below or above text, and scale with terminal font size changes (including Ctrl+wheel zoom) |
 | Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
-| Build | Snapshot merges `01-no-chardet.patch`, `02-terminal-graphics-protocols.patch`, `03-terminal-graphics-placement-stability.patch` and `04-terminal-graphics-keep-scrollback-placements.patch`; no build-time patch series and no `libchardet` dependency |
+| Build | Snapshot merges `01-no-chardet.patch`, `02-terminal-graphics-protocols.patch`, `03-terminal-graphics-placement-stability.patch`, `04-terminal-graphics-keep-scrollback-placements.patch` and `05-terminal-graphics-clip-and-zoom.patch`; no build-time patch series and no `libchardet` dependency |
 
 Examples inside Deepin Terminal:
 
@@ -382,11 +382,12 @@ significant time, RAM and disk space.
 
 ### 2026-12-19 — Deepin Terminal displays Kitty and Sixel images
 
-- `deepin-terminal` 6.5.43-r3 builds from the shared snapshot tag
-  `6.5.43-r3`, which merges `01-no-chardet.patch`,
+- `deepin-terminal` 6.5.43-r4 builds from the shared snapshot tag
+  `6.5.43-r4`, which merges `01-no-chardet.patch`,
   `02-terminal-graphics-protocols.patch`,
-  `03-terminal-graphics-placement-stability.patch` and
-  `04-terminal-graphics-keep-scrollback-placements.patch`. The vendored
+  `03-terminal-graphics-placement-stability.patch`,
+  `04-terminal-graphics-keep-scrollback-placements.patch` and
+  `05-terminal-graphics-clip-and-zoom.patch`. The vendored
   `terminalwidget` now renders images with the Kitty graphics protocol
   (primary) and Sixel, including chunked stream/file transfers,
   placements with z-order below or above text, scrollback tracking,
@@ -402,10 +403,17 @@ significant time, RAM and disk space.
   scrollback-anchored placements during column reflow, so the first
   image printed during shell startup (viu) is no longer dropped when
   the scrollbar appears and reflows the terminal.
+- `05-terminal-graphics-clip-and-zoom.patch` maps placement anchors
+  through scrollback reflow, records one history line per row when a
+  placement scrolls the screen, clips drawings to the placement cell
+  rectangle and terminal grid, and scales images with terminal font size
+  changes so Ctrl+wheel zoom shrinks or enlarges images together with
+  text.
 - Verified with `kitty +kitten icat` (stream/file modes, chunked
   uploads, `--place` and `--z-index`), `viu`, ImageMagick Sixel output,
-  window resize/reflow and scroll-region tests; the ebuild was built
-  with `MAKEOPTS="-j20"` and installed.
+  window resize/reflow, scrollback reflow, placement bounds, Ctrl+wheel
+  zoom scaling and scroll-region tests; the ebuild was built with
+  `MAKEOPTS="-j20"` and installed.
 
 ### 2026-12-19 — Display language syncs regional format
 
