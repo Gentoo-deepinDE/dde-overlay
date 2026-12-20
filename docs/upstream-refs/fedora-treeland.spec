@@ -1,11 +1,11 @@
 %global debug_package %{nil}
 
-%global commit a0232e92b8a572263d463f19136003b3ea093053
-%global shortcommit a0232e92
+%global commit 5650cafd5a724925645b5bfe4f1521eee2543e3f
+%global shortcommit 5650caf
 
 Name:           treeland
-Version:        0.12.2
-Release:        25.20261207git%{shortcommit}%{?dist}
+Version:        0.12.5
+Release:        50.20261220git%{shortcommit}%{?dist}
 Summary:        Wayland compositor for the Deepin desktop environment
 License:        (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only) AND MIT AND CC0-1.0
 URL:            https://github.com/Fedora-Remix-DDE/treeland-enhanced
@@ -45,10 +45,11 @@ BuildRequires:  cmake(Dtk6Declarative)
 BuildRequires:  cmake(Dtk6SystemSettings)
 BuildRequires:  cmake(DDM) >= 0.5.0
 BuildRequires:  pkgconfig(dde-wlroots) >= 0.20.2
-BuildRequires:  dde-wlroots-devel >= 0.20.2-6
+BuildRequires:  dde-wlroots-devel >= 0.20.2-11
 BuildRequires:  cmake(TreelandProtocols) >= 0.9.0
 BuildRequires:  pkgconfig(libseat) >= 0.2.0
 BuildRequires:  pkgconfig(libudev)
+BuildRequires:  pkgconfig(udev)
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(libinput)
 BuildRequires:  pkgconfig(xkbcommon)
@@ -143,6 +144,8 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %{_libexecdir}/treeland-sd
 %{_libexecdir}/treeland-session-helper
 %{_libexecdir}/treeland-xwayland
+%{_prefix}/lib/udev/treeland-backlight-helper
+%{_udevrulesdir}/90-treeland-backlight.rules
 %{_libdir}/libtreeland.so.0*
 %{_libdir}/libtreeland-protocol-capture-v1.so.0*
 %{_libdir}/libwaylibserver.so.0*
@@ -175,6 +178,9 @@ environment.  It integrates with DDM for the greeter and lock screen.
 %{_datadir}/bash-completion/completions/treeland-debug
 %{_datadir}/zsh/site-functions/_treeland-debug
 %{_datadir}/fish/vendor_completions.d/treeland-debug.fish
+%{_datadir}/bash-completion/completions/treeland-debug-categories.txt
+%{_datadir}/zsh/site-functions/treeland-debug-categories.txt
+%{_datadir}/fish/vendor_completions.d/treeland-debug-categories.txt
 
 %post
 %systemd_post treeland.service
@@ -190,6 +196,235 @@ environment.  It integrates with DDM for the greeter and lock screen.
 #   dh_installsystemd --no-start --no-stop-on-upgrade
 
 %changelog
+* Sun Dec 20 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-50.20261220git5650caf
+- Skip automatic Vulkan selection on NVIDIA devices reporting a Vulkan API
+  version below 1.3, covering proprietary and Nouveau/NVK drivers. Keep
+  explicit backend overrides available.
+
+* Sat Dec 19 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-49.20261218gitf49cb8e
+- Track f49cb8e after separating the Vulkan backend from the default
+  renderer policy. The source tree is identical to release 48.
+
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.5-48.20261218git5a4bc94
+- Rebase the enhanced compositor on Treeland 0.12.5 (596e8d214).
+- Select Vulkan or GLES2 rendering and partial redraws at runtime.
+- Keep mirror source changes and output updates consistent across displays.
+- Include the upstream backlight rule and udev helper.
+
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-47.20261218gitb8595c9
+- Rebuild b8595c9 against dde-wlroots-devel >= 0.20.2-11 (ca4ef69).
+
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-46.20261218gitb8595c9
+- Track treeland-enhanced b8595c9.
+- Use private GLES2 backdrop textures to prevent freezes when resizing
+  fractionally scaled outputs with wide blur regions.
+- Reject failed configurations once and roll back partially applied
+  layouts on both GLES2 and Vulkan.
+- Require dde-wlroots-devel >= 0.20.2-10 for per-client output modes
+  when re-enabling a display.
+
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-45.20261217gitaadade4
+- Track treeland-enhanced aadade4.
+- Enable damage-based Qt Quick redraws by default on Vulkan and GLES2.
+  Set WAYLIB_DAMAGE=off to force full redraws.
+- Track output commits and buffer repairs separately. Recover failed
+  imports and plane assignments without publishing stale mirror frames.
+
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-44.20261216gitc20ca71
+- Track treeland-enhanced c20ca71.
+- Fix a compositor abort when leaving Show Desktop with an unmapped modal
+  dialog. Minimize only participating windows and recheck activation after
+  synchronous focus changes.
+
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-43.20261213git49c0ddc
+- Track treeland-enhanced 49c0ddc.
+- Build the synchronous finish fallback unconditionally; the Vulkan renderer
+  targets Qt 6.12 and no longer carries Qt 6.11 code paths.
+- Pipeline Vulkan scanout with a per-frame DRM fence: export the Qt Quick
+  frame semaphore as a sync_file, import it into a wlroots timeline and attach
+  it to the output commit instead of waiting the whole GPU queue in
+  QRhi::finish().
+- Fence cursor and accepted hardware-layer planes with the same timeline.
+- Keep the synchronous queue wait as a fallback for state-only frames, cursor
+  content on outputs without cursor in-fence support, and any frame that fails
+  the one-time wlr_output_test_state self-test.
+- Require dde-wlroots-devel >= 0.20.2-9 for the cursor/layer fence API.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-41.20261212gitdfb12512
+- Rebuild against Qt 6.12.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-40.20261212git5a5de91
+- Track treeland-enhanced dfb12512.
+- Animate the restore of an initially-maximized XdgToplevel: snapshot the
+  maximized content, let the client choose its normal size, and start the
+  geometry animation from the committed rect. A serial-guarded fallback lands
+  the state if the client never commits; wrapper implicit sizing stays intact
+  so later interactive resizes keep following the surface item.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-39.20261212git5d9ceb5
+- Track treeland-enhanced 5d9ceb5.
+- Add a compositor-side interactive resize band for client-side decorated
+  toplevels. Chromium's CSD edge hit-test stops after an initially-maximized
+  restore; the band activates in the decoration shadow and keeps the window
+  resizable while SSD windows keep their existing Decoration.qml band.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-38.20261212gitab2dd4f
+- Track treeland-enhanced ab2dd4f.
+- Clear the prelaunch splash restore rect when converting the splash wrapper
+  to a toplevel. A Wayland client that maps maximized no longer restores to
+  the splash/work-area size, which could leave no on-screen edge to resize.
+
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.4-37.20261211git9b1db35
+- Track treeland-enhanced 9b1db35, rebased onto upstream treeland 0.12.4
+  (f7a395844).
+- Constrain XdgPopup through the upstream xdg_positioner unconstrain path;
+  keep the input-method placement parent and the X11/input-method popup edge
+  clamp.
+- Adopt touchpad workspace swipe phases and the multitask-view Alt+`
+  shortcut fix.
+- Drop the quick-launchpad personalization compat now that dde-launchpad
+  6.3.0 and DTK 6.7.56 use treeland-decoration.
+
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-36.20261211git9d44673
+- Track treeland-enhanced 9d44673.
+- Reset the treeland-sd Wayland socket activation failure counter after a
+  successful activation, so a later transient failure starts a fresh fast
+  retry window instead of inheriting the 5s backoff.
+
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-35.20261211git4b59ce1
+- Track treeland-enhanced 4b59ce1.
+- Validate client capture copy buffers against the crop size before writing.
+- Bound the blur region rectangles exposed to QML.
+- Install deferred DRM cursor buffers before the output commit and recreate
+  cursor swapchains when their format changes.
+- Restore the treeland.sh subprocess preflight for the VirtualBox EGL crash.
+- Force the initial suspended input-method state for background sessions and
+  keep retrying an unaccepted Wayland socket instead of publishing it.
+- Cache negative XWayland window-type reads, guard the drag release seat
+  lifetime, and keep the initial placement retryable until a surface item
+  exists.
+- Keep DISABLE_XWAYLAND builds compiling.
+
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-34.20261211gitbb1bde1
+- Track treeland-enhanced bb1bde1.
+- Fix the Vulkan hardware cursor fast path.  On DRM,
+  wlr_output_impl.move_cursor() only records the new cursor position; the
+  cursor plane is programmed by the next output commit.  The fast path
+  returned success without scheduling that commit, so on an otherwise static
+  screen the cursor was only updated when some unrelated content frame
+  committed, which made the hardware cursor stutter badly.
+- A cursor-plane move now schedules a state-only output commit, and a
+  deferred cursor buffer commit forces a state-only commit even when the
+  frame has no main scene buffer.
+
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.3-33.20261210gitb19f44c
+- Track treeland-enhanced b19f44c, rebased onto linuxdeepin/treeland master
+  826214e45.
+- Adopt upstream X11 override-redirect client placement, the output placement
+  tracker, mirror-primary delegation and ext-image-copy-capture offscreen
+  rendering.
+- Keep the local Vulkan backend on the upstream WBufferRenderer
+  beginRender(wlr_buffer*) / beginRenderImpl() / isSceneDirty() interfaces.
+- Keep the input-method session isolation, X11 scene-stack mirroring,
+  automatic toplevel centering, partial blur regions, VT CRTC resync,
+  fractional DPI and drag-icon lifecycle fixes.
+- Require dde-wlroots-devel >= 0.20.2-8 for the capture pause/resume APIs used
+  by 0.12.3.
+- Install the new treeland-debug log-category completion files.
+
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-32.20261210gite4697ef
+- Track treeland-enhanced e4697ef, with the drag icon lifecycle fix folded
+  into the pointer-drag commit.
+- Follow wlr_drag_icon::events.destroy instead of the client icon
+  wl_surface lifetime, so the compositor removes the drag thumbnail when
+  the drag ends even if an XWayland target leaves the source surface alive.
+- Hide the drag surface item when no surface is attached, and keep
+  DragController's start-only requestDrag contract separate from the
+  cursor's drag-surface notification.  This avoids invoking DragController
+  after wlr_drag is gone and prevents the drag-thumbnail residue without
+  synthesizing dnd_finished or destroying the data source.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-31.20261208git6d16679
+- Expose the committed ext-background-effect-v1 blur region from
+  WSurfaceItem as clipped, surface-local rectangles plus a full-surface
+  flag.  The raw region is kept so a surface resize can re-clip, and a
+  region outside the surface no longer enables blur.
+- Mask the finished blur/glass output inside the RenderBufferBlitter
+  content instead of wrapping the blitter in a QML layer, so the backdrop
+  copy stays in the main WBufferRenderer on GLES2 and Vulkan.  A region
+  covering the whole surface skips the mask and keeps the old behavior.
+- The ext-background-effect-v1 protocol test now covers partial,
+  multi-rect, negative-origin, out-of-surface, empty, full-surface and
+  rapid updates in headless and nested Wayland modes under pixman, GLES2
+  and Vulkan; ctest passes 93/93.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-30.20261208gita2f5591
+- Rebase treeland-enhanced onto linuxdeepin/treeland master
+  bbaf294f4 and keep all local Vulkan, input-method, placement and
+  XWayland work as rewritten commits on top.
+- Keep the fractional XSETTINGS DPI fix instead of upstream's
+  qRound-only Gdk/WindowScalingFactor change: Electron/Chromium on
+  X11/XWayland use Gdk/WindowScalingFactor times Gdk/UnscaledDPI, so
+  the integer window scale must stay qFloor while Gdk/UnscaledDPI
+  carries the fractional part.  Upstream qRound alone selects 2.0x at
+  150% instead of 1.5x.
+- Resolve the output/placement rebase against upstream's exclusive-zone
+  and top-edge titlebar fixes while preserving the local XWayland
+  popup and automatic-placement behavior.
+- Make test_session_isolation enable the prelaunch splash explicitly,
+  since the global switch is now off by default; ctest passes 93/93.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-29.20261207gitc158ca8
+- Squash the Vulkan render-target/depth hardening into the main
+  "feat(vulkan): enhance the Vulkan backend" commit.  The source tree is
+  identical to release 28; only the commit history and packaged commit
+  metadata change.
+- Rebuild against dde-wlroots 0.20.2-7, which aligns the Vulkan
+  first-acquire/readback layouts with the Vulkan specification, avoids
+  the FOREIGN ownership round-trip for internal render-buffer textures,
+  and clears the two-pass blend image on first use.
+- Release 28's COPR build was canceled; this release supersedes 28.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-28.20261207git283b6dc
+- Rebuild against dde-wlroots 0.20.2-7, which aligns the Vulkan
+  first-acquire/readback layouts with the Vulkan specification, avoids
+  the FOREIGN ownership round-trip for internal render-buffer textures,
+  and clears the two-pass blend image on first use.
+- No treeland source change; this release keeps treeland-enhanced
+  283b6dc and supersedes 27.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-27.20261207git283b6dc
+- Track treeland-enhanced 283b6dc.  Harden the Vulkan render-target
+  lifecycle and reduce per-output depth memory.
+- Invalidate every cached BufferData when a swapchain is replaced, so
+  QRhi image views are destroyed while the old wlroots VkImages are
+  still alive; this also covers format-only changes that do not call
+  setSize().
+- Share one depth-stencil attachment between the main, preserve and
+  backdrop targets, and rebuild a cached target when Qt's 2D depth usage
+  changes.  A single-source blitter now runs without a depth attachment.
+- Accept sampled-only canvas images for the direct backdrop path; keep
+  the copy path fail-closed when neither transfer nor sampling is
+  available.
+- Drain Vulkan retirements after the swap jobs once the frame has
+  completed, disable cursor-renderer buffer caching, and fail fast on
+  Qt/wlroots renderer mismatches or RHI initialization errors.
+- This release supersedes 26.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-26.20261207git44a2fbf
+- Track treeland-enhanced 44a2fbf.  Fix fcitx5 candidate-window placement
+  in XWayland applications at fractional scaling.
+- A parentless override-redirect X11 window (the XCB input window fcitx5
+  creates with _NET_WM_WINDOW_TYPE_COMBO) was treated as an automatic
+  toplevel and centered on the output.  Treat it as client-positioned,
+  follow its implicitPosition() when it moves, and never echo scene
+  coordinates back as an X11 configure.
+- Popups that do have an X11 parent keep the parent-relative anchor, so
+  X11 menus and tooltips are unchanged.  At 125% a candidate window at
+  X11 root coordinates 45,162 is now rendered at scene 36,129.6, i.e.
+  physical 45,162 instead of the output center.
+- This release supersedes 25.
+
 * Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.12.2-25.20261207gita0232e92
 - Track treeland-enhanced a0232e92.  Fix XWayland initial placement at
   fractional scaling: convert the client position after surfaceSizeRatio

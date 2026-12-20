@@ -1,5 +1,5 @@
 Name:           dde-file-manager
-Version:        6.6.13
+Version:        6.6.15
 Release:        1%{?dist}
 Summary:        File manager for the Deepin desktop environment
 License:        GPL-3.0-or-later
@@ -9,6 +9,8 @@ Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/02-pc-remove-libappimage.patch
 # Keep the event converter callback in one shared framework definition.
 Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/dde-file-manager/0001-dpf-centralize-event-converter.patch
+Patch3:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-file-manager/03-install-scripts-as-programs.patch
+Patch4:         04-wayland-non-grabbing-completer-popup.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -74,6 +76,14 @@ Requires:       util-dfm-burn
 Requires:       util-dfm-search
 Requires:       gvfs
 Requires:       gvfs-fuse
+# GVfs backends for the protocol device monitor (MTP/PTP/AFC) and the
+# network mounter (SMB/NFS).  Fedora splits these out of the base gvfs
+# package; without them the corresponding devices never appear.
+Requires:       gvfs-mtp
+Requires:       gvfs-gphoto2
+Requires:       gvfs-afc
+Requires:       gvfs-smb
+Requires:       gvfs-nfs
 Requires:       polkit
 Requires:       cryfs
 Requires:       fuse
@@ -140,7 +150,7 @@ fi
 %{_bindir}/dde-file-manager
 %{_bindir}/dde-file-manager-daemon
 %{_bindir}/dde-file-manager-pkexec
-%{_bindir}/dde-property-dialog
+%attr(0755,root,root) %{_bindir}/dde-property-dialog
 %{_bindir}/dde-file-dialog
 %{_bindir}/dde-select-dialog-x11
 %{_bindir}/dde-select-dialog-wayland
@@ -216,12 +226,47 @@ fi
 %{_datadir}/applications/dde-computer.desktop
 %{_datadir}/applications/dde-trash.desktop
 %{_datadir}/applications/dde-home.desktop
-%{_bindir}/dfm-trash.sh
+%attr(0755,root,root) %{_bindir}/dfm-trash.sh
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-computer/
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-home/
 %{_datadir}/dsg/configs/overrides/org.deepin.dde.treeland/org.deepin.dde.treeland.app/dde-trash/
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.6.15-1
+- Update to 6.6.15.
+- Upstream adds Treeland dialog centring, AT-SPI accessible names, safer
+  shred reporting, crash-hook/plugin-blacklist recovery, use-after-free
+  fixes in the sidebar and crumb bar, Ctrl+drag copy on cross-process
+  Wayland DnD, and Delete-key auto-repeat protection.
+- Refresh all five Fedora patches against 6.6.15.
+
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-5
+- Use a non-grabbing completion popup on Wayland.  QCompleter::setPopup()
+  forces Qt::Popup, and Qt Wayland only creates a grabbing popup when both
+  a transient parent and lastInputDevice are available.  When the address
+  bar receives its first input through the input method, lastInputDevice
+  can still be null, so the popup is rejected and focus churn loses key
+  release events; the address bar then keeps inserting '/' characters.
+  Replace the popup type with Qt::ToolTip after setPopup() on Wayland so
+  it remains an xdg_popup anchored to the address bar without grabbing the
+  keyboard, and stop calling activateWindow()/setFocus() for that popup.
+  Keep the previous Popup behaviour on non-Wayland platforms.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-4
+- Rebuild against Qt 6.12.
+
+* Fri Dec 11 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-3
+- Require the GVfs backends used by the protocol device monitor and
+  network mounter: gvfs-mtp for Android MTP, gvfs-gphoto2 for PTP,
+  gvfs-afc for iOS devices, gvfs-smb for SMB root browsing/GVfs
+  fallback, and gvfs-nfs for NFS.  Fedora splits these out of the base
+  gvfs package, so phones and network shares did not appear before.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-2
+- Install dfm-trash.sh and dde-property-dialog as executable programs.
+  The 0644 trash helper made the desktop Trash icon fail with systemd
+  203/EXEC before it could open trash:///.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.6.13-1
 - Update to 6.6.13.
 - Refresh the libappimage disable patch; upstream now casts the

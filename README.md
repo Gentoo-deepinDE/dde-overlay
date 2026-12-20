@@ -381,6 +381,36 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Fedora DDE sync: treeland 0.12.5-50, dde-wlroots 0.20.2-11
+
+- `treeland` 0.12.5-r2 builds from shared snapshot tag `0.12.5-r2`,
+  rebased onto Fedora DDE Remix treeland-enhanced release 50 (`5650caf`,
+  upstream 0.12.5 master `596e8d214`). Upstream adds partial Qt Quick damage
+  redraws on GLES2 and Vulkan (`WAYLIB_DAMAGE=off` falls back to full
+  redraw), the enhanced Vulkan backend with automatic Vulkan → GLES2 → Pixman
+  selection (skipping NVIDIA devices with Vulkan API below 1.3 while keeping
+  explicit `WLR_RENDERER=vulkan`), per-output damage history and mirror/layout
+  rollback fixes, the backlight udev helper and rules, and opt-in prelaunch
+  splash. The overlay window-effect, GXDE AI See portal, close-shatter,
+  rounded-corner and window-avoidance/slide-planner patches are rebased and
+  merged into the snapshot; Qt < 6.11 still disables the Vulkan renderer
+  automatically.
+- `dde-wlroots` 0.20.2-r8 builds from shared snapshot tag `0.20.2-ca4ef69`
+  (Fedora release 11, rebased onto linuxdeepin/dde-wlroots `eefd0ce` /
+  Debian 0.20.2.3): `_NET_WM_STATE` clearing,
+  ext-image-copy-capture/screencopy pause/resume support, and per-client
+  output mode publication when a re-enabled head gains modes. The snapshot
+  merges the pixman/Wayland floor relaxations, printf pnpids generator,
+  compressed DMA-BUF bounds fix and Wayland-to-XWayland DnD fix, so the
+  ebuild no longer applies a build-time patch series.
+- `deepin-gtk-theme` 25.3.7-r2 adds `03-maximized-restore-button.patch`,
+  showing the restore glyph on maximized GTK 3 windows in both light and dark
+  themes (Fedora 25.3.7-4).
+- `docs/upstream-refs/` is refreshed to the current Fedora DDE Remix specs
+  and gains `fedora-deepin-gtk-theme.spec`. DDM 0.5.0-20 only adds the RPM
+  `service(graphical-login)` provide for Anaconda target discovery, recorded
+  in the spec reference without a source change.
+
 ### 2026-12-20 — GXDE AI See portal icon
 
 - `gxde-ai-see` 1.0.8_beta3-r8 uses snapshot `1.0.8-beta3-dtk6-r4`: the

@@ -1,13 +1,14 @@
 %global debug_package %{nil}
 
 Name:           dde-daemon
-Version:        6.2.2
+Version:        6.3.1
 Release:        1%{?dist}
 Summary:        Daemon handling the DDE session settings
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-daemon
 Source0:        %{url}/archive/%{version}/dde-daemon-%{version}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/01-skip-policy-regeneration.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/02-dde-api-6.3-wayland.patch
 Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-daemon/90-dde-daemon.preset
 
 BuildRequires:  golang
@@ -73,6 +74,10 @@ export GOFLAGS="-mod=mod"
 export GOPATH=%{_builddir}/gopath
 %make_install BUILD_TAGS=noscheduler GOBUILD_OPTIONS=
 install -Dm644 %{SOURCE1} %{buildroot}%{_presetdir}/90-dde-daemon.preset
+# The system daemon runs with ProtectSystem=strict.  Create the cache
+# directories before it starts so the ReadWritePaths= bind mounts take
+# effect; otherwise custom wallpapers and avatars cannot be written.
+install -Dm644 debian/dde-daemon.tmpfiles %{buildroot}%{_tmpfilesdir}/dde-daemon.conf
 mkdir -p %{buildroot}%{_unitdir} %{buildroot}%{_userunitdir}
 mv %{buildroot}/lib/systemd/system/* %{buildroot}%{_unitdir}/ 2>/dev/null || :
 mv %{buildroot}/lib/systemd/user/* %{buildroot}%{_userunitdir}/ 2>/dev/null || :
@@ -112,6 +117,7 @@ rm -f  %{buildroot}%{_unitdir}/dde-greeter-setter.service
 %config(noreplace) %{_sysconfdir}/pulse/daemon.conf.d/
 %{_unitdir}/dde-backlight-helper.service
 %{_unitdir}/dde-system-daemon.service
+%{_tmpfilesdir}/dde-daemon.conf
 %{_presetdir}/90-dde-daemon.preset
 %{_userunitdir}/org.dde.session.Daemon1.service
 %{_userunitdir}/org.deepin.dde.SoundEffect1.service
@@ -121,6 +127,7 @@ rm -f  %{buildroot}%{_unitdir}/dde-greeter-setter.service
 
 %post
 %systemd_post dde-system-daemon.service dde-backlight-helper.service
+%tmpfiles_create %{_tmpfilesdir}/dde-daemon.conf
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %preun
@@ -131,6 +138,22 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 glib-compile-schemas %{_datadir}/glib-2.0/schemas &>/dev/null || :
 
 %changelog
+* Thu Dec 17 2026 mozixun <mozixun@fedoraproject.org> - 6.3.1-1
+- Update to 6.3.1.
+
+* Tue Dec 15 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-2
+- Install the upstream tmpfiles configuration and create the daemon cache
+  directories before dde-system-daemon starts.
+- Fix custom wallpaper import and avatar saving: with ProtectSystem=strict,
+  the missing /var/cache/wallpapers and /var/cache/deepin/dde-daemon paths
+  were read-only, so the daemon could not store either file.
+
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.3.0-1
+- Update to 6.3.0.
+- Refresh the polkit policy build patch for the new Makefile.
+- Add 02-dde-api-6.3-wayland.patch: 6.3.0 imports the new dde-api
+  Wayland packages but still pins a snapshot from before they existed.
+
 * Wed Dec 02 2026 mozixun <mozixun@fedoraproject.org> - 6.2.2-1
 - Update to 6.2.2.
 * Tue Nov 24 2026 mozixun <mozixun@fedoraproject.org> - 6.2.1-12

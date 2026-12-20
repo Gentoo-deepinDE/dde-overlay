@@ -1,13 +1,13 @@
-%global commit 7346ac00e3bdaff29d2b1dd4d65a02e1de864fd4
-%global shortcommit 7346ac0
+%global commit ca4ef693b7dbb506d59e0adc88e2a3c378d1a54c
+%global shortcommit ca4ef69
 %global debug_package %{nil}
 
 Name:           dde-wlroots
 Version:        0.20.2
-Release:        3.20261203git%{shortcommit}%{?dist}
+Release:        11.20261218git%{shortcommit}%{?dist}
 Summary:        Static wlroots build for Treeland and Waylib
 License:        MIT AND (Apache-2.0 OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only)
-URL:            https://github.com/Fedora-DDE-Remix/dde-wlroots-enhanced
+URL:            https://github.com/Fedora-Remix-DDE/dde-wlroots-enhanced
 Source0:        %{url}/archive/%{commit}/dde-wlroots-enhanced-%{commit}.tar.gz
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/01-relax-pixman.patch
 Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/dde-wlroots/02-pnpids-no-heredoc.patch
@@ -87,6 +87,66 @@ build Treeland and Waylib.  There is no dde-wlroots shared library.
 %{_libdir}/pkgconfig/dde-wlroots.pc
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-11.20261218gitca4ef69
+- Track dde-wlroots-enhanced ca4ef69, rebased onto linuxdeepin/dde-wlroots
+  eefd0ce (Debian 0.20.2.3). The library version remains 0.20.2.
+
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-10.20261218gitc910c22
+- Track dde-wlroots-enhanced c910c22.
+- Backport wlroots 40640950: publish missing modes per client when a
+  disabled head is enabled again or gains a new mode.
+
+* Sun Dec 13 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-9.20261213git9bb37ab
+- Track dde-wlroots-enhanced 9bb37ab.
+- Apply the output state wait timeline to the cursor plane and accepted
+  libliftoff layer planes, so compositor-rendered cursor and layer content is
+  fenced by the same submission as the primary plane.
+- Expose wlr_output_cursor_in_fence_supported() for compositors that need to
+  keep cursor content updates synchronous when the cursor plane has no
+  IN_FENCE_FD.
+
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-8.20261210git8cb7f1e
+- Track dde-wlroots-enhanced 8cb7f1e, rebased onto linuxdeepin/dde-wlroots
+  master 79eac1c.
+- Pick up upstream _NET_WM_STATE clearing when clients drop states from the
+  property, plus ext-image-copy-capture and screencopy pause/resume support.
+- Keep the local Vulkan renderer work, the XWayland XEmbed focus fix, and
+  stock pointer-grab replacement during drags.
+- Verified the rebased tree against the Fedora 45 pixman and PNP-ID build
+  patches.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-7.20261207git9df3c9c
+- Track dde-wlroots-enhanced 9df3c9c.  Align the Vulkan renderer's
+  first-acquire and ownership paths with the Vulkan specification.
+- Start the first render-buffer acquire from UNDEFINED (the image is
+  created with that layout and the first use overwrites it); keep
+  GENERAL for later acquires.
+- Start the first DMA-BUF readback from GENERAL, matching the producer's
+  layout.  PREINITIALIZED is only valid for linear tiling.
+- Skip the FOREIGN ownership round-trip for textures imported from the
+  renderer's own render buffers; they are already graphics-owned.  Client
+  DMA-BUF textures keep the FOREIGN round-trip.
+- Clear the two-pass blend image on first use so uninitialized 16F
+  NaN/inf values cannot contaminate otherwise opaque output.
+- This release supersedes 6.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-6.20261205git3898363
+- Track dde-wlroots-enhanced 3898363, which folds stock pointer-grab
+  replacement into upstream and drops the local restore patch.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-5.20261205git7346ac0
+- Drop the drag-grab priority patch.  Keeping the drag pointer grab while
+  an xdg-popup requests a grab moved the drag target focus onto the popup
+  surface, so popup-based drop targets (dde-shell dock/tray) reported the
+  drop as not allowed.  Restore stock pointer grab replacement and let the
+  compositor end a drag whose release was consumed by another grab.
+
+* Sat Dec 05 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-4.20261205git7346ac0
+- Preserve drag pointer/keyboard/touch grabs when an xdg-popup grab is
+  requested during a drag.  Ending the popup grab no longer resets the
+  seat to the default grab and strands the drag without a release/drop.
+- End only the grabs owned by an xdg-popup grab.
+
 * Thu Dec 03 2026 mozixun <mozixun@fedoraproject.org> - 0.20.2-3.20261203git7346ac0
 - Track the latest dde-wlroots-enhanced master for the Vulkan/Qt Quick
   texture bridge and sampleable Vulkan render buffers required by the

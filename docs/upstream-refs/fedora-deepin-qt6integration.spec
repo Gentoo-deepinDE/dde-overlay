@@ -1,8 +1,8 @@
 %global srcname dde-qtintegration
 
 Name:           deepin-qt6integration
-Version:        6.7.55
-Release:        2%{?dist}
+Version:        6.7.57
+Release:        1%{?dist}
 Summary:        Qt 6 platform integration plugins for the Deepin desktop
 License:        GPL-3.0-or-later
 URL:            https://github.com/linuxdeepin/dde-qtintegration
@@ -55,6 +55,19 @@ image format plugins and the Chameleon widget style.
 %{_qt6_plugindir}/styles/libchameleon.so
 
 %changelog
+* Wed Dec 16 2026 mozixun <mozixun@fedoraproject.org> - 6.7.57-1
+- Update to 6.7.57.
+- Keep the null-ToolButton guard; the upstream release only bumps the
+  version.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-2
+- Rebuild against Qt 6.12.
+
+* Thu Dec 10 2026 mozixun <mozixun@fedoraproject.org> - 6.7.56-1
+- Update to 6.7.56.
+- Keep the null-ToolButton guard; upstream still dereferences the
+  widget without checking it.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 6.7.55-2
 - Check the widget pointer before reading the calendar ToolButton property.
   Qt Quick Controls render QQC2 ToolButtons without a QWidget, so the

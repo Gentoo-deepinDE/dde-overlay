@@ -1,6 +1,6 @@
 Name:           ddm
 Version:        0.5.0
-Release:        11%{?dist}
+Release:        20%{?dist}
 Summary:        Deepin Display Manager
 License:        GPL-2.0-or-later
 URL:            https://github.com/linuxdeepin/ddm
@@ -9,7 +9,8 @@ Source1:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Deskto
 Source2:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm.pam
 Source3:        https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/ddm-autologin.pam
 Patch0:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/02e1bdb0b632479ff9d20479982c5abbba7abf84/ddm/01-fedora-kmscon-conflict.patch
-Patch1:         02-restart-treeland-on-logout.patch
+Patch1:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/02-ddm-session-lifecycle.patch
+Patch2:         https://raw.githubusercontent.com/Fedora-DDE-Remix/Deepin-Desktop-Environment/refs/heads/main/ddm/03-restart-treeland-on-logout.patch
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -37,6 +38,7 @@ Requires:       systemd
 Requires:       systemd-pam
 Requires:       pam
 Requires:       ddm-selinux
+Provides:       service(graphical-login)
 
 %description
 DDM is the Deepin Display Manager, a Wayland greeter and session manager used
@@ -96,6 +98,86 @@ install -Dm644 %{SOURCE3} %{buildroot}%{_sysconfdir}/pam.d/ddm-autologin
 %{_libdir}/cmake/DDM/
 
 %changelog
+* Fri Dec 18 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-20
+- Provide service(graphical-login) so Anaconda discovers DDM as the
+  graphical login manager and sets graphical.target.
+- Use raw URLs for the remaining local patches so COPR can build the
+  online spec directly.
+
+* Sat Dec 12 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-19
+- Rebuild against Qt 6.12.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-18
+- Add per-UID logout teardown for multi-user sessions.  Every Treeland
+  session now terminates only its own logind session and user@UID.service;
+  the shared Treeland compositor is stopped/restarted only when no other
+  opened Treeland session remains.
+- Keep per-user teardown state, block only the logging-out UID, skip its VT
+  in SeatManager, and do not send its stale UserLoggedIn state to a new
+  greeter.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-17
+- Fix the black screen after logout.  dde-seatd only broadcasts VT changes
+  while a libseat client (Treeland) is attached; after Treeland was stopped,
+  a requested switch back to the greeter VT produced no vtChanged event and
+  DDM never started Treeland again.
+- Query the real active VT and poll it while starting Treeland, in addition
+  to the vtChanged signal.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-16
+- Fix the DDM session lifecycle underlying the logout regressions:
+  findUserByVt() no longer treats an unknown VT as the greeter, the DDM
+  socket server starts before Treeland, and unlock() no longer reports a
+  correct password as failed when the active session has already gone.
+- On logout, stop Treeland first so the old compositor cannot paint its
+  greeter, then terminate the session and all user processes, wait for
+  user@UID.service to disappear, reset the Treeland start limit, and start
+  a fresh compositor on the greeter VT.  Ignore VT-driven session switches
+  during this transition.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-15
+- Fully tear down the old user before restarting Treeland.  TerminateSession()
+  starts DDE's ordered shutdown, then DDM escalates to TerminateUser(),
+  KillUser(SIGKILL) and StopUnit("user@UID.service") until the old logind
+  session and user manager are really gone.
+- Only after that confirmation destroy the old grouped VT and restart
+  treeland.service.  The greeter therefore cannot appear while the old user
+  manager is still active, which fixes the false "password is incorrect"
+  error after logout.
+- Ignore login/autologin during teardown and restart instead of sending
+  loginFailed(), since no authentication has been attempted.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-14
+- Restore the immediate Treeland restart after the last Treeland session.
+  The previous revision made the greeter wait for user@UID.service, so a slow
+  or stuck user manager could leave the display without a compositor for 30
+  seconds or indefinitely.
+- Keep the login race fix by blocking only new logins for the UID that just
+  logged out until its old logind session and user@UID.service are gone.
+  Other users are not blocked.
+- Use TerminateSession() as the primary logout path again so DDE's
+  dde-session-shutdown.target performs the ordered user-service stop.  Retry
+  and fail over the Treeland restart instead of waiting for the user manager.
+
+* Tue Dec 08 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-13
+- Keep logins blocked until the old user@UID.service has really exited.
+  The previous 15-second timeout restarted the greeter while the user manager
+  could still be processing replace-irreversibly stop jobs; the next session
+  was then attached to that manager and dde-session.target was rejected.
+- Escalate to StopUnit() and SIGKILL if the user manager does not exit, and
+  use a 30-second greeter fallback that still rejects login and autologin
+  until user@UID.service is gone.
+
+* Mon Dec 07 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-12
+- Wait for the systemd user manager to exit before restarting Treeland.
+  TerminateSession() only kills the logind session scope; dde-shell and the
+  other DDE services run under user@UID.service, so the next login could race
+  with the old stop jobs and fail to start dde-session.target.  Terminate the
+  whole user for the last single-mode Treeland session, block new logins
+  during teardown, and only then switch to the greeter VT and restart
+  treeland.service.
+- Skip the teardown wait and Treeland restart during system shutdown.
+
 * Sun Dec 06 2026 mozixun <mozixun@fedoraproject.org> - 0.5.0-11
 - Do not restart ddm.service during package upgrades.  Restarting the
   display manager tears down the running Treeland session; the new
