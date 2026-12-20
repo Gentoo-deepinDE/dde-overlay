@@ -381,6 +381,19 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Current China administrative divisions in weather applet
+
+- `dde-shell-weather-plugin` 1.6.4-r1 replaces the GeoNames-derived China
+  city database with current AreaCity administrative divisions (release
+  `2025.251231.260403`, updated 2026-04-03, based on the 2025 National Place
+  Name Information Database, Ministry of Civil Affairs and Amap/Tencent
+  divisions). Obsolete names are corrected across the whole database, for
+  example 垦利县 → 垦利区 (东营市), 文登市 → 文登区 (威海市), and
+  长岛县/蓬莱市 → 蓬莱区 (烟台市). The generator now consumes the
+  AreaCity level-3 divisions and centre coordinates (converted from GCJ-02 to
+  WGS-84) with full pinyin, and tests cover the corrected names and abolished
+  divisions.
+
 ### 2026-12-20 — Fedora DDE sync: treeland 0.12.5-50, dde-wlroots 0.20.2-11
 
 - `treeland` 0.12.5-r2 builds from shared snapshot tag `0.12.5-r2`,
