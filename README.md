@@ -381,6 +381,23 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-20 — Launcher scroll/sort modes and Control Center Launcher page
+
+- `dde-launchpad` 6.3.1-r1 (snapshot tag `6.3.1-r1`) adds the account avatar
+  and username in the windowed bottom bar and fullscreen header, plus
+  fullscreen scroll direction and sorting settings backed by DConfig keys
+  `fullscreenVerticalScroll` and `fullscreenSortMode`. Vertical mode scrolls
+  as one continuous page with optional pinyin/Latin first-letter groups whose
+  large letters align horizontally with each group's first row. Horizontal
+  paged mode adds an exclusive category grouping mode showing category titles
+  and only that category's apps per page. Custom mode keeps the plain
+  continuous layout without letters. A fullscreen settings popup exposes both
+  options, and zh_CN, zh_HK and zh_TW translations are included.
+- `dde-control-center` 6.3.1-r3 (snapshot tag `6.3.1-r3`, asset
+  `dde-control-center-6.3.1-r3.tar.xz`) adds a dedicated Launcher settings
+  category with the same fullscreen scroll/sort options and windowed sorting,
+  backed by the launchpad DConfig and live-reloaded in the launcher.
+
 ### 2026-12-20 — Current China administrative divisions in weather applet
 
 - `dde-shell-weather-plugin` 1.6.4-r1 replaces the GeoNames-derived China
