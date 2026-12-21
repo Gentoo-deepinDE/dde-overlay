@@ -386,15 +386,15 @@ significant time, RAM and disk space.
 - `dde-tray-loader` 6.3.1-r2 creates V3 card widget surfaces in every dock mode
   instead of only fashion mode, so media, system monitor and mail cards stay
   available when the dock uses centered/classic/efficient layouts.
-- `dde-shell` 6.3.1-r8 lays out all enabled card widgets side by side (or
+- `dde-shell` 6.3.1-r9 lays out all enabled card widgets side by side (or
   stacked for vertical docks) instead of a single swipe page, keeps them beside
   the weather applet in classic left-aligned docks, persists widget visibility
   in DConfig `Widgets_Visible`, saves the user widget order in
   `Widgets_Order`, and exposes `Dock1.widgets()` / `setWidgetVisible()` /
   `setWidgetOrder()` combining dock applet metadata switches with card widget
-  surfaces. Two card areas render widgets on either side of the weather applet
-  so weather can sit before, between or after card widgets, including inside the
-  left widget island in centered and fashion dock layouts.
+  surfaces. Named dock widget applets and card widgets are rendered by one
+  ordered cluster, so any number of widget items can sit in any order on any
+  side of the weather applet, within the appropriate island in every dock mode.
 - `dde-control-center` 6.3.1-r7 adds a separate
   **Personalization → Dock → Widgets** switch section generated from the
   discovered widget plugins. Rows can be dragged up and down with the handle to
