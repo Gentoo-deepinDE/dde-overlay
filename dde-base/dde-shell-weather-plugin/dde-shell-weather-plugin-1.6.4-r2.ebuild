@@ -9,7 +9,7 @@ COMMIT="4546bd0c9bc0c7356a74ac184d8e0f6ecca0a672"
 
 DESCRIPTION="Weather applet for DDE Shell"
 HOMEPAGE="https://github.com/hualet/dde-shell-weather-plugin"
-SRC_URI="https://github.com/hualet/${PN}/archive/${COMMIT}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/hualet/${PN}/archive/${COMMIT}.tar.gz -> ${PF}.tar.gz"
 
 S="${WORKDIR}/${PN}-${COMMIT}"
 
