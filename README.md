@@ -381,6 +381,15 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-21 — Fix desktop Trash launcher permissions
+
+- `dde-file-manager` 6.6.16-r1 installs `/usr/bin/dfm-trash.sh` with mode
+  0755. Upstream's CMake installs it via `install(FILES ...)` as 0644, so the
+  DDE desktop Trash entry failed to launch through the application manager
+  (`/usr/bin/dfm-trash.sh: Permission denied`). The ebuild now fixes the
+  permission in `src_install` after the 6.6.16 snapshot dropped the previous
+  install-time patch.
+
 ### 2026-12-20 — Launcher scroll/sort modes and Control Center Launcher page
 
 - `dde-launchpad` 6.3.1-r1 (snapshot tag `6.3.1-r1`) adds the account avatar
@@ -656,24 +665,6 @@ significant time, RAM and disk space.
   dependency (Stacked avoidance depends on Collision push), X11 writes
   reconfigure KWin immediately, and Qt reports the X11 platform as `xcb`.
 
-### 2026-12-16
-
-- `deepin-kwin` 6.1.61-r1 and `treeland` 0.12.4-r6 add window avoidance and
-  slide effects for normal windows: collision push, stacked avoidance,
-  slide front/back, work-area clamping (top edge never leaves the screen),
-  obstacle avoidance and multi-window packing. Treeland matches the active
-  workspace by workspace ID. `dde-control-center` 6.3.0-r5 exposes the
-  avoidance subpage and Slide Effects section with translations.
-- New `gxde-ai-core` 1.0.3_beta2 and `gxde-ai-see` 1.0.8_beta3-r1 package
-  GXDE AI Core and the DTK 6 port of GXDE AI See; `dde-daemon` gets the
-  missing-`/etc/timezone` fix; `treeland` 0.12.4-r5 adds per-window drag
-  translucency, Wobbly windows, close shatter and the GXDE AI See portal.
-- Official Deepin/DTK sync: `dtkcommon`, `dtklog`, `dtkcore`, `dtkgui`,
-  `dtkwidget`, `dtkdeclarative`, `dde-qtplatform-plugins`,
-  `deepin-qt6integration` 6.7.57, `deepin-desktop-base` 2026.12.10,
-  `dde-file-manager` 6.6.15, `deepin-camera` 6.5.52,
-  `deepin-system-monitor` 6.5.53, `deepin-album` 6.0.72,
-  `deepin-reader` 6.6.7 and `deepin-image-viewer` 6.1.8.
 ## Wallpapers and documentation
 
 - [`docs/wallpapers.md`](docs/wallpapers.md) — current and historical
