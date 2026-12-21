@@ -1,0 +1,13 @@
+diff --git a/panels/dock/cardleft/package/CardLeftDockArea.qml b/panels/dock/cardleft/package/CardLeftDockArea.qml
+index 3cb7ba1..8e6e7bd 100644
+--- a/panels/dock/cardleft/package/CardLeftDockArea.qml
++++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
+@@ -24,7 +24,7 @@ AppletDockItem {
+     readonly property bool columnLayout: useColumnLayout
+ 
+     dockOrder: 5
+-    shouldVisible: fashionMode && pageCount > 0
++    shouldVisible: pageCount > 0
+     readonly property int pageCount: sortedCards.count
+     property bool contentHovered: false
+     readonly property bool effectiveHovered: rootHoverHandler.hovered || contentHovered
