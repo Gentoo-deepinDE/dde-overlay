@@ -381,6 +381,14 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-21 — Weather applet 1.6.4-r2 from official upstream
+
+- `dde-shell-weather-plugin` 1.6.4-r2 builds directly from the official
+  upstream commit `4546bd0` (no overlay patch series). It includes the merged
+  offline localized world city search, editable display names, separate
+  longitude/latitude coordinate entry and the refreshed AreaCity China
+  administrative divisions.
+
 ### 2026-12-21 — Fix desktop Trash launcher permissions
 
 - `dde-file-manager` 6.6.16-r1 installs `/usr/bin/dfm-trash.sh` with mode
