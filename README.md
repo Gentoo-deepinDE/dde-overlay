@@ -386,7 +386,7 @@ significant time, RAM and disk space.
 - `dde-tray-loader` 6.3.1-r2 creates V3 card widget surfaces in every dock mode
   instead of only fashion mode, so media, system monitor and mail cards stay
   available when the dock uses centered/classic/efficient layouts.
-- `dde-shell` 6.3.1-r7 lays out all enabled card widgets side by side (or
+- `dde-shell` 6.3.1-r8 lays out all enabled card widgets side by side (or
   stacked for vertical docks) instead of a single swipe page, keeps them beside
   the weather applet in classic left-aligned docks, persists widget visibility
   in DConfig `Widgets_Visible`, saves the user widget order in
