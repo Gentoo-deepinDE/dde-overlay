@@ -395,12 +395,11 @@ significant time, RAM and disk space.
   surfaces. Named dock widget applets and card widgets are rendered by one
   ordered cluster, so any number of widget items can sit in any order on any
   side of the weather applet, within the appropriate island in every dock mode.
-- `dde-control-center` 6.3.1-r8 adds a separate
+- `dde-control-center` 6.3.1-r7 adds a separate
   **Personalization → Dock → Widgets** switch section generated from the
   discovered widget plugins. Rows can be dragged up and down with the handle to
   reorder widgets freely on the dock (including placing weather between cards),
-  with zh_CN, zh_HK and zh_TW translations, and removes the
-  DeepinV23Beta2 three-island fashion mode option from Dock settings.
+  with zh_CN, zh_HK and zh_TW translations.
 
 ### 2026-12-21 — Weather applet 1.6.4-r2 from official upstream
 
