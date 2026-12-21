@@ -1,0 +1,13 @@
+diff --git a/panels/dock/package/main.qml b/panels/dock/package/main.qml
+index 9d3c0e7..738b2de 100644
+--- a/panels/dock/package/main.qml
++++ b/panels/dock/package/main.qml
+@@ -972,7 +972,7 @@ Window {
+                         model: DockPartAppletModel {
+                             id: dockCenterPartModel
+                             leftDockOrder: 10
+-                            rightDockOrder: 20
++                            rightDockOrder: 19
+                         }
+                     }
+                 }
