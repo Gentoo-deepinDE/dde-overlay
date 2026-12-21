@@ -381,6 +381,20 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-22 — Dock widgets: multi-widget layout and Widgets switch section
+
+- `dde-tray-loader` 6.3.1-r2 creates V3 card widget surfaces in every dock mode
+  instead of only fashion mode, so media, system monitor and mail cards stay
+  available when the dock uses centered/classic/efficient layouts.
+- `dde-shell` 6.3.1-r2 lays out all enabled card widgets side by side (or
+  stacked for vertical docks) instead of a single swipe page, persists widget
+  visibility in DConfig `Widgets_Visible`, and exposes `Dock1.widgets()` /
+  `setWidgetVisible()` combining dock applet metadata switches with card widget
+  surfaces.
+- `dde-control-center` 6.3.1-r5 adds a separate
+  **Personalization → Dock → Widgets** switch section generated from the
+  discovered widget plugins, with zh_CN, zh_HK and zh_TW translations.
+
 ### 2026-12-21 — Weather applet 1.6.4-r2 from official upstream
 
 - `dde-shell-weather-plugin` 1.6.4-r2 builds directly from the official
@@ -641,37 +655,6 @@ significant time, RAM and disk space.
   sending `XdndLeave` or clearing the negotiated action when `wlr_drag`
   clears its focus after `XdndDrop`, which made X11 targets cancel the drop.
   Treeland is rebuilt so its statically linked wlroots carries the fix.
-
-### 2026-12-17 — Deepin 27 / DDE 6.3.1 sync
-
-- Synced the Deepin 27 DDE 6.3.1 suite: `dde-api`, `dde-appearance`,
-  `dde-application-manager`, `dde-control-center`, `dde-daemon`,
-  `dde-launchpad`, `dde-network-core`, `dde-services`, `dde-session`,
-  `dde-shell`, `dde-tray-loader` and `deepin-service-manager` 6.3.1, plus
-  `dde-file-manager` 6.6.16. `dde-control-center` 6.3.1 adds
-  `dde-security-question-helper` (built with `libcrypt` and DTK Gui);
-  `dde-daemon` 6.3.1 adds accounts security-question support and audio
-  event fixes; `dde-shell` 6.3.1 follows the Fedora Remix `fix/crash`
-  branch (`bc45065f`); `dde-services` 6.3.1 follows `ff9326c`.
-- All overlay patch series for these packages are merged into their
-  standalone `Gentoo-deepinDE` snapshots (tags `6.3.1` / `6.6.16`), so the
-  ebuilds and Ubuntu packaging consume one build-ready tree. Large snapshot
-  archives are attached as `.tar.xz` release assets; the Go snapshots carry
-  vendor trees (`dde-api` also carries the Gentoo locale-gen and go-lib
-  gdk-pixbuf fixes; `dde-daemon` carries the timezone/wallpaper/config
-  fixes and vendored dde-api/wayland).
-- `gxde-ai-see` 1.0.8_beta3-r6 uses the merged
-  `1.0.8-beta3-dtk6-r2` snapshot: portal blur disabled on both X11 and
-  Wayland/Treeland, X11 portal fixes, larger window grid, Gradle test skip,
-  and the new rounded logo for the app, portal/tray and Web UI.
-- The AI See big-bang portal is available in both compositors: Treeland
-  0.12.5 (`13-window-effects-and-gxde-portal.patch`, `treeland-sd`
-  proxying `org.gxde.Portal`) and deepin-kwin 6.1.70-r1
-  (`08-multitask-portal.patch`, `07-fallapart-over-scale-close.patch` for
-  X11 sessions).
-- Window-effect persistence: the avoidance/slide switches respect their
-  dependency (Stacked avoidance depends on Collision push), X11 writes
-  reconfigure KWin immediately, and Qt reports the X11 platform as `xcb`.
 
 ## Wallpapers and documentation
 
