@@ -1,0 +1,57 @@
+diff --git a/src/plugin-dock/qml/DockMain.qml b/src/plugin-dock/qml/DockMain.qml
+index 03649a9..29a626b 100644
+--- a/src/plugin-dock/qml/DockMain.qml
++++ b/src/plugin-dock/qml/DockMain.qml
+@@ -56,7 +56,6 @@ DccObject {
+                         ListElement { text: qsTr("Classic Mode"); icon: "effcient_left"; value: 1 }
+                         ListElement { text: qsTr("Centered Mode"); icon: "effcient_center"; value: 0 }
+                         ListElement { text: qsTr("Fashion Mode"); icon: "fashion"; value: 2 }
+-                        ListElement { text: qsTr("DeepinV23Beta2 Fashion Mode"); icon: "fashion"; value: 3 }
+                     }
+ 
+                     Repeater {
+diff --git a/translations/dde-control-center_zh_CN.ts b/translations/dde-control-center_zh_CN.ts
+index ce23672..ea674b9 100644
+--- a/translations/dde-control-center_zh_CN.ts
++++ b/translations/dde-control-center_zh_CN.ts
+@@ -2066,10 +2066,6 @@ Sign in to %1 ID to get personalized features and services of Browser, App Store
+         <source>Fashion Mode</source>
+         <translation>时尚模式</translation>
+     </message>
+-    <message>
+-        <source>DeepinV23Beta2 Fashion Mode</source>
+-        <translation>DeepinV23Beta2时尚模式</translation>
+-    </message>
+     <message>
+         <source>Widgets</source>
+         <translation>小组件</translation>
+diff --git a/translations/dde-control-center_zh_HK.ts b/translations/dde-control-center_zh_HK.ts
+index 5b93c2b..c1c8673 100644
+--- a/translations/dde-control-center_zh_HK.ts
++++ b/translations/dde-control-center_zh_HK.ts
+@@ -2062,10 +2062,6 @@ Sign in to %1 ID to get personalized features and services of Browser, App Store
+         <source>Fashion Mode</source>
+         <translation>時尚模式</translation>
+     </message>
+-    <message>
+-        <source>DeepinV23Beta2 Fashion Mode</source>
+-        <translation>DeepinV23Beta2時尚模式</translation>
+-    </message>
+     <message>
+         <source>Widgets</source>
+         <translation>小組件</translation>
+diff --git a/translations/dde-control-center_zh_TW.ts b/translations/dde-control-center_zh_TW.ts
+index 3bdbf46..0e910d1 100644
+--- a/translations/dde-control-center_zh_TW.ts
++++ b/translations/dde-control-center_zh_TW.ts
+@@ -2062,10 +2062,6 @@ Sign in to %1 ID to get personalized features and services of Browser, App Store
+         <source>Fashion Mode</source>
+         <translation>時尚模式</translation>
+     </message>
+-    <message>
+-        <source>DeepinV23Beta2 Fashion Mode</source>
+-        <translation>DeepinV23Beta2時尚模式</translation>
+-    </message>
+     <message>
+         <source>Widgets</source>
+         <translation>小工具</translation>
