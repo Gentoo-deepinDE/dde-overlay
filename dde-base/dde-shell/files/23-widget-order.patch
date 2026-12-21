@@ -1,0 +1,486 @@
+diff --git a/.clang-format b/.clang-format
+new file mode 100644
+index 0000000..9b5ae0a
+--- /dev/null
++++ b/.clang-format
+@@ -0,0 +1,95 @@
++---
++# SPDX-FileCopyrightText: 2019 Christoph Cullmann <cullmann@kde.org>
++# SPDX-FileCopyrightText: 2019 Gernot Gebhard <gebhard@absint.com>
++#
++# SPDX-License-Identifier: MIT
++
++# This file got automatically created by ECM, do not edit
++# See https://clang.llvm.org/docs/ClangFormatStyleOptions.html for the config options
++# and https://community.kde.org/Policies/Frameworks_Coding_Style#Clang-format_automatic_code_formatting
++# for clang-format tips & tricks
++---
++Language: JavaScript
++DisableFormat: true
++---
++Language: Json
++DisableFormat: false
++IndentWidth: 4
++---
++
++# Style for C++
++Language: Cpp
++
++# base is WebKit coding style: https://webkit.org/code-style-guidelines/
++# below are only things set that diverge from this style!
++BasedOnStyle: WebKit
++
++# enforce C++11 (e.g. for std::vector<std::vector<lala>>
++Standard: Cpp11
++
++# 4 spaces indent
++TabWidth: 4
++
++# 2 * 80 wide lines
++ColumnLimit: 160
++
++# sort includes inside line separated groups
++SortIncludes: true
++
++# break before braces on function, namespace and class definitions.
++BreakBeforeBraces: Linux
++
++# CrlInstruction *a;
++PointerAlignment: Right
++
++# horizontally aligns arguments after an open bracket.
++AlignAfterOpenBracket: Align
++
++# don't move all parameters to new line
++AllowAllParametersOfDeclarationOnNextLine: false
++
++# no single line functions
++AllowShortFunctionsOnASingleLine: None
++
++# no single line enums
++AllowShortEnumsOnASingleLine: false
++
++# always break before you encounter multi line strings
++AlwaysBreakBeforeMultilineStrings: true
++
++# don't move arguments to own lines if they are not all on the same
++BinPackArguments: false
++
++# don't move parameters to own lines if they are not all on the same
++BinPackParameters: false
++
++# In case we have an if statement with multiple lines the operator should be at the beginning of the line
++# but we do not want to break assignments
++BreakBeforeBinaryOperators: NonAssignment
++
++# format C++11 braced lists like function calls
++Cpp11BracedListStyle: true
++
++# do not put a space before C++11 braced lists
++SpaceBeforeCpp11BracedList: false
++
++# remove empty lines
++KeepEmptyLinesAtTheStartOfBlocks: false
++
++# no namespace indentation to keep indent level low
++NamespaceIndentation: None
++
++# we use template< without space.
++SpaceAfterTemplateKeyword: false
++
++# Always break after template declaration
++AlwaysBreakTemplateDeclarations: true
++
++# macros for which the opening brace stays attached.
++ForEachMacros: [ foreach, Q_FOREACH, BOOST_FOREACH, forever, Q_FOREVER, QBENCHMARK, QBENCHMARK_ONCE , wl_resource_for_each, wl_resource_for_each_safe ]
++
++# keep lambda formatting multi-line if not empty
++AllowShortLambdasOnASingleLine: Empty
++
++# We do not want clang-format to put all arguments on a new line
++AllowAllArgumentsOnNextLine: false
+diff --git a/panels/dock/api/old/org.deepin.dde.dock1.xml b/panels/dock/api/old/org.deepin.dde.dock1.xml
+index e5a934f..b7d9acf 100644
+--- a/panels/dock/api/old/org.deepin.dde.dock1.xml
++++ b/panels/dock/api/old/org.deepin.dde.dock1.xml
+@@ -25,6 +25,9 @@
+             <arg name="itemKey" type="s" direction="in"/>
+             <arg name="visible" type="b" direction="in"/>
+         </method>
++        <method name="setWidgetOrder">
++            <arg name="itemKeys" type="as" direction="in"/>
++        </method>
+         <method name="resizeDock">
+             <arg name="offset" type="i" direction="in"/>
+             <arg name="dragging" type="b" direction="in"/>
+diff --git a/panels/dock/cardleft/package/CardLeftDockArea.qml b/panels/dock/cardleft/package/CardLeftDockArea.qml
+index 097de9d..b801a51 100644
+--- a/panels/dock/cardleft/package/CardLeftDockArea.qml
++++ b/panels/dock/cardleft/package/CardLeftDockArea.qml
+@@ -25,11 +25,15 @@ AppletDockItem {
+ 
+     // Follow the widget group side: classic left-aligned docks place weather
+     // on the right side next to the tray, while centered/fashion docks keep it
+-    // on the left. Keep card widgets with the weather widget in both layouts;
+-    // order 22 sits immediately after the weather applet (order 21) and before
+-    // the tray (order 25).
++    // on the left. Keep card widgets next to the weather widget; in classic
++    // layout the widget order decides whether the cards sit before (order 20)
++    // or after (order 22) the weather applet (order 21).
+     readonly property bool classicLeftLayout: Panel.itemAlignment === Dock.LeftAlignment
+-    dockOrder: classicLeftLayout ? 22 : 5
++    readonly property bool weatherFirst: {
++        const order = Panel.widgetsOrder || []
++        return order.indexOf("applet:org.deepin.ds.weather") <= 0
++    }
++    dockOrder: classicLeftLayout ? (weatherFirst ? 22 : 20) : 5
+     shouldVisible: pageCount > 0
+     readonly property int pageCount: sortedCards.count
+     property bool contentHovered: false
+@@ -70,25 +74,46 @@ AppletDockItem {
+     // Publish every available card surface to the dock backend so the Control
+     // Center can list widget plugins and toggle them independently.
+     function updateCardWidgets() {
+-        const widgets = []
++        const descriptors = []
+         const seen = ({})
+         for (let i = 0; i < DockCompositor.cardPluginSurfaces.count; ++i) {
+             const surface = DockCompositor.cardPluginSurfaces.get(i).shellSurface
+             if (!surface || !surface.itemKey || seen[surface.itemKey])
+                 continue
+             seen[surface.itemKey] = true
+-            widgets.push({
++            descriptors.push({
++                surface: surface,
++                userRank: widgetOrderRank(surface.itemKey),
++                order: surface.cardOrder,
++                created: i
++            })
++        }
++        descriptors.sort((a, b) => {
++            if (a.userRank !== b.userRank)
++                return a.userRank < b.userRank ? -1 : 1
++            return a.order - b.order || a.created - b.created
++        })
++        const widgets = descriptors.map(entry => {
++            const surface = entry.surface
++            return {
+                 pluginId: surface.pluginId || "",
+                 itemKey: surface.itemKey,
+                 displayName: surface.displayName || surface.pluginId || surface.itemKey,
+                 dccIcon: surface.dccIcon || ""
+-            })
+-        }
++            }
++        })
+         Panel.setCardWidgets(widgets)
+     }
+ 
+-    // Cards are sorted by the order their plugin reports, ascending. Hidden
+-    // widgets stay alive in the compositor but are omitted from the visible row.
++    function widgetOrderRank(itemKey) {
++        const order = Panel.widgetsOrder || []
++        const index = order.indexOf(itemKey)
++        return index >= 0 ? index : Number.MAX_VALUE
++    }
++
++    // Cards follow the user-defined widget order first, then the order their
++    // plugin reports, ascending. Hidden widgets stay alive in the compositor
++    // but are omitted from the visible row.
+     function desiredSurfaces() {
+         const source = DockCompositor.cardPluginSurfaces
+         const visibility = Panel.widgetsVisible || ({})
+@@ -100,10 +125,20 @@ AppletDockItem {
+                 continue
+             if (visibility[surface.itemKey] === false)
+                 continue
+-            cards.push({ surface: surface, order: surface.cardOrder, created: i })
++            cards.push({
++                surface: surface,
++                pageIndex: i,
++                userRank: widgetOrderRank(surface.itemKey),
++                order: surface.cardOrder,
++                created: i
++            })
+         }
+ 
+-        cards.sort((a, b) => a.order - b.order || a.created - b.created)
++        cards.sort((a, b) => {
++            if (a.userRank !== b.userRank)
++                return a.userRank < b.userRank ? -1 : 1
++            return a.order - b.order || a.created - b.created
++        })
+         return cards.map(entry => entry.surface)
+     }
+ 
+@@ -176,6 +211,10 @@ AppletDockItem {
+             root.modelChanging = true
+             syncTimer.restart()
+         }
++        function onWidgetsOrderChanged() {
++            root.modelChanging = true
++            syncTimer.restart()
++        }
+     }
+ 
+     HoverHandler {
+diff --git a/panels/dock/dconfig/org.deepin.ds.dock.json b/panels/dock/dconfig/org.deepin.ds.dock.json
+index d7df968..503db71 100755
+--- a/panels/dock/dconfig/org.deepin.ds.dock.json
++++ b/panels/dock/dconfig/org.deepin.ds.dock.json
+@@ -73,6 +73,17 @@
+ 			"permissions": "readwrite",
+ 			"visibility": "private"
+ 		},
++		"Widgets_Order": {
++			"value": [],
++			"serial": 0,
++			"flags": [],
++			"name": "Dock widget order",
++			"name[zh_CN]": "任务栏小组件顺序",
++			"description": "Order of dock widget plugins keyed by widget item key.",
++			"description[zh_CN]": "按小组件标识保存任务栏小组件的排列顺序。",
++			"permissions": "readwrite",
++			"visibility": "private"
++		},
+ 		"Show_In_Primary": {
+ 			"value": true,
+                         "serial": 0,
+diff --git a/panels/dock/dockdbusproxy.cpp b/panels/dock/dockdbusproxy.cpp
+index dc1ab2b..c8b8d9d 100644
+--- a/panels/dock/dockdbusproxy.cpp
++++ b/panels/dock/dockdbusproxy.cpp
+@@ -16,6 +16,8 @@
+ #include <QFile>
+ #include <QLocale>
+ #include <QSet>
++#include <algorithm>
++#include <limits>
+ #include <DConfig>
+ 
+ #ifdef HAVE_DDE_API_EVENTLOGGER
+@@ -63,6 +65,7 @@ DockDBusProxy::DockDBusProxy(DockPanel* parent)
+     });
+     connect(parent, &DockPanel::cardWidgetsChanged, this, &DockDBusProxy::widgetsChanged);
+     connect(DockSettings::instance(), &DockSettings::widgetsVisibleChanged, this, &DockDBusProxy::widgetsChanged);
++    connect(DockSettings::instance(), &DockSettings::widgetsOrderChanged, this, &DockDBusProxy::widgetsChanged);
+ 
+     for (auto *dockApplet : dockApplets(parent)) {
+         connect(dockApplet, &DS_NAMESPACE::DAppletDock::supportedChanged, this, [this]() {
+@@ -370,6 +373,19 @@ DockItemInfos DockDBusProxy::widgets()
+         infos.append(info);
+     }
+ 
++    const QStringList order = DockSettings::instance()->widgetsOrder();
++    if (!order.isEmpty()) {
++        QHash<QString, int> ranks;
++        for (int i = 0; i < order.size(); ++i) {
++            ranks.insert(order.at(i), i);
++        }
++        std::stable_sort(infos.begin(), infos.end(), [&ranks](const DockItemInfo &left, const DockItemInfo &right) {
++            const int leftRank = ranks.value(left.itemKey, std::numeric_limits<int>::max());
++            const int rightRank = ranks.value(right.itemKey, std::numeric_limits<int>::max());
++            return leftRank < rightRank;
++        });
++    }
++
+     return infos;
+ }
+ 
+@@ -389,6 +405,19 @@ void DockDBusProxy::setWidgetVisible(const QString &itemKey, bool visible)
+     DockSettings::instance()->setWidgetsVisible(widgetsVisible);
+ }
+ 
++void DockDBusProxy::setWidgetOrder(const QStringList &itemKeys)
++{
++    QStringList order;
++    order.reserve(itemKeys.size());
++    for (const QString &key : itemKeys) {
++        const QString trimmed = key.trimmed();
++        if (!trimmed.isEmpty() && !order.contains(trimmed)) {
++            order.append(trimmed);
++        }
++    }
++    DockSettings::instance()->setWidgetsOrder(order);
++}
++
+ DockItemInfos DockDBusProxy::plugins()
+ {
+     DockItemInfos iteminfos;
+diff --git a/panels/dock/dockdbusproxy.h b/panels/dock/dockdbusproxy.h
+index 8eb4e2c..9e00a92 100644
+--- a/panels/dock/dockdbusproxy.h
++++ b/panels/dock/dockdbusproxy.h
+@@ -53,6 +53,7 @@ public:
+     DockItemInfos plugins();
+     DockItemInfos widgets();
+     void setWidgetVisible(const QString &itemKey, bool visible);
++    void setWidgetOrder(const QStringList &itemKeys);
+     void ReloadPlugins();
+     void callShow();
+ 
+diff --git a/panels/dock/dockpanel.cpp b/panels/dock/dockpanel.cpp
+index 0324b38..4b01609 100644
+--- a/panels/dock/dockpanel.cpp
++++ b/panels/dock/dockpanel.cpp
+@@ -209,6 +209,7 @@ bool DockPanel::init()
+     });
+     connect(SETTINGS, &DockSettings::cardCurrentChanged, this, &DockPanel::cardCurrentChanged);
+     connect(SETTINGS, &DockSettings::widgetsVisibleChanged, this, &DockPanel::widgetsVisibleChanged);
++    connect(SETTINGS, &DockSettings::widgetsOrderChanged, this, &DockPanel::widgetsOrderChanged);
+ 
+     connect(SETTINGS, &DockSettings::dockSizeChanged, this, [this, dockDaemonAdaptor](){
+         Q_EMIT dockDaemonAdaptor->WindowSizeEfficientChanged(dockSize());
+@@ -432,6 +433,11 @@ QVariantMap DockPanel::widgetsVisible()
+     return SETTINGS->widgetsVisible();
+ }
+ 
++QStringList DockPanel::widgetsOrder()
++{
++    return SETTINGS->widgetsOrder();
++}
++
+ QVariantList DockPanel::cardWidgets() const
+ {
+     return m_cardWidgets;
+diff --git a/panels/dock/dockpanel.h b/panels/dock/dockpanel.h
+index f99555d..c7fd614 100644
+--- a/panels/dock/dockpanel.h
++++ b/panels/dock/dockpanel.h
+@@ -41,6 +41,7 @@ class DockPanel : public DS_NAMESPACE::DPanel, public QDBusContext
+     Q_PROPERTY(bool fashionModeEnabled READ fashionModeEnabled NOTIFY fashionModeEnabledChanged FINAL)
+     Q_PROPERTY(QString cardCurrent READ cardCurrent WRITE setCardCurrent NOTIFY cardCurrentChanged FINAL)
+     Q_PROPERTY(QVariantMap widgetsVisible READ widgetsVisible NOTIFY widgetsVisibleChanged FINAL)
++    Q_PROPERTY(QStringList widgetsOrder READ widgetsOrder NOTIFY widgetsOrderChanged FINAL)
+     Q_PROPERTY(QVariantList cardWidgets READ cardWidgets NOTIFY cardWidgetsChanged FINAL)
+ 
+     Q_PROPERTY(qreal devicePixelRatio READ devicePixelRatio NOTIFY devicePixelRatioChanged FINAL)
+@@ -91,6 +92,7 @@ public:
+     QString cardCurrent() const;
+     void setCardCurrent(const QString &cardCurrent);
+     QVariantMap widgetsVisible();
++    QStringList widgetsOrder();
+     QVariantList cardWidgets() const;
+     Q_INVOKABLE void setCardWidgets(const QVariantList &widgets);
+ 
+@@ -166,6 +168,7 @@ Q_SIGNALS:
+     void fashionModeChanged();
+     void cardCurrentChanged(const QString &cardCurrent);
+     void widgetsVisibleChanged(const QVariantMap &widgetsVisible);
++    void widgetsOrderChanged(const QStringList &widgetsOrder);
+     void cardWidgetsChanged();
+     void indicatorStyleChanged(IndicatorStyle style);
+     void showInPrimaryChanged(bool showInPrimary);
+diff --git a/panels/dock/docksettings.cpp b/panels/dock/docksettings.cpp
+index a009ff7..713deb4 100644
+--- a/panels/dock/docksettings.cpp
++++ b/panels/dock/docksettings.cpp
+@@ -27,6 +27,7 @@ const static QString keyIndicatorStyle          = "Indicator_Style";
+ const static QString keyPluginsVisible           = "Plugins_Visible";
+ const static QString keyCardCurrent              = "cardCurrent";
+ const static QString keyWidgetsVisible           = "Widgets_Visible";
++const static QString keyWidgetsOrder             = "Widgets_Order";
+ const static QString keyShowInPrimary           = "Show_In_Primary";
+ const static QString keyLocked                  = "Locked";
+ const static QString keyEnableContextMenu       = "enableContextMenu";
+@@ -195,6 +196,7 @@ void DockSettings::init()
+         m_pluginsVisible = m_dockConfig->value(keyPluginsVisible).toMap();
+         m_cardCurrent = m_dockConfig->value(keyCardCurrent).toString();
+         m_widgetsVisible = m_dockConfig->value(keyWidgetsVisible).toMap();
++        m_widgetsOrder = m_dockConfig->value(keyWidgetsOrder).toStringList();
+         m_showInPrimary = m_dockConfig->value(keyShowInPrimary).toBool();
+         m_locked = m_dockConfig->value(keyLocked).toBool();
+         m_contextMenuEnabled = m_dockConfig->value(keyEnableContextMenu, true).toBool();
+@@ -235,6 +237,11 @@ void DockSettings::init()
+             } else if (keyWidgetsVisible == key) {
+                 auto widgetsVisible = m_dockConfig->value(keyWidgetsVisible).toMap();
+                 setWidgetsVisible(widgetsVisible);
++            } else if (keyWidgetsOrder == key) {
++                auto widgetsOrder = m_dockConfig->value(keyWidgetsOrder).toStringList();
++                if (widgetsOrder == m_widgetsOrder) return;
++                m_widgetsOrder = widgetsOrder;
++                Q_EMIT widgetsOrderChanged(m_widgetsOrder);
+             } else if (keyCardCurrent == key) {
+                 auto cardCurrent = m_dockConfig->value(keyCardCurrent).toString();
+                 if (cardCurrent == m_cardCurrent) return;
+@@ -373,6 +380,23 @@ void DockSettings::setWidgetsVisible(const QVariantMap &widgetsVisible)
+     Q_EMIT widgetsVisibleChanged(m_widgetsVisible);
+ }
+ 
++QStringList DockSettings::widgetsOrder()
++{
++    return m_widgetsOrder;
++}
++
++void DockSettings::setWidgetsOrder(const QStringList &widgetsOrder)
++{
++    if (m_widgetsOrder == widgetsOrder) {
++        return;
++    }
++    m_widgetsOrder = widgetsOrder;
++    if (m_dockConfig) {
++        m_dockConfig->setValue(keyWidgetsOrder, m_widgetsOrder);
++    }
++    Q_EMIT widgetsOrderChanged(m_widgetsOrder);
++}
++
+ QString DockSettings::cardCurrent() const
+ {
+     return m_cardCurrent;
+diff --git a/panels/dock/docksettings.h b/panels/dock/docksettings.h
+index ca55720..9889122 100644
+--- a/panels/dock/docksettings.h
++++ b/panels/dock/docksettings.h
+@@ -27,6 +27,7 @@ class DockSettings : public QObject
+     Q_PROPERTY(IndicatorStyle indicatorStyle READ indicatorStyle WRITE setIndicatorStyle NOTIFY indicatorStyleChanged FINAL)
+     Q_PROPERTY(QVariantMap pluginsVisible READ pluginsVisible WRITE setPluginsVisible NOTIFY pluginsVisibleChanged FINAL)
+     Q_PROPERTY(QVariantMap widgetsVisible READ widgetsVisible WRITE setWidgetsVisible NOTIFY widgetsVisibleChanged FINAL)
++    Q_PROPERTY(QStringList widgetsOrder READ widgetsOrder WRITE setWidgetsOrder NOTIFY widgetsOrderChanged FINAL)
+     Q_PROPERTY(QString cardCurrent READ cardCurrent WRITE setCardCurrent NOTIFY cardCurrentChanged FINAL)
+     Q_PROPERTY(bool showInPrimary READ showInPrimary WRITE setShowInPrimary NOTIFY showInPrimaryChanged FINAL)
+     Q_PROPERTY(bool locked READ locked WRITE setLocked NOTIFY lockedChanged FINAL)
+@@ -43,6 +44,7 @@ public:
+     IndicatorStyle indicatorStyle();
+     QVariantMap pluginsVisible();
+     QVariantMap widgetsVisible();
++    QStringList widgetsOrder();
+     QString cardCurrent() const;
+     bool showInPrimary() const;
+     bool locked() const;
+@@ -57,6 +59,7 @@ public:
+     void setIndicatorStyle(const IndicatorStyle& style);
+     void setPluginsVisible(const QVariantMap & pluginsVisible);
+     void setWidgetsVisible(const QVariantMap & widgetsVisible);
++    void setWidgetsOrder(const QStringList &widgetsOrder);
+     void setCardCurrent(const QString &cardCurrent);
+     void setShowInPrimary(bool newShowInPrimary);
+     void setLocked(bool newLocked);
+@@ -85,6 +88,7 @@ Q_SIGNALS:
+     void indicatorStyleChanged(IndicatorStyle style);
+     void pluginsVisibleChanged(const QVariantMap &pluginsVisible);
+     void widgetsVisibleChanged(const QVariantMap &widgetsVisible);
++    void widgetsOrderChanged(const QStringList &widgetsOrder);
+     void cardCurrentChanged(const QString &cardCurrent);
+ 
+     void showInPrimaryChanged(bool showInPrimary);
+@@ -107,6 +111,7 @@ private:
+     IndicatorStyle m_style;
+     QVariantMap m_pluginsVisible;
+     QVariantMap m_widgetsVisible;
++    QStringList m_widgetsOrder;
+     QString m_cardCurrent;
+     bool m_showInPrimary;
+     bool m_locked;
+diff --git a/panels/dock/package/main.qml b/panels/dock/package/main.qml
+index 4063bca..9d3c0e7 100644
+--- a/panels/dock/package/main.qml
++++ b/panels/dock/package/main.qml
+@@ -1011,7 +1011,7 @@ Window {
+                     useColumnLayout: dock.useColumnLayout
+                     model: DockPartAppletModel {
+                         id: dockRightPartModel
+-                        leftDockOrder: 20
++                        leftDockOrder: 19
+                         rightDockOrder: 30
+                     }
+                 }
