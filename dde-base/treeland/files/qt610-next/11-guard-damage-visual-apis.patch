@@ -1,0 +1,45 @@
+--- a/src/modules/resource/treelandremotesource.cpp
++++ b/src/modules/resource/treelandremotesource.cpp
+@@ -522,6 +522,10 @@
+         m_noAuthIdleTimer->start();
+ }
+ 
++// The damage-visual debug helpers are part of the Qt 6.12 Waylib renderer.
++// Older Qt releases keep the previous Waylib implementation, where these
++// APIs do not exist, so the debug channel simply reports them as unavailable.
++#if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
+ bool TreelandRemoteSource::setDamageHighlight(bool enabled)
+ {
+     noteActivity();
+@@ -559,6 +563,31 @@
+     WOutputRenderWindow::setDamageHighlightFadeMs(ms);
+     return true;
+ }
++#else
++bool TreelandRemoteSource::setDamageHighlight(bool enabled)
++{
++    Q_UNUSED(enabled)
++    return false;
++}
++
++bool TreelandRemoteSource::setDamageHighlightColor(QColor color)
++{
++    Q_UNUSED(color)
++    return false;
++}
++
++bool TreelandRemoteSource::setDamageHighlightOutlineColor(QColor color)
++{
++    Q_UNUSED(color)
++    return false;
++}
++
++bool TreelandRemoteSource::setDamageHighlightFadeMs(int ms)
++{
++    Q_UNUSED(ms)
++    return false;
++}
++#endif
+ 
+ QPointF TreelandRemoteSource::cursorPosition() const
+ {

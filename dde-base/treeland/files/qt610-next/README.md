@@ -20,19 +20,29 @@ Patches against current upstream master (verified with git apply --check):
    wlr_all.h: wlr_renderer_is_vk() and Vulkan buffer helpers are used outside
    the guard, and dde-wlroots installs the header in every configuration.
 
-3. 10-restore-qt610-render-paths.patch
-   Current upstream Waylib refuses to compile below Qt 6.12 in five files
-   (wbufferrenderer.cpp, wrenderbuffernode.cpp, wsgbatchrenderer_p.h,
-   woutputrenderwindow.cpp, wrenderhelper.cpp). The patch keeps both
-   implementations selected by QT_VERSION: the current upstream code on
-   Qt >= 6.12, and the last Qt 6.10-compatible code (from 0.12.5-r2) on
-   older Qt. No hard #error remains.
+3. 11-guard-damage-visual-apis.patch
+   The new Treeland debug channel calls WOutputRenderWindow damage-visual
+   helpers that only exist in the Qt 6.12 Waylib. Guard them with QT_VERSION
+   so newer Treeland still builds against the Qt 6.10 Waylib; the debug
+   feature simply reports unavailable below Qt 6.12.
 
 4. ../04-guard-vulkan-header.patch is obsolete on current upstream:
    qwlrootsintegration.h already guards <qpa/qplatformvulkaninstance.h> with
    #ifdef ENABLE_VULKAN_RENDER.
 
-Upstream also already has QT_VERSION branches for Qt 6.11/6.12 in
-qwlrootsintegration.cpp and wqmlcreator.cpp. The remaining hard Qt 6.12
-requirement is handled by 10-restore-qt610-render-paths.patch. A real Qt 6.10
-build is still needed to validate the restored render paths.
+Chroot validation (Ubuntu 26.04, Qt 6.10.2)
+--------------------------------------------
+- configure succeeded with 08 applied: the Vulkan renderer is disabled
+  automatically and Qt 6.10 selects GLES2/pixman.
+- Wrapping only the five files that contain the hard Qt 6.12 #error is NOT
+  enough: sibling scenegraph files (wsgbatchrenderer.cpp, wsgdamage.cpp, ...)
+  depend on the new Qt 6.12 private interfaces.
+- A full build succeeded on Qt 6.10.2 with the previous Qt 6.10 Waylib module
+  (from 0.12.5-r2) combined with the current Treeland sources and patch 11.
+  This is the reliable fallback: select the Qt 6.10 Waylib module as a whole
+  rather than trying to mix individual files.
+
+Packaging recommendation: Qt 6.10 distributions (Ubuntu 26.04) stay on the
+last Qt 6.10-compatible Treeland/Waylib snapshot (0.12.5-r2); Qt 6.12+
+releases follow upstream. If a newer Treeland is required on Qt 6.10, build
+it against the 0.12.5-r2 Waylib with patch 11.
