@@ -11,7 +11,7 @@ inherit cmake
 
 DESCRIPTION="Deepin launcher"
 HOMEPAGE="https://github.com/linuxdeepin/dde-launchpad"
-SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/6.3.1-r1/${PN}-6.3.1-r1.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/6.3.1-r1/${PN}-6.3.1-r1.tar.gz -> ${PF}.tar.gz"
 
 S="${WORKDIR}/${PN}-6.3.1-r1"
 
