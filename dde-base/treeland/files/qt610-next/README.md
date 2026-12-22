@@ -20,10 +20,19 @@ Patches against current upstream master (verified with git apply --check):
    wlr_all.h: wlr_renderer_is_vk() and Vulkan buffer helpers are used outside
    the guard, and dde-wlroots installs the header in every configuration.
 
-3. ../04-guard-vulkan-header.patch is obsolete on current upstream:
+3. 10-restore-qt610-render-paths.patch
+   Current upstream Waylib refuses to compile below Qt 6.12 in five files
+   (wbufferrenderer.cpp, wrenderbuffernode.cpp, wsgbatchrenderer_p.h,
+   woutputrenderwindow.cpp, wrenderhelper.cpp). The patch keeps both
+   implementations selected by QT_VERSION: the current upstream code on
+   Qt >= 6.12, and the last Qt 6.10-compatible code (from 0.12.5-r2) on
+   older Qt. No hard #error remains.
+
+4. ../04-guard-vulkan-header.patch is obsolete on current upstream:
    qwlrootsintegration.h already guards <qpa/qplatformvulkaninstance.h> with
    #ifdef ENABLE_VULKAN_RENDER.
 
 Upstream also already has QT_VERSION branches for Qt 6.11/6.12 in
-qwlrootsintegration.cpp and the scene-graph render helpers, so no further
-Qt 6.10 fallback code is needed for the Waylib server subtree.
+qwlrootsintegration.cpp and wqmlcreator.cpp. The remaining hard Qt 6.12
+requirement is handled by 10-restore-qt610-render-paths.patch. A real Qt 6.10
+build is still needed to validate the restored render paths.
