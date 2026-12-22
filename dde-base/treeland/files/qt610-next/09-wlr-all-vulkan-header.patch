@@ -1,0 +1,17 @@
+diff --git a/waylib/src/server/kernel/wlr_all.h b/waylib/src/server/kernel/wlr_all.h
+index 92da40b..5b70177 100644
+--- a/waylib/src/server/kernel/wlr_all.h
++++ b/waylib/src/server/kernel/wlr_all.h
+@@ -73,9 +73,10 @@ extern "C" {
+ #include <wlr/render/interface.h>
+ #include <wlr/render/pixman.h>
+ #include <wlr/render/swapchain.h>
+-#if defined(WLR_HAVE_VULKAN_RENDERER)
++// wlr_renderer_is_vk() and the Vulkan buffer helpers are used outside
++// ENABLE_VULKAN_RENDER guards; dde-wlroots installs this header in every
++// renderer configuration, so include it even when the Vulkan renderer is off.
+ #include <wlr/render/vulkan.h>
+-#endif
+ #include <wlr/render/wlr_renderer.h>
+ #include <wlr/render/wlr_texture.h>
+ #include <wlr/types/wlr_alpha_modifier_v1.h>
