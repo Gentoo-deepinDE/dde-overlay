@@ -1,0 +1,33 @@
+diff --git a/src/qml/AiAbstractDialog.qml b/src/qml/AiAbstractDialog.qml
+index 7ca01e2..05b7594 100644
+--- a/src/qml/AiAbstractDialog.qml
++++ b/src/qml/AiAbstractDialog.qml
+@@ -41,6 +41,11 @@ D.DialogWindow {
+     minimumHeight: height
+     maximumHeight: height
+     modality: Qt.WindowModal
++    // D.DialogWindow makes the window transparent when behind-window blur is
++    // enabled.  The blur path is not available everywhere (for example on
++    // Treeland with portal blur disabled), which left the whole dialog see
++    // through to the window underneath.  Keep an opaque dialog background.
++    enableBehindWindowBlur: false
+ 
+     function open() {
+         if (transientParent && !visible) {
+diff --git a/src/qml/ChatSettingsWindow.qml b/src/qml/ChatSettingsWindow.qml
+index 2d37070..ba02bf7 100644
+--- a/src/qml/ChatSettingsWindow.qml
++++ b/src/qml/ChatSettingsWindow.qml
+@@ -104,7 +104,12 @@ AiAbstractDialog {
+         spacing: 16
+ 
+         ColumnLayout {
++            // Nested layouts expand to the full RowLayout width unless the
++            // fill flag is explicitly disabled; pin the settings navigation
++            // column so the content pane keeps the remaining width.
+             Layout.preferredWidth: 170
++            Layout.maximumWidth: 170
++            Layout.fillWidth: false
+             Layout.fillHeight: true
+             spacing: 6
+ 
