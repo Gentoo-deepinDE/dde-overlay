@@ -96,6 +96,8 @@ PATCHES=(
 	"${FILESDIR}/07-fallapart-over-scale-close.patch"
 	# Expose the multitask view as org.gxde.Portal for gxde-ai-see.
 	"${FILESDIR}/08-multitask-portal.patch"
+	# Qt 6.12: QString::arg has no char16_t overload; cast to uint.
+	"${FILESDIR}/09-qt612-unicode-arg-cast.patch"
 )
 
 src_configure() {

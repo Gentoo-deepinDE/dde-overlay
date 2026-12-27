@@ -7,7 +7,7 @@ inherit cmake
 
 DESCRIPTION="Self-developed PDF engine library used by Deepin apps"
 HOMEPAGE="https://github.com/linuxdeepin/deepin-pdfium"
-SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -> ${P}.tar.gz"
+SRC_URI="https://github.com/Gentoo-deepinDE/${PN}/archive/refs/tags/1.6.0.tar.gz -> ${P}.tar.gz"
 
 S="${WORKDIR}/${PN}-${PV}"
 
