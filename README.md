@@ -3,7 +3,7 @@
 Gentoo overlay for the **Deepin 27 community DDE 6.3.x** desktop on X11 and
 Wayland/Treeland.
 
-This overlay packages the community DDE 6.3.1.x stack, the Qt 6 / DTK 6
+This overlay packages the community DDE 6.3.2 stack, the Qt 6 / DTK 6
 libraries it depends on, and a set of desktop features maintained here
 (window effects, an AI See big-bang portal on both compositors, and the
 GXDE AI See / AI Core applications). It targets the community edition only
@@ -74,7 +74,7 @@ Scale. On Treeland the close-shatter effect is controlled by
 backdrop while the shards animate.
 
 **Drag translucency and wobble on Treeland** are implemented in
-`treeland` 0.12.5 by `13-window-effects-and-gxde-portal.patch`, which
+`treeland` 0.12.6 by `13-window-effects-and-gxde-portal.patch`, which
 also carries the AI See portal described below.
 
 ### GXDE AI See portal (“大爆炸” / big bang)
@@ -84,7 +84,7 @@ zone of GXDE AI See (`gxde-ai-see`). Hovering a window tile and releasing
 performs a native drop into that window, not a clipboard paste. It is
 implemented for **both** compositors:
 
-- **Wayland / Treeland:** `treeland` 0.12.5 carries the portal in
+- **Wayland / Treeland:** `treeland` 0.12.6 carries the portal in
   `13-window-effects-and-gxde-portal.patch`. `treeland-sd` registers
   `org.gxde.Portal` on the desktop session bus and proxies it to
   `org.deepin.Compositor1` on the system bus, exposing
@@ -93,7 +93,7 @@ implemented for **both** compositors:
   `GetLayout`. Treeland renders the exploded window overview, redirects
   native drops to the hovered window, and filters synthesized Qt Quick
   hover-leave events while the portal is active.
-- **X11 (deepin-kwin):** `deepin-kwin` 6.1.70-r1 adds
+- **X11 (deepin-kwin):** `deepin-kwin` 6.1.72 adds
   `08-multitask-portal.patch`. It reuses KWin's multitask view and exposes
   it as `org.gxde.Portal` on the session bus. While dragging, a full-screen
   `InputOnly`/`XdndAware` overlay forwards `XdndEnter`/`XdndPosition`/
@@ -174,16 +174,16 @@ value 3; the three-island layout), is built into `dde-shell`:
 
 On the Wayland/Treeland session DDE now exports the session
 `org.deepin.dde.Display1` service through `dde-treeland-display`, a small
-bridge shipped in `dde-session` 6.3.1-r1.  It binds Treeland's
+bridge shipped in `dde-session` 6.3.2.  It binds Treeland's
 `treeland_output_manager_v2`, `treeland_output_picture_control_v2` and
 `treeland_output_uuid_v1` protocols and exposes monitors, primary output,
 brightness and color temperature over D-Bus.
 
 | Quick-panel item | Package / change | How it works |
 |---|---|---|
-| `dde-brightness` | `dde-control-center` 6.3.1-r1 | Reads and writes brightness through the Display1 bridge, which commits the value to each Treeland output's picture control |
-| `eye-comfort-mode` | `dde-tray-loader` 6.3.1-r1 | The Wayland blacklist was removed; the plugin switches `ColorTemperatureEnabled`, and the bridge applies 3500 K / 6500 K to every output |
-| `wireless-casting` | `dde-control-center` 6.3.1-r2 + `deepin-network-displays` 0.90.5 | Built with `-DENABLE_WIRELESS_CASTING=ON`; the upstream `WIRELESS_CASTING_ENABLED` guard typo is fixed and the `com.deepin.Cooperation.NetworkDisplay` Miracast daemon is packaged so the plugin can activate it through D-Bus. Upstream hides the item when NetworkManager exposes no Wi-Fi P2P interface or no H.264 encoder |
+| `dde-brightness` | `dde-control-center` 6.3.2 | Reads and writes brightness through the Display1 bridge, which commits the value to each Treeland output's picture control |
+| `eye-comfort-mode` | `dde-tray-loader` 6.3.2 | The Wayland blacklist was removed; the plugin switches `ColorTemperatureEnabled`, and the bridge applies 3500 K / 6500 K to every output |
+| `wireless-casting` | `dde-control-center` 6.3.2 + `deepin-network-displays` 0.90.5 | Built with `-DENABLE_WIRELESS_CASTING=ON`; the upstream `WIRELESS_CASTING_ENABLED` guard typo is fixed and the `com.deepin.Cooperation.NetworkDisplay` Miracast daemon is packaged so the plugin can activate it through D-Bus. Upstream hides the item when NetworkManager exposes no Wi-Fi P2P interface or no H.264 encoder |
 | `network`, `bluetooth`, `airplane-mode`, `dnd-mode`, `clipboard`, `system-monitor`, `sound`, screenshot and media | existing packages | Already provided by the dock plugins; `media` appears while a media player is active by upstream design |
 
 The `dde-treeland-display` unit is enabled through
@@ -193,7 +193,7 @@ from `dde-daemon`.
 
 ### Language and region switching
 
-`dde-control-center` 6.3.1-r2 keeps the display language and regional format
+`dde-control-center` 6.3.2 keeps the display language and regional format
 in sync when a language is selected under **Control Center → Time and date →
 Language and region**:
 
@@ -381,286 +381,54 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
-### 2026-12-22 — Dock widgets: multi-widget layout and Widgets switch section
+### 2026-12-27 — DDE 6.3.2 sync
 
-- `dde-tray-loader` 6.3.1-r2 creates V3 card widget surfaces in every dock mode
-  instead of only fashion mode, so media, system monitor and mail cards stay
-  available when the dock uses centered/classic/efficient layouts.
-- `dde-shell` 6.3.1-r10 lays out all enabled card widgets side by side (or
-  stacked for vertical docks) instead of a single swipe page, keeps them beside
-  the weather applet in classic left-aligned docks, persists widget visibility
-  in DConfig `Widgets_Visible`, saves the user widget order in
-  `Widgets_Order`, and exposes `Dock1.widgets()` / `setWidgetVisible()` /
-  `setWidgetOrder()` combining dock applet metadata switches with card widget
-  surfaces. Named dock widget applets and card widgets are rendered by one
-  ordered cluster, so any number of widget items can sit in any order on any
-  side of the weather applet, within the appropriate island in every dock mode.
-- `dde-control-center` 6.3.1-r7 adds a separate
-  **Personalization → Dock → Widgets** switch section generated from the
-  discovered widget plugins. Rows can be dragged up and down with the handle to
-  reorder widgets freely on the dock (including placing weather between cards),
-  with zh_CN, zh_HK and zh_TW translations.
-
-### 2026-12-21 — Weather applet 1.6.4-r2 from official upstream
-
-- `dde-shell-weather-plugin` 1.6.4-r2 builds directly from the official
-  upstream commit `4546bd0` (no overlay patch series). It includes the merged
-  offline localized world city search, editable display names, separate
-  longitude/latitude coordinate entry and the refreshed AreaCity China
-  administrative divisions.
-
-### 2026-12-21 — Fix desktop Trash launcher permissions
-
-- `dde-file-manager` 6.6.16-r1 installs `/usr/bin/dfm-trash.sh` with mode
-  0755. Upstream's CMake installs it via `install(FILES ...)` as 0644, so the
-  DDE desktop Trash entry failed to launch through the application manager
-  (`/usr/bin/dfm-trash.sh: Permission denied`). The ebuild now fixes the
-  permission in `src_install` after the 6.6.16 snapshot dropped the previous
-  install-time patch.
-
-### 2026-12-20 — Launcher scroll/sort modes and Control Center Launcher page
-
-- `dde-launchpad` 6.3.1-r1 (snapshot tag `6.3.1-r1`) adds the account avatar
-  and username in the windowed bottom bar and fullscreen header, plus
-  fullscreen scroll direction and sorting settings backed by DConfig keys
-  `fullscreenVerticalScroll` and `fullscreenSortMode`. Vertical mode scrolls
-  as one continuous page with optional pinyin/Latin first-letter groups whose
-  large letters align horizontally with each group's first row. Horizontal
-  paged mode adds an exclusive category grouping mode showing category titles
-  and only that category's apps per page. Custom mode keeps the plain
-  continuous layout without letters. A fullscreen settings popup exposes both
-  options, and zh_CN, zh_HK and zh_TW translations are included.
-- `dde-control-center` 6.3.1-r3 (snapshot tag `6.3.1-r3`, asset
-  `dde-control-center-6.3.1-r3.tar.xz`) adds a dedicated Launcher settings
-  category with the same fullscreen scroll/sort options and windowed sorting,
-  backed by the launchpad DConfig and live-reloaded in the launcher.
-
-### 2026-12-20 — Current China administrative divisions in weather applet
-
-- `dde-shell-weather-plugin` 1.6.4-r1 replaces the GeoNames-derived China
-  city database with current AreaCity administrative divisions (release
-  `2025.251231.260403`, updated 2026-04-03, based on the 2025 National Place
-  Name Information Database, Ministry of Civil Affairs and Amap/Tencent
-  divisions). Obsolete names are corrected across the whole database, for
-  example 垦利县 → 垦利区 (东营市), 文登市 → 文登区 (威海市), and
-  长岛县/蓬莱市 → 蓬莱区 (烟台市). The generator now consumes the
-  AreaCity level-3 divisions and centre coordinates (converted from GCJ-02 to
-  WGS-84) with full pinyin, and tests cover the corrected names and abolished
-  divisions.
-
-### 2026-12-20 — Fedora DDE sync: treeland 0.12.5-50, dde-wlroots 0.20.2-11
-
-- `treeland` 0.12.5-r2 builds from shared snapshot tag `0.12.5-r2`,
-  rebased onto Fedora DDE Remix treeland-enhanced release 50 (`5650caf`,
-  upstream 0.12.5 master `596e8d214`). Upstream adds partial Qt Quick damage
-  redraws on GLES2 and Vulkan (`WAYLIB_DAMAGE=off` falls back to full
-  redraw), the enhanced Vulkan backend with automatic Vulkan → GLES2 → Pixman
-  selection (skipping NVIDIA devices with Vulkan API below 1.3 while keeping
-  explicit `WLR_RENDERER=vulkan`), per-output damage history and mirror/layout
-  rollback fixes, the backlight udev helper and rules, and opt-in prelaunch
-  splash. The overlay window-effect, GXDE AI See portal, close-shatter,
-  rounded-corner and window-avoidance/slide-planner patches are rebased and
-  merged into the snapshot; Qt < 6.11 still disables the Vulkan renderer
-  automatically.
-- `dde-wlroots` 0.20.2-r8 builds from shared snapshot tag `0.20.2-ca4ef69`
-  (Fedora release 11, rebased onto linuxdeepin/dde-wlroots `eefd0ce` /
-  Debian 0.20.2.3): `_NET_WM_STATE` clearing,
-  ext-image-copy-capture/screencopy pause/resume support, and per-client
-  output mode publication when a re-enabled head gains modes. The snapshot
-  merges the pixman/Wayland floor relaxations, printf pnpids generator,
-  compressed DMA-BUF bounds fix and Wayland-to-XWayland DnD fix, so the
-  ebuild no longer applies a build-time patch series.
-- `deepin-gtk-theme` 25.3.7-r2 adds `03-maximized-restore-button.patch`,
-  showing the restore glyph on maximized GTK 3 windows in both light and dark
-  themes (Fedora 25.3.7-4).
-- `docs/upstream-refs/` is refreshed to the current Fedora DDE Remix specs
-  and gains `fedora-deepin-gtk-theme.spec`. DDM 0.5.0-20 only adds the RPM
-  `service(graphical-login)` provide for Anaconda target discovery, recorded
-  in the spec reference without a source change.
-
-### 2026-12-20 — GXDE AI See portal icon
-
-- `gxde-ai-see` 1.0.8_beta3-r8 uses snapshot `1.0.8-beta3-dtk6-r4`: the
-  AI See application, tray and Web UI icons use the character-in-box logo
-  (`67e9c0aad2d080588687b027442fb3b0.png`), while the 传送门
-  (`gxde-ai-see-portal.desktop`) entry keeps its dedicated
-  `gxde-ai-see-portal` hicolor icon set generated from the portrait image.
-
-### 2026-12-19 — Deepin Terminal displays Kitty and Sixel images
-
-- `deepin-terminal` 6.5.43-r4 builds from the shared snapshot tag
-  `6.5.43-r4`, which merges `01-no-chardet.patch`,
-  `02-terminal-graphics-protocols.patch`,
-  `03-terminal-graphics-placement-stability.patch`,
-  `04-terminal-graphics-keep-scrollback-placements.patch` and
-  `05-terminal-graphics-clip-and-zoom.patch`. The vendored
-  `terminalwidget` now renders images with the Kitty graphics protocol
-  (primary) and Sixel, including chunked stream/file transfers,
-  placements with z-order below or above text, scrollback tracking,
-  deletion and query replies. Primary DA advertises Sixel;
-  `CSI 14t`/`16t`/`18t` and PTY `ws_xpixel`/`ws_ypixel` are reported so
-  `kitten icat` detects the window size, and `libchardet` is no longer
-  required.
-- `03-terminal-graphics-placement-stability.patch` keeps placements
-  anchored across window resize and line reflow, and limits placement
-  movement to the active scroll region (DECSTBM, insert/delete lines),
-  fixing images drifting relative to terminal text.
-- `04-terminal-graphics-keep-scrollback-placements.patch` preserves
-  scrollback-anchored placements during column reflow, so the first
-  image printed during shell startup (viu) is no longer dropped when
-  the scrollbar appears and reflows the terminal.
-- `05-terminal-graphics-clip-and-zoom.patch` maps placement anchors
-  through scrollback reflow, records one history line per row when a
-  placement scrolls the screen, clips drawings to the placement cell
-  rectangle and terminal grid, and scales images with terminal font size
-  changes so Ctrl+wheel zoom shrinks or enlarges images together with
-  text.
-- Verified with `kitty +kitten icat` (stream/file modes, chunked
-  uploads, `--place` and `--z-index`), `viu`, ImageMagick Sixel output,
-  window resize/reflow, scrollback reflow, placement bounds, Ctrl+wheel
-  zoom scaling and scroll-region tests; the ebuild was built with
-  `MAKEOPTS="-j20"` and installed.
-
-### 2026-12-19 — Display language syncs regional format
-
-- `dde-control-center` 6.3.1-r2 (snapshot tag `6.3.1-r2`) updates the
-  default regional format, area, numeric/date/time/currency formats and
-  `LC_*` entries in `~/.config/locale.conf` whenever the display language
-  is changed in Control Center → Time and date → Language and region.
-  Previously only `LANG`/`LANGUAGE` changed, leaving the dock datetime and
-  other regional formats in the previous language (for example Chinese
-  `上午 h:mm`/`yyyy/M/d` formats under a US English session).
-
-### 2026-12-18 — Shared snapshots for Deepin applications
-
-- `deepin-picker` 6.0.12, `deepin-network-displays` 0.90.5 and
-  `deepin-echoflow` 0.2.12 now build from the shared
-  `Gentoo-deepinDE/<package>` release snapshots (tags `6.0.12`, `0.90.5`,
-  `0.2.12`). EchoFlow's CrispASR and ggml submodules are vendored in its
-  snapshot (no build-time downloads) and the Fcitx5 C++20, systemd
-  working-directory and Treeland/Wayland capsule patches are merged. The
-  same snapshots are consumed by the Ubuntu packaging; no Debian or Gentoo
-  build-time patch series is applied.
-- `deepin-picker` installs its D-Bus service, desktop entry, icon,
-  translations and manuals; all three packages were rebuilt and verified on
-  Gentoo with Qt 6.12 / DTK 6.
-
-### 2026-12-18 — Metapackage coverage
-
-- `dde-base/deepin-desktop-full` now pulls in every Deepin and GXDE
-  application package added to this overlay: `deepin-picker`,
-  `deepin-echoflow`, `deepin-voice-note`, `deepin-network-displays`,
-  `deepin-wallpapers-classic`, `gxde-ai-core`, `gxde-ai-see` and `gxde-k9`
-  in addition to the existing DDE and Deepin apps.
-
-### 2026-12-18 — deepin-kwin 6.1.70
-
-- Updated `deepin-kwin` 6.1.69-r6 to `deepin-kwin` 6.1.70-r1: upstream
-  adds the `showdamage` effect, tracks selection lifetime during
-  verification, fixes invalid X11 resize when frame extents change, and
-  updates blur downsample descriptions.  The overlay patch series
-  (`04-remove-kwin-wayland-6.1.69`, window avoidance, planner, close
-  animation and multitask portal) rebased on 6.1.70 cleanly.
-
-### 2026-12-18 — Linyaps ecosystem tools
-
-- New `app-containers/linglong-dbus-proxy` 1.3.3.10: `ll-dbus-proxy` D-Bus
-  permission proxy for sandboxed Linyaps applications, ported to Qt 6
-  (`QRegularExpression`, Qt 6 string APIs) and installed alongside
-  `/usr/share/permission/policy/linglong/dbus_map_config`.
-- New `app-containers/linglong-cmake-pack` 1.0.0 (`e2b0053`):
-  `linglong-build-tool` generates `linglong.yaml` for CMake/Meson/Autotools/
-  qmake projects and drives `ll-builder`; a patch drops an install rule for a
-  helper script absent from the upstream tree.
-
-### 2026-12-18 — Wireless-display backend
-
-- New `deepin-network-displays` 0.90.5 package providing the
-  `com.deepin.Cooperation.NetworkDisplay` D-Bus Miracast backend used by the
-  `wireless-casting` quick-panel plugin; includes a GCC 16 pointer-cast fix
-  and installs its systemd user unit under `/usr/lib/systemd/user`.
-
-### 2026-12-18 — Deepin Picker and EchoFlow
-
-- New `deepin-picker` 6.0.12 color picker built with Qt 6 / DTK 6, including
-  its D-Bus activation service, desktop entry and scalable icon.
-- New `deepin-echoflow` 0.2.12 offline Fcitx5 voice input packaged with its
-  pinned CrispASR and ggml submodule snapshots; the Fcitx5 addon needed a
-  C++20 build flag for current Gentoo Fcitx5 headers.  Install enables and
-  starts the user services for active sessions and reloads Fcitx5; the
-  ebuild requires `media-video/pipewire[extra]` for `pw-record` so holding
-  Right Ctrl actually starts microphone capture.
-- `ui-host` now creates the recording capsule as a regular toplevel with a
-  Treeland DDE shell surface role (`always_on_top`, keyboard focus refused,
-  output position hint) instead of a `Qt.ToolTip` popup.  QtWayland rejected
-  the popup (`Failed to create popup ... transientParent`) so nothing was
-  shown while speaking; the DDE shell surface is also recreated on Show/Hide
-  so remapping the capsule never steals focus from the text field (which
-  previously made the service receive `BLUR` and discard the recording).
-
-### 2026-12-18 — Linyaps Store Community Edition from source
-
-- New `app-containers/linglong-store` 3.7.0: builds
-  `HanHan666666/flutter-linglong-store` v3.7.0 from the official GitHub
-  release source archive with the Flutter 3.50.3 SDK instead of repacking a
-  prebuilt AppImage/deb.  The Dart pub cache is attached as an offline
-  distfile (`distfiles-2026-12-18`); the bundle installs under
-  `/opt/linglong-store`, with `linglong-store` wrapper, main and compat
-  `.desktop` files, hicolor icon and AppStream metadata.
-- `dde-overlay` now carries `dev-lang/flutter-bin` 3.50.3-r1 (vendored from
-  `arrans-overlay` with a pub-cache permission fix) so the Flutter SDK is
-  available without enabling a second overlay.
-
-### 2026-12-18 — Treeland quick settings and Linyaps runtime
-
-- `dde-session` 6.3.1-r1 adds `dde-treeland-display`, a Treeland session
-  service that exports `org.deepin.dde.Display1` (monitors, primary output,
-  brightness and color temperature) over D-Bus.  Installed as a user
-  service wanted by `dde-session-core.target`.
-- `dde-tray-loader` 6.3.1-r1 loads `libeye-comfort-mode.so` on Wayland;
-  `dde-control-center` 6.3.1-r1 builds the wireless-casting plugin with
-  `ENABLE_WIRELESS_CASTING=ON` and fixes the `WIRELESS_CASTING_ENABLED` typo.
-- New `app-containers/linyaps` 1.14.5, `app-containers/linyaps-box` 2.3.6
-  and `app-containers/ll-installer` 1.6.8 packages with the Deepin host-path
-  patches and `deepin-linglong` service account.
-- `deepin-voice-note` 6.6.10 now depends on
-  `media-plugins/gst-plugins-pulse` and `media-libs/gst-plugins-good` so
-  the voice-note recorder can open a PulseAudio source.
-
-### 2026-12-18 — Deepin Voice Notes Qt 6 / DTK 6 port
-
-- New `deepin-voice-note` 6.6.10 package: ported upstream 6.6.10 to the
-  Qt 6 / DTK 6 stack and built against `libdmr` (from
-  `deepin-movie-reborn`) as the audio backend instead of VLC 3.  The
-  `SUPPROT_DMR` CMake path now finds and links `libdmr` through pkg-config,
-  and the VLC headers/function-pointer code is compiled out under
-  `MPV_PLAYENGINE`.  Builds on both Qt 6.10 (Ubuntu 26.04) and Qt 6.12
-  (Gentoo), including the missing `QJsonDocument`/JSON includes for newer
-  Qt releases.
-- The build-ready tree is published as the
-  `Gentoo-deepinDE/deepin-voice-note` tag `6.6.10` release asset
-  `deepin-voice-note-6.6.10.tar.xz` and consumed without build-time patches
-  by both `dde-overlay` and `ubuntu-dde`.
-- `treeland` 0.12.5 syncs upstream 0.12.5 (move cursor during interactive
-  moves, DTK font tiers, mirror-output exclusion and copy-mode fixes,
-  cross-output xdg popup constraints, multitaskview output-hotplug survival
-  and workspace/multitask fixes) on top of the Fedora DDE Remix enhanced
-  base with the overlay window-effect, GXDE portal, close-shatter and
-  avoidance/slide-planner patches merged.  Published as the
-  `Gentoo-deepinDE/treeland` tag `0.12.5` release asset.
-- `xdg-desktop-portal-dde` 1.1.12-r3 updates to Fedora DDE enhanced
-  `9deff600`: upstream 6.3.1 appearance sync, hardened Wayland screenshot
-  and PipeWire screencast/consent fixes, native DDE appearance preference
-  that preserves GTK settings, and the persisted global-shortcuts fix.
-- `dde-session-shell` 6.3.1 syncs upstream 6.3.1 (security-question
-  password reset in the session shell, auth-type switching after password
-  expiry) with the LightDM Qt 6 visibility and greeter PAM fallback fixes
-  merged into the shared snapshot.
-- `dde-wlroots` 0.20.2-r7 and `treeland` 0.12.5-r1 fix Wayland → XWayland
-  drag-and-drop under Treeland (for example dragging files onto QQ): stop
-  sending `XdndLeave` or clearing the negotiated action when `wlr_drag`
-  clears its focus after `XdndDrop`, which made X11 targets cancel the drop.
-  Treeland is rebuilt so its statically linked wlroots carries the fix.
+- DDE 6.3.2 core snapshots updated and built for Gentoo: `dde-appearance`
+  6.3.2, `dde-application-manager` 6.3.2, `dde-control-center` 3.3.2
+  (9bb8d0a), `dde-file-manager` 6.7.0 (47ddb9e/8c8579c), `dde-launchpad`
+  6.3.2, `dde-network-core` 6.3.2, `dde-services` 6.3.2, `dde-session`
+  6.3.2, `dde-session-shell` 6.3.2, `dde-session-ui` 6.1.1, `dde-shell`
+  6.3.2, `dde-tray-loader` 6.3.2 and `deepin-service-manager` 6.3.2.
+  The multi-widget dock layout, drag reorder, Widgets settings section and
+  official weather applet remain merged in the snapshots.
+- Supporting packages updated: `util-dfm` 1.4.7 (required by the new smart
+  directory / search APIs in file manager), `dde-calendar` 6.6.14,
+  `deepin-anything-dkms` 7.1.4, `deepin-fcitx5configtool-plugin` 6.1.1 and
+  `deepin-pw-check` 6.1.1.
+- `deepin-pdfium` 1.6.0 switches to the new self-contained PDF engine (no
+  more third-party PDFium patches); the snapshot adds the missing
+  `<cstdint>` include for GCC 16.
+- `deepin-kwin` 6.1.72 rebases the overlaid patches onto the new upstream
+  release (the Wayland executable removal patch is regenerated for 6.1.72)
+  and adds a Qt 6.12 `QString::arg(char16_t)` cast fix.
+- `deepin-compressor` 6.6.0 adopts the rewritten archive backend: Qt
+  Core/DBus/Gui/Widgets/Concurrent/Core5Compat + DtkWidget, libarchive,
+  libzip, minizip-ng, bzip2, xz-utils, zlib, glib/gio and OpenSSL; the
+  statically built `pzip` helper installs to `/usr/lib/deepin-compressor/pzip`
+  and the obsolete compression plugins and `ld.so.conf.d` entry are gone.
+- Go stack: `dde-api` 6.3.2 and `dde-daemon` 6.3.2 snapshots update the
+  vendored Go modules, keep the overlay Makefile/locale-gen/gdk-pixbuf fixes
+  and import the WirePlumber Bluetooth headset loopback input fix; the
+  daemon builds against the matching `dde-api` 6.3.2 tree.
+- `dde-clipboard` 6.2.1 follows the LFRon `f213fe0` branch (large XWayland
+  screenshot payload retry/SIGPIPE handling).
+- `dde-wlroots` 0.20.2-r9 follows enhanced release 16 (`48a2276`, rebased on
+  `linuxdeepin/dde-wlroots` `bb17fc4d` with XWayland allowed-actions),
+  merging the overlay pixman/Wayland floor relaxations, compressed DMA-BUF
+  bounds fix, Xdnd drop/leave fix and a `VK_KHR_portability_subset` guard
+  for Vulkan headers without beta subset types.
+- `xdg-desktop-portal-dde` 6.3.2 (enhanced `8b28ba86`) adds GSettings
+  settings passthrough, `gtk-im-module` forwarding for GTK4 input methods,
+  the upstream RemoteDesktop portal and appearance sync; the ebuild adds
+  `gsettings-qt6`, `libxkbcommon` and `gsettings-desktop-schemas`.
+- `treeland` 0.12.6 (enhanced `040517fd`, upstream `5cdc6ef0`) rebases the
+  overlay window effects, GXDE portal, rounded undecorated windows, window
+  avoidance/slide planner and lockscreen/capture fixes onto the new tree;
+  it builds against `dde-wlroots` 0.20.2-r9.
+- `deepin-terminal` stays at 6.5.43-r4 for now: upstream 6.6.0 rewrites the
+  terminal widget and does not yet carry the overlay's Kitty graphics and
+  Sixel image-display support, so the existing 6.5.43-r4 snapshot keeps that
+  feature intact until it can be ported to the new widget.
 
 ## Wallpapers and documentation
 
@@ -686,7 +454,7 @@ Patches are authored and reviewed in this overlay first. When a package
 needs vendored Go modules or a source tree with patches already merged, a
 standalone build-ready snapshot is kept under
 `https://github.com/Gentoo-deepinDE/<package>` and tagged for the upstream
-release (for example `6.3.1`, `6.6.16`, `1.0.8-beta3-dtk6-r2`). Ebuilds and
+release (for example `6.3.2`, `6.7.0`, `6.6.0`, `1.0.8-beta3-dtk6-r2`). Ebuilds and
 `ubuntu-dde` consume those tags directly; the snapshots contain no `debian/`
 directory and no longer require build-time patch series.
 
