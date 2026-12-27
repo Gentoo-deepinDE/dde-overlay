@@ -1,0 +1,79 @@
+--- a/render/vulkan/vulkan.c
++++ b/render/vulkan/vulkan.c
+@@ -600,8 +600,12 @@
+ 	// enabled (not merely offered) for Qt to be allowed to use a divisor.
+ 	bool has_vertex_attribute_divisor = check_extension(avail_ext_props,
+ 		avail_extc, VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME);
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	bool has_portability_subset = check_extension(avail_ext_props, avail_extc,
+ 		VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
++#else
++	bool has_portability_subset = false;
++#endif
+ 
+ 	VkPhysicalDeviceSamplerYcbcrConversionFeatures phdev_sampler_ycbcr_features = {
+ 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SAMPLER_YCBCR_CONVERSION_FEATURES,
+@@ -626,17 +630,21 @@
+ 	VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT phdev_divisor_features = {
+ 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_ATTRIBUTE_DIVISOR_FEATURES_EXT,
+ 	};
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	VkPhysicalDevicePortabilitySubsetFeaturesKHR phdev_portability_features = {
+ 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR,
+ 	};
++#endif
+ 
+ 	// Build the query pNext chain from the tail so every struct is linked
+ 	// exactly once and extension structs are only present when supported.
+ 	void *query_next = NULL;
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	if (has_portability_subset) {
+ 		phdev_portability_features.pNext = query_next;
+ 		query_next = &phdev_portability_features;
+ 	}
++#endif
+ 	if (has_vertex_attribute_divisor) {
+ 		phdev_divisor_features.pNext = query_next;
+ 		query_next = &phdev_divisor_features;
+@@ -699,12 +707,14 @@
+ 	if (has_vertex_attribute_divisor) {
+ 		extensions[extensions_len++] = VK_EXT_VERTEX_ATTRIBUTE_DIVISOR_EXTENSION_NAME;
+ 	}
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	if (has_portability_subset) {
+ 		// VK_KHR_portability_subset must be enabled whenever the physical
+ 		// device advertises it.
+ 		extensions[extensions_len++] =
+ 			VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME;
+ 	}
++#endif
+ 
+ 	const float prio = 1.f;
+ 	VkDeviceQueueCreateInfo qinfo = {
+@@ -767,11 +777,13 @@
+ 		.vertexAttributeInstanceRateZeroDivisor =
+ 			phdev_divisor_features.vertexAttributeInstanceRateZeroDivisor,
+ 	};
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	VkPhysicalDevicePortabilitySubsetFeaturesKHR portability_features =
+ 		phdev_portability_features;
+ 	portability_features.sType =
+ 		VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PORTABILITY_SUBSET_FEATURES_KHR;
+ 	portability_features.pNext = NULL;
++#endif
+ 
+ 	// Qt Quick adopts this device and reports its capabilities to QRhi as if
+ 	// every optional core feature were usable (QRhiVulkanInitParams::
+@@ -814,10 +826,12 @@
+ 	// structs are only included when the corresponding extension is present,
+ 	// and no duplicate feature struct types are linked.
+ 	void *enabled_next = NULL;
++#ifdef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+ 	if (has_portability_subset) {
+ 		portability_features.pNext = enabled_next;
+ 		enabled_next = &portability_features;
+ 	}
++#endif
+ 	if (has_vertex_attribute_divisor) {
+ 		divisor_features.pNext = enabled_next;
+ 		enabled_next = &divisor_features;
