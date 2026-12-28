@@ -381,6 +381,17 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
+
+- `deepin-terminal` 6.6.0 restores the full Kitty graphics protocol in the
+  rewritten `DTerminalParser`/`DTerminalScreen` (transmit/display/place/delete,
+  chunked base64 uploads, file media safeguards, cropping/scaling, zlib,
+  placement scrolling/resize anchoring, opacity, ids and cursor policy) and
+  reverts Nerd Font fallback glyphs to Qt's natural text layout so wide icons
+  are no longer clipped to one cell.
+- Ubuntu packaging rebuilds `deepin-terminal` `6.6.0-0ubuntu6` with the same
+  fixes and refreshes the signed APT repository index.
+
 ### 2026-12-27 — DDE 6.3.2 sync
 
 - DDE 6.3.2 core snapshots updated and built for Gentoo: `dde-appearance`
