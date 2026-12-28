@@ -389,7 +389,7 @@ significant time, RAM and disk space.
   placement scrolling/resize anchoring, opacity, ids and cursor policy) and
   reverts Nerd Font fallback glyphs to Qt's natural text layout so wide icons
   are no longer clipped to one cell.
-- Ubuntu packaging rebuilds `deepin-terminal` `6.6.0-0ubuntu6` with the same
+- Ubuntu packaging rebuilds `deepin-terminal` `6.6.0-0ubuntu7` with the same
   fixes and refreshes the signed APT repository index.
 
 ### 2026-12-27 — DDE 6.3.2 sync
