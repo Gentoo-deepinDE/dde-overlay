@@ -11,6 +11,10 @@ SRC_URI="https://github.com/linuxdeepin/${PN}/archive/${PV}/${PN}-${PV}.tar.gz -
 
 S="${WORKDIR}/${PN}-${PV}"
 
+PATCHES=(
+	"${FILESDIR}/dde-calendar-6.6.14-libical4.patch"
+)
+
 LICENSE="GPL-3+"
 SLOT="0"
 KEYWORDS="~amd64"

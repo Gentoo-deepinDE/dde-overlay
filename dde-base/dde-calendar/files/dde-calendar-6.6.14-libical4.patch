@@ -1,0 +1,89 @@
+diff --git a/src/calendar-common/src/calendarcore/ics/icscodec.cpp b/src/calendar-common/src/calendarcore/ics/icscodec.cpp
+index 439a7cf..d870e30 100644
+--- a/src/calendar-common/src/calendarcore/ics/icscodec.cpp
++++ b/src/calendar-common/src/calendarcore/ics/icscodec.cpp
+@@ -25,6 +25,15 @@ constexpr char SchedulingIdProperty[] = "X-KDE-LIBKCAL-ID";
+ using Component = std::unique_ptr<icalcomponent, decltype(&icalcomponent_free)>;
+ using TimeZone = std::unique_ptr<icaltimezone, void (*)(icaltimezone *)>;
+ 
++icalcomponent *cloneComponent(icalcomponent *component)
++{
++#if ICAL_MAJOR_VERSION >= 4
++    return icalcomponent_clone(component);
++#else
++    return icalcomponent_new_clone(component);
++#endif
++}
++
+ QByteArray bytes(const QString &text) { return text.toUtf8(); }
+ QString text(const char *value) { return QString::fromUtf8(value); }
+ 
+@@ -469,7 +478,7 @@ struct IcsCodec::Reader {
+                 continue;
+             }
+             TimeZone owner(icaltimezone_new(), [](icaltimezone *value) { icaltimezone_free(value, 1); });
+-            Component clone(icalcomponent_new_clone(zone), icalcomponent_free);
++            Component clone(cloneComponent(zone), icalcomponent_free);
+             if (icaltimezone_set_component(owner.get(), clone.get())) {
+                 clone.release();
+                 const QByteArray zoneId = icaltimezone_get_tzid(owner.get());
+@@ -700,7 +709,7 @@ struct IcsCodec::Writer {
+         auto builtin = icaltimezone_get_builtin_timezone(id.constData());
+         auto source = builtin ? icaltimezone_get_component(builtin) : nullptr;
+         if (source) {
+-            auto clone = icalcomponent_new_clone(source);
++            auto clone = cloneComponent(source);
+             auto property = icalcomponent_get_first_property(clone, ICAL_TZID_PROPERTY);
+             if (property) {
+                 icalproperty_set_tzid(property, id.constData());
+diff --git a/src/calendar-common/src/calendarcore/recurrence/rrule.cpp b/src/calendar-common/src/calendarcore/recurrence/rrule.cpp
+index 855ace3..bed2a05 100644
+--- a/src/calendar-common/src/calendarcore/recurrence/rrule.cpp
++++ b/src/calendar-common/src/calendarcore/recurrence/rrule.cpp
+@@ -66,7 +66,16 @@ bool RRule::parse(const QString &text, bool allowInvalidUntil)
+ {
+     const QByteArray bytes = text.trimmed().toUpper().toLatin1();
+     icalerror_clear_errno();
++#if ICAL_MAJOR_VERSION >= 4
++    auto rulePtr = std::unique_ptr<icalrecurrencetype, decltype(&icalrecurrencetype_unref)>(
++        icalrecurrencetype_new_from_string(bytes.constData()), icalrecurrencetype_unref);
++    if (!rulePtr) {
++        return false;
++    }
++    icalrecurrencetype &rule = *rulePtr;
++#else
+     auto rule = icalrecurrencetype_from_string(bytes.constData());
++#endif
+     if (icalerrno != ICAL_NO_ERROR || rule.freq < ICAL_SECONDLY_RECURRENCE || rule.freq > ICAL_YEARLY_RECURRENCE) {
+         return false;
+     }
+@@ -221,14 +230,27 @@ QList<QDateTime> RRule::occurrences(const QDateTime &from, const QDateTime &thro
+         return found;
+     }
+ 
+-    auto recurrence = icalrecurrencetype_from_string(rrule().toLatin1().constData());
+     // Run libical's iterator in wall-clock time. Qt applies the event's time
+     // zone when we materialize each result, including historical DST offsets.
++#if ICAL_MAJOR_VERSION >= 4
++    auto recurrencePtr = std::unique_ptr<icalrecurrencetype, decltype(&icalrecurrencetype_unref)>(
++        icalrecurrencetype_new_from_string(rrule().toLatin1().constData()), icalrecurrencetype_unref);
++    if (!recurrencePtr) {
++        return {};
++    }
++    recurrencePtr->until = icaltime_null_time();
++    // Count valid occurrences after resolving wall times so DST gaps do not consume COUNT.
++    recurrencePtr->count = 0;
++    auto recurrenceIterator = icalrecur_iterator_new(recurrencePtr.get(), localFields(m_start, m_allDay));
++#else
++    auto recurrence = icalrecurrencetype_from_string(rrule().toLatin1().constData());
+     recurrence.until = icaltime_null_time();
+     // Count valid occurrences after resolving wall times so DST gaps do not consume COUNT.
+     recurrence.count = 0;
++    auto recurrenceIterator = icalrecur_iterator_new(recurrence, localFields(m_start, m_allDay));
++#endif
+     std::unique_ptr<icalrecur_iterator, decltype(&icalrecur_iterator_free)> iterator(
+-        icalrecur_iterator_new(recurrence, localFields(m_start, m_allDay)), icalrecur_iterator_free);
++        recurrenceIterator, icalrecur_iterator_free);
+     if (!iterator) {
+         return {};
+     }
