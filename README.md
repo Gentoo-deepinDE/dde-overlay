@@ -388,11 +388,12 @@ significant time, RAM and disk space.
   chunked base64 uploads, file media safeguards, cropping/scaling, zlib,
   placement scrolling/resize anchoring, opacity, ids and cursor policy) and
   reverts Nerd Font fallback glyphs to Qt's natural text layout so wide icons
-  are no longer clipped to one cell.
-- Ubuntu packaging rebuilds `deepin-terminal` `6.6.0-0ubuntu7` with the same
+  are no longer clipped to one cell. TUI mouse reporting now encodes right and
+  middle drag motion and button release events correctly.
+- Ubuntu packaging rebuilds `deepin-terminal` `6.6.0-0ubuntu8` with the same
   fixes and refreshes the signed APT repository index.
 - Ubuntu 26.04 rootfs is upgraded to DDE 6.3.2 / `deepin-terminal`
-  `6.6.0-0ubuntu7` and the live ISO is rebuilt (`e14f322e...34220e`);
+  `6.6.0-0ubuntu8` and the live ISO is rebuilt (`fadb974c...fc75989`);
   the `repo` GitHub Release is synchronized with all 338 repository files.
 
 ### 2026-12-27 — DDE 6.3.2 sync
