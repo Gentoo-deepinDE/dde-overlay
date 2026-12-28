@@ -262,10 +262,10 @@ entry `linglong-store.desktop` (`x-scheme-handler/og`), the 256 px icon and
 | `dde-base/deepin-network-displays` | 0.90.5 | Miracast / Wi-Fi Display daemon and the `com.deepin.Cooperation.NetworkDisplay` D-Bus backend for the wireless-casting quick-panel plugin. Built from its shared snapshot with the install-path and NetworkManager cast fixes merged |
 | `dde-base/deepin-picker` | 6.0.12 | Screen color picker with RGB/HEX clipboard output and the `com.deepin.Picker` D-Bus service. Built from its shared snapshot |
 | `dde-base/deepin-echoflow` | 0.2.12 | Offline Fcitx5 voice input: `echoflow-service`, `echoflow-ui`, Fcitx5 addon, systemd user units and desktop entry. Built from its shared snapshot with the pinned CrispASR and ggml submodules vendored and the Fcitx5 C++20, systemd working-directory and Treeland capsule patches merged |
-| `dde-base/deepin-terminal` | 6.5.43-r4 | Deepin terminal emulator with Kitty graphics protocol and Sixel image display in the vendored `terminalwidget`, PTY pixel-size reporting and no `libchardet` dependency. Built from its shared snapshot |
+| `dde-base/deepin-terminal` | 6.6.0 | Deepin terminal emulator on the rewritten `DTerminal*` widget, with ported Kitty graphics protocol and Sixel image display, PTY pixel-size reporting and TUI mouse reporting |
 
 These packages consume the shared `Gentoo-deepinDE/<package>` release
-snapshots (tags `6.0.12`, `0.90.5`, `0.2.12` and `6.5.43-r4`); the overlay
+snapshots (tags `6.0.12`, `0.90.5`, `0.2.12` and `6.6.0`); the overlay
 `files/` patches remain the source of truth and are already applied in the
 snapshots.
 
@@ -282,8 +282,8 @@ Fcitx5 and logs `START`, but recording fails with
 
 ### Deepin Terminal image display
 
-`deepin-terminal` 6.5.43-r4 (shared snapshot tag `6.5.43-r4`) adds image
-display to the vendored `terminalwidget` library:
+`deepin-terminal` 6.6.0 (shared snapshot tag `6.6.0`) ports image display
+to the rewritten `DTerminal*` terminal widget:
 
 | Capability | Behavior |
 |---|---|
@@ -291,7 +291,7 @@ display to the vendored `terminalwidget` library:
 | Sixel | DCS `q` parser with raster attributes, palette colors, `!` repeats and `$`/`-` movement; text written over a Sixel area clears it and Sixel placements scroll with the screen |
 | Scrollback and redraw | Placements track scrolling, including into scrollback, stay anchored across window resize and line reflow and its scrollback history, and only move with the active scroll region (DECSTBM, insert/delete lines); drawings are clipped to their placement cell rectangle and the terminal grid, can be redrawn below or above text, and scale with terminal font size changes (including Ctrl+wheel zoom) |
 | Terminal queries | Primary DA advertises Sixel (`CSI ?62;1;4c`); `CSI 14t`/`16t`/`18t` report text-area pixels, cell pixels and character size; the PTY `winsize` carries `ws_xpixel`/`ws_ypixel` (updated on resize and font change) so `kitten icat` detects the window size |
-| Build | Snapshot merges `01-no-chardet.patch`, `02-terminal-graphics-protocols.patch`, `03-terminal-graphics-placement-stability.patch`, `04-terminal-graphics-keep-scrollback-placements.patch` and `05-terminal-graphics-clip-and-zoom.patch`; no build-time patch series and no `libchardet` dependency |
+| Build | Snapshot merges pixel-size reporting, graphics placement/scroll/erase hooks, Kitty APC and Sixel rendering plus TUI mouse-mode signal wiring into the 6.6.0 `DTerminal*` widget; no build-time patch series |
 
 Examples inside Deepin Terminal:
 
@@ -425,10 +425,11 @@ significant time, RAM and disk space.
   overlay window effects, GXDE portal, rounded undecorated windows, window
   avoidance/slide planner and lockscreen/capture fixes onto the new tree;
   it builds against `dde-wlroots` 0.20.2-r9.
-- `deepin-terminal` stays at 6.5.43-r4 for now: upstream 6.6.0 rewrites the
-  terminal widget and does not yet carry the overlay's Kitty graphics and
-  Sixel image-display support, so the existing 6.5.43-r4 snapshot keeps that
-  feature intact until it can be ported to the new widget.
+- `deepin-terminal` 6.6.0 is adopted on the rewritten `DTerminal*` widget:
+  the overlay snapshot ports pixel-size reporting, graphics placements and
+  Sixel/Kitty image rendering, fixes TUI mouse-mode reporting
+  (`programUsesMouseChanged` wiring/state) and confines automatically sized
+  images to the terminal column width.
 
 ## Wallpapers and documentation
 
