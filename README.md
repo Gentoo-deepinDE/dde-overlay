@@ -381,7 +381,7 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
-### 2026-12-29 — Font clipping, system locale, DDM seat and Treeland wallpaper fixes
+### 2026-12-29 — Font clipping, system locale, DDM seat, Treeland GPU wait and wallpaper fixes
 
 - `deepin-terminal` 6.6.0 passes `Qt::TextDontClip` when drawing
   natural-layout runs, so wide Nerd Font fallback icons no longer cause Qt to
@@ -405,9 +405,16 @@ significant time, RAM and disk space.
   `dde-session` `6.3.2-0ubuntu3`, `dde-daemon` `6.3.2-0ubuntu2`,
   `dde-api`/`dde-api-dev` `6.3.2-0ubuntu2` (locale-helper service write
   permissions), `dde-control-center` `6.3.2-0ubuntu2` (and its `-dev`, `-doc`
-  and wireless-casting binaries) and `dde-seatd` `0.9.3-6`; rootfs and live
-  ISO rebuilt (`180f7106...553215`), and the `repo` Release synchronized with
-  338 files.
+  and wireless-casting binaries), `dde-seatd` `0.9.3-6` and `treeland`
+  `0.12.5-0ubuntu4`; rootfs and live ISO rebuilt (`155ca8f3...e3952f19`),
+  and the `repo` Release synchronized with 338 files.
+- Treeland's launcher waits for a render-capable DRM card with a connected
+  display (`30-wait-display-gpu.patch` in the Gentoo `treeland` 0.12.6-r1
+  overlay and the same helper in the Ubuntu 0.12.5 snapshot). On hybrid GPU
+  machines DDM can start Treeland while the Intel `xe` driver is still
+  probing; starting with only NVIDIA or `simpledrm` makes Treeland fall back
+  to pixman and leaves the login screen broken. The installed Ubuntu system
+  was updated to `treeland` `0.12.5-0ubuntu4`.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
 
