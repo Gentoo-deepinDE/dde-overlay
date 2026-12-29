@@ -381,6 +381,23 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
+### 2026-12-29 — Font clipping, X11 language and DDM seat fixes
+
+- `deepin-terminal` 6.6.0 passes `Qt::TextDontClip` when drawing
+  natural-layout runs, so wide Nerd Font fallback icons no longer cause Qt to
+  clip the trailing characters of fastfetch key labels.
+- `dde-session` 6.3.2 reads `~/.config/locale.conf` (`LANG`, `LANGUAGE` and
+  `LC_*`) on X11 sessions as well as Wayland, so a language selected in
+  Control Center takes effect after re-login under LightDM/X11.
+- `dde-seatd` 0.9.3-r2 adds `ReadWritePaths=/run` to its systemd unit.
+  `ProtectSystem=strict` otherwise blocks creation of
+  `/run/dde-seatd*.sock` on systemd 263, which made DDM abort on startup with
+  `dde-seatd control event socket error`.
+- Ubuntu packages updated to `deepin-terminal` `6.6.0-0ubuntu9`,
+  `dde-session` `6.3.2-0ubuntu2` and `dde-seatd` `0.9.3-6`; rootfs and live
+  ISO rebuilt (`d6369dd3...32b688`), and the `repo` Release synchronized with
+  338 files.
+
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
 
 - `deepin-terminal` 6.6.0 restores the full Kitty graphics protocol in the
