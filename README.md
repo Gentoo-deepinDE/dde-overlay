@@ -381,7 +381,7 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
-### 2026-12-29 — Font clipping, system locale and DDM seat fixes
+### 2026-12-29 — Font clipping, system locale, DDM seat and Treeland wallpaper fixes
 
 - `deepin-terminal` 6.6.0 passes `Qt::TextDontClip` when drawing
   natural-layout runs, so wide Nerd Font fallback icons no longer cause Qt to
@@ -396,11 +396,18 @@ significant time, RAM and disk space.
   `ProtectSystem=strict` otherwise blocks creation of
   `/run/dde-seatd*.sock` on systemd 263, which made DDM abort on startup with
   `dde-seatd control event socket error`.
+- Ubuntu `dde-control-center` `6.3.2-0ubuntu2` now depends on
+  `qml6-module-qtmultimedia`: `WallpaperPreviewItem` imports QtMultimedia,
+  and without that QML module the whole Personalization plugin failed to load
+  (`MainObjErr`), hiding the Wallpaper page and making the Treeland
+  background impossible to change.
 - Ubuntu packages updated to `deepin-terminal` `6.6.0-0ubuntu9`,
   `dde-session` `6.3.2-0ubuntu3`, `dde-daemon` `6.3.2-0ubuntu2`,
   `dde-api`/`dde-api-dev` `6.3.2-0ubuntu2` (locale-helper service write
-  permissions) and `dde-seatd` `0.9.3-6`; rootfs and live ISO rebuilt
-  (`5477e5d4...c3b6f0`), and the `repo` Release synchronized with 338 files.
+  permissions), `dde-control-center` `6.3.2-0ubuntu2` (and its `-dev`, `-doc`
+  and wireless-casting binaries) and `dde-seatd` `0.9.3-6`; rootfs and live
+  ISO rebuilt (`180f7106...553215`), and the `repo` Release synchronized with
+  338 files.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
 
