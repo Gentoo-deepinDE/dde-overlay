@@ -406,15 +406,22 @@ significant time, RAM and disk space.
   `dde-api`/`dde-api-dev` `6.3.2-0ubuntu2` (locale-helper service write
   permissions), `dde-control-center` `6.3.2-0ubuntu2` (and its `-dev`, `-doc`
   and wireless-casting binaries), `dde-seatd` `0.9.3-6` and `treeland`
-  `0.12.5-0ubuntu4`; rootfs and live ISO rebuilt (`155ca8f3...e3952f19`),
+  `0.12.5-0ubuntu5`; rootfs and live ISO rebuilt (`18eb1b47...e6181038`),
   and the `repo` Release synchronized with 338 files.
 - Treeland's launcher waits for a render-capable DRM card with a connected
-  display (`30-wait-display-gpu.patch` in the Gentoo `treeland` 0.12.6-r1
+  display (`30-wait-display-gpu.patch` in the Gentoo `treeland` 0.12.6-r2
   overlay and the same helper in the Ubuntu 0.12.5 snapshot). On hybrid GPU
   machines DDM can start Treeland while the Intel `xe` driver is still
   probing; starting with only NVIDIA or `simpledrm` makes Treeland fall back
-  to pixman and leaves the login screen broken. The installed Ubuntu system
-  was updated to `treeland` `0.12.5-0ubuntu4`.
+  to pixman and leaves the login screen broken.
+- Treeland's wallpaper manager now repairs missing output entries when an
+  output is renamed after a kernel/graphics update or when its config is
+  loaded after the output was published (`31-fix-wallpaper-output-config.patch`
+  in Gentoo `treeland` 0.12.6-r2 and the Ubuntu 0.12.5-0ubuntu5 snapshot).
+  Otherwise the saved wallpaper config only listed the stale `eDP-1` output,
+  leaving the Control Center wallpaper map empty and ignoring wallpaper
+  changes on `eDP-2`. The installed Ubuntu system and its `eDP-2` config entry
+  were updated to `treeland` `0.12.5-0ubuntu5`.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
 
