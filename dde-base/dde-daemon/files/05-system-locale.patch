@@ -1,0 +1,72 @@
+--- a/langselector1/locale.go	2026-12-29 14:39:12.769903817 +0800
++++ b/langselector1/locale.go	2026-12-29 14:39:12.771670778 +0800
+@@ -275,22 +275,24 @@
+ }
+ 
+ func getCurrentUserLocale() (locale string) {
+-	locale, _ = userenv.Get("LANG")
+-	if locale == "" {
+-		files := []string{
+-			systemLocaleFile,
+-			systemdLocaleFile, // It is used by systemd to store system-wide locale settings
+-		}
++	// The desktop language is system-wide; prefer the system locale file
++	// over any legacy per-user .dde_env value.
++	files := []string{
++		systemdLocaleFile, // It is used by systemd to store system-wide locale settings
++		systemLocaleFile,
++	}
+ 
+-		for _, file := range files {
+-			locale, _ = getLocaleFromFile(file)
+-			if locale != "" {
+-				// get locale success
+-				break
+-			}
++	for _, file := range files {
++		locale, _ = getLocaleFromFile(file)
++		if locale != "" {
++			// get locale success
++			break
+ 		}
+ 	}
+ 	if locale == "" {
++		locale, _ = userenv.Get("LANG")
++	}
++	if locale == "" {
+ 		return defaultLocale
+ 	}
+ 	return locale
+@@ -436,12 +438,15 @@
+ 		logger.Debug("generate locale success")
+ 	}
+ 
+-	err = writeUserLocale(locale)
++	// Language changes are system-wide: update /etc/locale.conf through the
++	// privileged locale helper so X11 and Wayland/Treeland both follow it.
++	err = lang.helper.SetLocale(0, locale)
+ 	if err != nil {
+-		logger.Warning("failed to write user locale:", err)
++		logger.Warning("failed to set system locale:", err)
+ 		lang.setLocaleFailed(oldLocale)
+ 		return
+ 	}
++	logger.Debug("set system locale success")
+ 
+ 	// sync user locale to accounts daemon
+ 	err = syncUserLocale(locale)
+--- a/langselector1/locale_ifc.go	2026-12-29 14:39:12.770832245 +0800
++++ b/langselector1/locale_ifc.go	2026-12-29 14:39:12.772498791 +0800
+@@ -25,10 +25,9 @@
+ 	return dbusInterface
+ }
+ 
+-// Set user desktop environment locale, the new locale will work after relogin.
+-// (Notice: this locale is only for the current user.)
++// Set the system locale; the new locale will work after relogin.
+ //
+-// 设置用户会话的 locale，注销后生效，此改变只对当前用户生效。
++// 设置系统 locale，注销后生效。
+ //
+ // locale: see '/etc/locale.gen'
+ func (lang *LangSelector) SetLocale(locale string) *dbus.Error {

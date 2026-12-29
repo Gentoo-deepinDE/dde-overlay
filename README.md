@@ -199,16 +199,16 @@ Language and region**:
 
 | Setting | Storage | Behavior |
 |---|---|---|
-| Display language | `LANG` / `LANGUAGE` in `~/.config/locale.conf` and the Accounts user `Locale` property | Changes UI translations after the next login |
+| Display language | System `/etc/locale.conf` (written through `LocaleHelper.SetLocale()`, with `/etc/default/locale` pointing to it) and the Accounts user `Locale` property | Changes UI translations after the next login; both X11 and Wayland/Treeland sessions read the system locale |
 | Regional format | DConfig `org.deepin.region-format` (`localeName`, `languageRegion`, `country`, date/time/numeric/currency formats, first day of week) | Read by the tray datetime plugin, calendar and Control Center |
-| `LC_*` categories | `~/.config/locale.conf` | Rewritten by `genLocale()` together with the regional format |
-| System default | `/etc/locale.conf` | Installer-wide default for system services and the greeter; per-user language changes do not overwrite it |
+| `LC_*` categories | System `/etc/locale.conf` at session start | `dde-session` normalizes unset categories from system `LANG`; per-user `~/.config/locale.conf` is not used for the session locale |
+| System default | `/etc/locale.conf` | Single source for X11, Wayland/Treeland, greeter and system services |
 
-Changing the display language now resets the default regional format, area
-and `LC_*` entries to the new language's region (for example US English sets
-`M/d/yy`, `h:mm Ap` 12-hour formats and `en_US`) instead of leaving the
-previous language's formats active.  The regional format can still be changed
-independently afterwards from the same page.
+Changing the display language updates the system locale and resets the default
+regional format, area and language entries to the new language's region (for
+example US English sets `M/d/yy`, `h:mm Ap` 12-hour formats and `en_US`)
+instead of leaving the previous language's formats active.  The regional
+format can still be changed independently afterwards from the same page.
 
 ### Linyaps runtime (Gentoo)
 
@@ -381,22 +381,26 @@ significant time, RAM and disk space.
 
 ## Recent updates (last five days)
 
-### 2026-12-29 — Font clipping, X11 language and DDM seat fixes
+### 2026-12-29 — Font clipping, system locale and DDM seat fixes
 
 - `deepin-terminal` 6.6.0 passes `Qt::TextDontClip` when drawing
   natural-layout runs, so wide Nerd Font fallback icons no longer cause Qt to
   clip the trailing characters of fastfetch key labels.
-- `dde-session` 6.3.2 reads `~/.config/locale.conf` (`LANG`, `LANGUAGE` and
-  `LC_*`) on X11 sessions as well as Wayland, so a language selected in
-  Control Center takes effect after re-login under LightDM/X11.
+- Language is system-wide again: `dde-daemon` 6.3.2-r1 `langselector` calls
+  `LocaleHelper.SetLocale()` to update the system locale and reads the system
+  locale file first. `dde-session` 6.3.2 reads `/etc/locale.conf` (falling
+  back to `/etc/default/locale`) for both X11 and Wayland/Treeland sessions,
+  normalizes `LANGUAGE` and `LC_*` from the system `LANG`, and drops stale
+  `LC_ALL`; per-user `~/.config/locale.conf` is no longer used for language.
 - `dde-seatd` 0.9.3-r2 adds `ReadWritePaths=/run` to its systemd unit.
   `ProtectSystem=strict` otherwise blocks creation of
   `/run/dde-seatd*.sock` on systemd 263, which made DDM abort on startup with
   `dde-seatd control event socket error`.
 - Ubuntu packages updated to `deepin-terminal` `6.6.0-0ubuntu9`,
-  `dde-session` `6.3.2-0ubuntu2` and `dde-seatd` `0.9.3-6`; rootfs and live
-  ISO rebuilt (`d6369dd3...32b688`), and the `repo` Release synchronized with
-  338 files.
+  `dde-session` `6.3.2-0ubuntu3`, `dde-daemon` `6.3.2-0ubuntu2`,
+  `dde-api`/`dde-api-dev` `6.3.2-0ubuntu2` (locale-helper service write
+  permissions) and `dde-seatd` `0.9.3-6`; rootfs and live ISO rebuilt
+  (`5477e5d4...c3b6f0`), and the `repo` Release synchronized with 338 files.
 
 ### 2026-12-28 — Deepin Terminal 6.6.0 fixes and Ubuntu package refresh
 
